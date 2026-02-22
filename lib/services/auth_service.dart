@@ -1,0 +1,67 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/client.dart';
+import '../models/auth.dart';
+
+class AuthService {
+  final Dio _dio;
+
+  AuthService(this._dio);
+
+  Future<TokenResponse> login(String email, String password) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/auth/login',
+        data: {'email': email, 'password': password},
+      );
+      return TokenResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<void> register(String email, String password, {String? fullName}) async {
+    try {
+      final body = <String, dynamic>{'email': email, 'password': password};
+      if (fullName != null && fullName.isNotEmpty) {
+        body['full_name'] = fullName;
+      }
+      await _dio.post('/auth/register', data: body);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<UserResponse> me() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/auth/me');
+      return UserResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await _dio.post('/auth/logout');
+    } on DioException {
+      // Ignore logout errors — clear local state regardless
+    }
+  }
+
+  Future<TokenResponse> refresh(String __REDACTADO_REFRESH_TOKEN__) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/auth/refresh',
+        data: {'refresh_token': __REDACTADO_REFRESH_TOKEN__},
+      );
+      return TokenResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+}
+
+final authServiceProvider = Provider<AuthService>((ref) {
+  return AuthService(ref.watch(dioProvider));
+});
