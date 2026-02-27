@@ -12,6 +12,16 @@ void showErrorSnackBar(BuildContext context, Object error) {
   );
 }
 
+void showSuccessSnackBar(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      backgroundColor: Colors.green.shade700,
+      behavior: SnackBarBehavior.floating,
+    ),
+  );
+}
+
 String _errorMessage(Object error) {
   if (error is ApiError) return _translateApiError(error);
   return error.toString();
@@ -49,21 +59,52 @@ String _translateApiError(ApiError error) {
 }
 
 String _translateValidationMessage(String message) {
-  final lower = message.toLowerCase();
-  if (lower.contains('password') && lower.contains('uppercase')) {
-    return 'La contraseña debe tener al menos una mayúscula';
+  final clean = message
+      .replaceFirst(RegExp(r'^Password validation failed:\s*', caseSensitive: false), '')
+      .trim();
+  final lower = clean.toLowerCase();
+
+  if (lower.contains('too common') || lower.contains('common_password')) {
+    return 'Esta contraseña es muy común. Elegí una diferente.';
   }
-  if (lower.contains('password') && lower.contains('__REDACTADO_PASSWORDS__')) {
-    return 'La contraseña debe tener al menos una minúscula';
+  if (lower.contains('sequential') || lower.contains('sequential_pattern')) {
+    return 'Evitá secuencias simples como "123", "abc" o "__REDACTADO_PASSWORDS__".';
   }
-  if (lower.contains('password') && lower.contains('digit')) {
-    return 'La contraseña debe tener al menos un número';
+  if (lower.contains('keyboard') || lower.contains('keyboard_pattern')) {
+    return 'Evitá patrones de teclado como "__REDACTADO_PASSWORDS__" o "asdf".';
   }
-  if (lower.contains('password') && (lower.contains('8') || lower.contains('length'))) {
-    return 'La contraseña debe tener al menos 8 caracteres';
+  if (lower.contains('repeated') || lower.contains('repeated_character')) {
+    return 'Evitá caracteres repetidos (ej: "aaa", "111").';
+  }
+  if (lower.contains('contains_email') || (lower.contains('email') && lower.contains('password'))) {
+    return 'La contraseña no puede contener tu email.';
+  }
+  if (lower.contains('numbers_only') || lower.contains('solo números')) {
+    return 'La contraseña no puede contener solo números.';
+  }
+  if (lower.contains('letters_only') || lower.contains('solo letras')) {
+    return 'La contraseña no puede contener solo letras.';
+  }
+  if (lower.contains('too __REDACTADO_PASSWORD__') || lower.contains('too_weak')) {
+    return 'La contraseña es demasiado __REDACTADO_PASSWORDS__. Combiná letras, números y símbolos.';
+  }
+  if (lower.contains('uppercase') || lower.contains('missing_uppercase')) {
+    return 'La contraseña debe tener al menos una mayúscula.';
+  }
+  if (lower.contains('__REDACTADO_PASSWORDS__') || lower.contains('missing_lowercase')) {
+    return 'La contraseña debe tener al menos una minúscula.';
+  }
+  if (lower.contains('digit') || lower.contains('missing_digit')) {
+    return 'La contraseña debe tener al menos un número.';
+  }
+  if (lower.contains('too __REDACTADO_INTERNAL_API_SECRET__') || lower.contains('too_short') || lower.contains('length')) {
+    return 'La contraseña debe tener al menos 8 caracteres.';
   }
   if (lower.contains('email') && lower.contains('valid')) {
-    return 'Email inválido';
+    return 'Email inválido.';
+  }
+  if (clean.isNotEmpty && clean.length < 200) {
+    return clean;
   }
   return message;
 }
