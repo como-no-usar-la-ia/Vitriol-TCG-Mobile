@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/library_provider.dart';
+import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/error_snackbar.dart';
+import 'widgets/collection_filters_sheet.dart';
+import 'widgets/collection_stats_bar.dart';
 import 'widgets/item_card.dart';
+import 'widgets/item_form_sheet.dart';
 
 class CollectionScreen extends ConsumerStatefulWidget {
   const CollectionScreen({super.key});
@@ -18,9 +24,11 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
   @override
   void initState() {
     super.initState();
-    // Load first page on screen init
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(libraryNotifierProvider.notifier).loadFirstPage();
+      final notifier = ref.read(libraryNotifierProvider.notifier);
+      notifier.loadFirstPage();
+      notifier.loadLocations();
+      notifier.loadStats();
     });
 
     _scrollController.addListener(_onScroll);
@@ -59,12 +67,39 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     }
   }
 
+  void _openAddSheet() {
+    HapticFeedback.lightImpact();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const ItemFormSheet.add(),
+    );
+  }
+
+  void _openFiltersSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const CollectionFiltersSheet(),
+    );
+  }
+
+  /// Returns the number of columns based on screen width.
+  int _getColumnCount(double width) {
+    if (width < 400) return 1;
+    if (width < 800) return 2;
+    return 3;
+  }
+
   @override
   Widget build(BuildContext context) {
     final libraryState = ref.watch(libraryNotifierProvider);
     final user = ref.watch(currentUserProvider);
+    final notifier = ref.read(libraryNotifierProvider.notifier);
+    final hasFilters = notifier.hasActiveFilters;
 
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,6 +115,29 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
           ],
         ),
         actions: [
+          Stack(
+            alignment: Alignment.topRight,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.filter_list),
+                tooltip: 'Filtros',
+                onPressed: _openFiltersSheet,
+              ),
+              if (hasFilters)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           PopupMenuButton<String>(
             onSelected: (value) {
               if (value == 'logout') {
@@ -100,6 +158,12 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
             ],
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('collection-fab'),
+        onPressed: _openAddSheet,
+        icon: const Icon(Icons.add),
+        label: const Text('Agregar'),
       ),
       body: _buildBody(libraryState),
     );
@@ -145,7 +209,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Escanéa una carta para empezar',
+              'Tocá "Agregar" para empezar',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -155,26 +219,63 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: _onRefresh,
-      child: ListView.builder(
-        controller: _scrollController,
-        padding: const EdgeInsets.all(8),
-        itemCount: state.items.length + (state.hasMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index == state.items.length) {
-            return const Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-          final item = state.items[index];
-          return ItemCard(
-            item: item,
-            onDelete: () => _deleteItem(item.id),
-          );
-        },
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columnCount = _getColumnCount(constraints.maxWidth);
+        final horizontalPadding = columnCount > 1 ? 8.0 : 4.0;
+        final crossAxisSpacing = columnCount > 1 ? 8.0 : 4.0;
+
+        return RefreshIndicator(
+          onRefresh: _onRefresh,
+          child: CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              // Stats bar
+              SliverToBoxAdapter(
+                child: CollectionStatsBar(stats: state.stats),
+              ),
+
+              // Grid of cards
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  left: horizontalPadding,
+                  right: horizontalPadding,
+                  bottom: 80, // Space for FAB
+                ),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columnCount,
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: crossAxisSpacing,
+                    mainAxisExtent: ItemCard.cardHeight, // Fixed height
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final item = state.items[index];
+
+                      return ItemCard(
+                        item: item,
+                        onDelete: () => _deleteItem(item.id),
+                        onTap: () => context.push('/collection/${item.id}'),
+                      );
+                    },
+                    childCount: state.items.length,
+                  ),
+                ),
+              ),
+
+              // Loading indicator at bottom
+              if (state.hasMore)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

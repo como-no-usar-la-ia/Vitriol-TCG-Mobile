@@ -53,7 +53,7 @@ class LibraryService {
     UpdateLibraryItemRequest request,
   ) async {
     try {
-      final response = await _dio.patch<Map<String, dynamic>>(
+      final response = await _dio.put<Map<String, dynamic>>(
         '/library/items/$itemId',
         data: request.toJson(),
       );
@@ -66,6 +66,27 @@ class LibraryService {
   Future<void> deleteItem(String itemId) async {
     try {
       await _dio.delete('/library/items/$itemId');
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<LibraryStats> getStats() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/library/stats');
+      return LibraryStats.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<List<Location>> getLocations() async {
+    try {
+      final response = await _dio.get<List<dynamic>>('/library/locations');
+      final data = response.data ?? [];
+      return data
+          .map((e) => Location.fromJson(e as Map<String, dynamic>))
+          .toList();
     } on DioException catch (e) {
       throw parseDioError(e);
     }

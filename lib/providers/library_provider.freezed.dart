@@ -22,6 +22,15 @@ mixin _$LibraryState {
   bool get isLoading => throw _privateConstructorUsedError;
   bool get hasMore => throw _privateConstructorUsedError;
   String? get error => throw _privateConstructorUsedError;
+  List<Location> get locations => throw _privateConstructorUsedError;
+  LibraryStats? get stats => throw _privateConstructorUsedError;
+  String get searchQuery => throw _privateConstructorUsedError;
+  String? get filterCondition => throw _privateConstructorUsedError;
+  bool? get filterFoil => throw _privateConstructorUsedError;
+  String? get filterLocationId => throw _privateConstructorUsedError;
+
+  /// ID of item currently being updated (for loading spinner)
+  String? get updatingItemId => throw _privateConstructorUsedError;
 
   /// Create a copy of LibraryState
   /// with the given fields replaced by the non-null parameter values.
@@ -42,7 +51,16 @@ abstract class $LibraryStateCopyWith<$Res> {
       int currentPage,
       bool isLoading,
       bool hasMore,
-      String? error});
+      String? error,
+      List<Location> locations,
+      LibraryStats? stats,
+      String searchQuery,
+      String? filterCondition,
+      bool? filterFoil,
+      String? filterLocationId,
+      String? updatingItemId});
+
+  $LibraryStatsCopyWith<$Res>? get stats;
 }
 
 /// @nodoc
@@ -66,6 +84,13 @@ class _$LibraryStateCopyWithImpl<$Res, $Val extends LibraryState>
     Object? isLoading = null,
     Object? hasMore = null,
     Object? error = freezed,
+    Object? locations = null,
+    Object? stats = freezed,
+    Object? searchQuery = null,
+    Object? filterCondition = freezed,
+    Object? filterFoil = freezed,
+    Object? filterLocationId = freezed,
+    Object? updatingItemId = freezed,
   }) {
     return _then(_value.copyWith(
       items: null == items
@@ -92,7 +117,49 @@ class _$LibraryStateCopyWithImpl<$Res, $Val extends LibraryState>
           ? _value.error
           : error // ignore: cast_nullable_to_non_nullable
               as String?,
+      locations: null == locations
+          ? _value.locations
+          : locations // ignore: cast_nullable_to_non_nullable
+              as List<Location>,
+      stats: freezed == stats
+          ? _value.stats
+          : stats // ignore: cast_nullable_to_non_nullable
+              as LibraryStats?,
+      searchQuery: null == searchQuery
+          ? _value.searchQuery
+          : searchQuery // ignore: cast_nullable_to_non_nullable
+              as String,
+      filterCondition: freezed == filterCondition
+          ? _value.filterCondition
+          : filterCondition // ignore: cast_nullable_to_non_nullable
+              as String?,
+      filterFoil: freezed == filterFoil
+          ? _value.filterFoil
+          : filterFoil // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      filterLocationId: freezed == filterLocationId
+          ? _value.filterLocationId
+          : filterLocationId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      updatingItemId: freezed == updatingItemId
+          ? _value.updatingItemId
+          : updatingItemId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
+  }
+
+  /// Create a copy of LibraryState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $LibraryStatsCopyWith<$Res>? get stats {
+    if (_value.stats == null) {
+      return null;
+    }
+
+    return $LibraryStatsCopyWith<$Res>(_value.stats!, (value) {
+      return _then(_value.copyWith(stats: value) as $Val);
+    });
   }
 }
 
@@ -110,7 +177,17 @@ abstract class _$$LibraryStateImplCopyWith<$Res>
       int currentPage,
       bool isLoading,
       bool hasMore,
-      String? error});
+      String? error,
+      List<Location> locations,
+      LibraryStats? stats,
+      String searchQuery,
+      String? filterCondition,
+      bool? filterFoil,
+      String? filterLocationId,
+      String? updatingItemId});
+
+  @override
+  $LibraryStatsCopyWith<$Res>? get stats;
 }
 
 /// @nodoc
@@ -132,6 +209,13 @@ class __$$LibraryStateImplCopyWithImpl<$Res>
     Object? isLoading = null,
     Object? hasMore = null,
     Object? error = freezed,
+    Object? locations = null,
+    Object? stats = freezed,
+    Object? searchQuery = null,
+    Object? filterCondition = freezed,
+    Object? filterFoil = freezed,
+    Object? filterLocationId = freezed,
+    Object? updatingItemId = freezed,
   }) {
     return _then(_$LibraryStateImpl(
       items: null == items
@@ -158,6 +242,34 @@ class __$$LibraryStateImplCopyWithImpl<$Res>
           ? _value.error
           : error // ignore: cast_nullable_to_non_nullable
               as String?,
+      locations: null == locations
+          ? _value._locations
+          : locations // ignore: cast_nullable_to_non_nullable
+              as List<Location>,
+      stats: freezed == stats
+          ? _value.stats
+          : stats // ignore: cast_nullable_to_non_nullable
+              as LibraryStats?,
+      searchQuery: null == searchQuery
+          ? _value.searchQuery
+          : searchQuery // ignore: cast_nullable_to_non_nullable
+              as String,
+      filterCondition: freezed == filterCondition
+          ? _value.filterCondition
+          : filterCondition // ignore: cast_nullable_to_non_nullable
+              as String?,
+      filterFoil: freezed == filterFoil
+          ? _value.filterFoil
+          : filterFoil // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      filterLocationId: freezed == filterLocationId
+          ? _value.filterLocationId
+          : filterLocationId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      updatingItemId: freezed == updatingItemId
+          ? _value.updatingItemId
+          : updatingItemId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -171,8 +283,16 @@ class _$LibraryStateImpl implements _LibraryState {
       this.currentPage = 1,
       this.isLoading = false,
       this.hasMore = false,
-      this.error})
-      : _items = items;
+      this.error,
+      final List<Location> locations = const [],
+      this.stats,
+      this.searchQuery = '',
+      this.filterCondition,
+      this.filterFoil,
+      this.filterLocationId,
+      this.updatingItemId})
+      : _items = items,
+        _locations = locations;
 
   final List<LibraryItem> _items;
   @override
@@ -197,10 +317,34 @@ class _$LibraryStateImpl implements _LibraryState {
   final bool hasMore;
   @override
   final String? error;
+  final List<Location> _locations;
+  @override
+  @JsonKey()
+  List<Location> get locations {
+    if (_locations is EqualUnmodifiableListView) return _locations;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_locations);
+  }
+
+  @override
+  final LibraryStats? stats;
+  @override
+  @JsonKey()
+  final String searchQuery;
+  @override
+  final String? filterCondition;
+  @override
+  final bool? filterFoil;
+  @override
+  final String? filterLocationId;
+
+  /// ID of item currently being updated (for loading spinner)
+  @override
+  final String? updatingItemId;
 
   @override
   String toString() {
-    return 'LibraryState(items: $items, total: $total, currentPage: $currentPage, isLoading: $isLoading, hasMore: $hasMore, error: $error)';
+    return 'LibraryState(items: $items, total: $total, currentPage: $currentPage, isLoading: $isLoading, hasMore: $hasMore, error: $error, locations: $locations, stats: $stats, searchQuery: $searchQuery, filterCondition: $filterCondition, filterFoil: $filterFoil, filterLocationId: $filterLocationId, updatingItemId: $updatingItemId)';
   }
 
   @override
@@ -215,7 +359,20 @@ class _$LibraryStateImpl implements _LibraryState {
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
             (identical(other.hasMore, hasMore) || other.hasMore == hasMore) &&
-            (identical(other.error, error) || other.error == error));
+            (identical(other.error, error) || other.error == error) &&
+            const DeepCollectionEquality()
+                .equals(other._locations, _locations) &&
+            (identical(other.stats, stats) || other.stats == stats) &&
+            (identical(other.searchQuery, searchQuery) ||
+                other.searchQuery == searchQuery) &&
+            (identical(other.filterCondition, filterCondition) ||
+                other.filterCondition == filterCondition) &&
+            (identical(other.filterFoil, filterFoil) ||
+                other.filterFoil == filterFoil) &&
+            (identical(other.filterLocationId, filterLocationId) ||
+                other.filterLocationId == filterLocationId) &&
+            (identical(other.updatingItemId, updatingItemId) ||
+                other.updatingItemId == updatingItemId));
   }
 
   @override
@@ -226,7 +383,14 @@ class _$LibraryStateImpl implements _LibraryState {
       currentPage,
       isLoading,
       hasMore,
-      error);
+      error,
+      const DeepCollectionEquality().hash(_locations),
+      stats,
+      searchQuery,
+      filterCondition,
+      filterFoil,
+      filterLocationId,
+      updatingItemId);
 
   /// Create a copy of LibraryState
   /// with the given fields replaced by the non-null parameter values.
@@ -244,7 +408,14 @@ abstract class _LibraryState implements LibraryState {
       final int currentPage,
       final bool isLoading,
       final bool hasMore,
-      final String? error}) = _$LibraryStateImpl;
+      final String? error,
+      final List<Location> locations,
+      final LibraryStats? stats,
+      final String searchQuery,
+      final String? filterCondition,
+      final bool? filterFoil,
+      final String? filterLocationId,
+      final String? updatingItemId}) = _$LibraryStateImpl;
 
   @override
   List<LibraryItem> get items;
@@ -258,6 +429,22 @@ abstract class _LibraryState implements LibraryState {
   bool get hasMore;
   @override
   String? get error;
+  @override
+  List<Location> get locations;
+  @override
+  LibraryStats? get stats;
+  @override
+  String get searchQuery;
+  @override
+  String? get filterCondition;
+  @override
+  bool? get filterFoil;
+  @override
+  String? get filterLocationId;
+
+  /// ID of item currently being updated (for loading spinner)
+  @override
+  String? get updatingItemId;
 
   /// Create a copy of LibraryState
   /// with the given fields replaced by the non-null parameter values.
