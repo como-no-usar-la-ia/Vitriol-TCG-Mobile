@@ -1,0 +1,103 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/client.dart';
+import '../models/deck.dart';
+import '../models/library.dart';
+
+class DeckService {
+  final Dio _dio;
+
+  DeckService(this._dio);
+
+  Future<List<Deck>> getDecks({
+    bool includeArchived = false,
+    String? locationId,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/decks',
+        queryParameters: {
+          'include_archived': includeArchived,
+          if (locationId != null) 'location_id': locationId,
+        },
+      );
+      final items = response.data!['items'] as List<dynamic>;
+      return items
+          .map((e) => Deck.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<Deck> createDeck(CreateDeckRequest req) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/decks',
+        data: req.toJson(),
+      );
+      return Deck.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<Deck> updateDeck(String id, UpdateDeckRequest req) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/decks/$id',
+        data: req.toJson(),
+      );
+      return Deck.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<void> deleteDeck(String id) async {
+    try {
+      await _dio.delete('/decks/$id');
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<Deck> getDeck(String id) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/decks/$id');
+      return Deck.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<LibraryItemListResponse> getDeckItems(
+    String deckId, {
+    int page = 1,
+    int limit = 20,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/decks/$deckId/items',
+        queryParameters: {'page': page, 'limit': limit},
+      );
+      return LibraryItemListResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<DeckStats> getDeckStats(String deckId) async {
+    try {
+      final response =
+          await _dio.get<Map<String, dynamic>>('/decks/$deckId/stats');
+      return DeckStats.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+}
+
+final deckServiceProvider = Provider<DeckService>((ref) {
+  return DeckService(ref.read(dioProvider));
+});

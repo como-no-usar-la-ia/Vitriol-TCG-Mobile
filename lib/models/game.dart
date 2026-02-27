@@ -9,7 +9,7 @@ class Game with _$Game {
     required String id,
     required String code,
     required String name,
-    required bool isActive,
+    @JsonKey(name: 'is_active') required bool isActive,
   }) = _Game;
 
   factory Game.fromJson(Map<String, dynamic> json) => _$GameFromJson(json);
@@ -19,10 +19,10 @@ class Game with _$Game {
 class GameFormat with _$GameFormat {
   const factory GameFormat({
     required String id,
-    required String gameId,
+    @JsonKey(name: 'game_id') required String gameId,
     required String code,
     required String name,
-    required bool isActive,
+    @JsonKey(name: 'is_active') required bool isActive,
   }) = _GameFormat;
 
   factory GameFormat.fromJson(Map<String, dynamic> json) =>

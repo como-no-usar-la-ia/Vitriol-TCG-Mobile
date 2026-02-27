@@ -23,6 +23,7 @@ mixin _$Game {
   String get id => throw _privateConstructorUsedError;
   String get code => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_active')
   bool get isActive => throw _privateConstructorUsedError;
 
   /// Serializes this Game to a JSON map.
@@ -39,7 +40,11 @@ abstract class $GameCopyWith<$Res> {
   factory $GameCopyWith(Game value, $Res Function(Game) then) =
       _$GameCopyWithImpl<$Res, Game>;
   @useResult
-  $Res call({String id, String code, String name, bool isActive});
+  $Res call(
+      {String id,
+      String code,
+      String name,
+      @JsonKey(name: 'is_active') bool isActive});
 }
 
 /// @nodoc
@@ -90,7 +95,11 @@ abstract class _$$GameImplCopyWith<$Res> implements $GameCopyWith<$Res> {
       __$$GameImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String id, String code, String name, bool isActive});
+  $Res call(
+      {String id,
+      String code,
+      String name,
+      @JsonKey(name: 'is_active') bool isActive});
 }
 
 /// @nodoc
@@ -138,7 +147,7 @@ class _$GameImpl implements _Game {
       {required this.id,
       required this.code,
       required this.name,
-      required this.isActive});
+      @JsonKey(name: 'is_active') required this.isActive});
 
   factory _$GameImpl.fromJson(Map<String, dynamic> json) =>
       _$$GameImplFromJson(json);
@@ -150,6 +159,7 @@ class _$GameImpl implements _Game {
   @override
   final String name;
   @override
+  @JsonKey(name: 'is_active')
   final bool isActive;
 
   @override
@@ -194,7 +204,7 @@ abstract class _Game implements Game {
       {required final String id,
       required final String code,
       required final String name,
-      required final bool isActive}) = _$GameImpl;
+      @JsonKey(name: 'is_active') required final bool isActive}) = _$GameImpl;
 
   factory _Game.fromJson(Map<String, dynamic> json) = _$GameImpl.fromJson;
 
@@ -205,6 +215,7 @@ abstract class _Game implements Game {
   @override
   String get name;
   @override
+  @JsonKey(name: 'is_active')
   bool get isActive;
 
   /// Create a copy of Game
@@ -222,9 +233,11 @@ GameFormat _$GameFormatFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$GameFormat {
   String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'game_id')
   String get gameId => throw _privateConstructorUsedError;
   String get code => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_active')
   bool get isActive => throw _privateConstructorUsedError;
 
   /// Serializes this GameFormat to a JSON map.
@@ -244,7 +257,11 @@ abstract class $GameFormatCopyWith<$Res> {
       _$GameFormatCopyWithImpl<$Res, GameFormat>;
   @useResult
   $Res call(
-      {String id, String gameId, String code, String name, bool isActive});
+      {String id,
+      @JsonKey(name: 'game_id') String gameId,
+      String code,
+      String name,
+      @JsonKey(name: 'is_active') bool isActive});
 }
 
 /// @nodoc
@@ -302,7 +319,11 @@ abstract class _$$GameFormatImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String id, String gameId, String code, String name, bool isActive});
+      {String id,
+      @JsonKey(name: 'game_id') String gameId,
+      String code,
+      String name,
+      @JsonKey(name: 'is_active') bool isActive});
 }
 
 /// @nodoc
@@ -354,10 +375,10 @@ class __$$GameFormatImplCopyWithImpl<$Res>
 class _$GameFormatImpl implements _GameFormat {
   const _$GameFormatImpl(
       {required this.id,
-      required this.gameId,
+      @JsonKey(name: 'game_id') required this.gameId,
       required this.code,
       required this.name,
-      required this.isActive});
+      @JsonKey(name: 'is_active') required this.isActive});
 
   factory _$GameFormatImpl.fromJson(Map<String, dynamic> json) =>
       _$$GameFormatImplFromJson(json);
@@ -365,12 +386,14 @@ class _$GameFormatImpl implements _GameFormat {
   @override
   final String id;
   @override
+  @JsonKey(name: 'game_id')
   final String gameId;
   @override
   final String code;
   @override
   final String name;
   @override
+  @JsonKey(name: 'is_active')
   final bool isActive;
 
   @override
@@ -414,11 +437,12 @@ class _$GameFormatImpl implements _GameFormat {
 
 abstract class _GameFormat implements GameFormat {
   const factory _GameFormat(
-      {required final String id,
-      required final String gameId,
-      required final String code,
-      required final String name,
-      required final bool isActive}) = _$GameFormatImpl;
+          {required final String id,
+          @JsonKey(name: 'game_id') required final String gameId,
+          required final String code,
+          required final String name,
+          @JsonKey(name: 'is_active') required final bool isActive}) =
+      _$GameFormatImpl;
 
   factory _GameFormat.fromJson(Map<String, dynamic> json) =
       _$GameFormatImpl.fromJson;
@@ -426,12 +450,14 @@ abstract class _GameFormat implements GameFormat {
   @override
   String get id;
   @override
+  @JsonKey(name: 'game_id')
   String get gameId;
   @override
   String get code;
   @override
   String get name;
   @override
+  @JsonKey(name: 'is_active')
   bool get isActive;
 
   /// Create a copy of GameFormat
