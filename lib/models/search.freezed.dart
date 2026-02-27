@@ -21,12 +21,18 @@ SemanticSearchResult _$SemanticSearchResultFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$SemanticSearchResult {
   String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'canonical_name')
   String get canonicalName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'set_code')
   String? get setCode => throw _privateConstructorUsedError;
+  @JsonKey(name: 'collector_number')
   String? get collectorNumber => throw _privateConstructorUsedError;
   String? get rarity => throw _privateConstructorUsedError;
+  @JsonKey(name: 'type_line')
   String? get typeLine => throw _privateConstructorUsedError;
+  @JsonKey(name: 'mana_cost')
   String? get manaCost => throw _privateConstructorUsedError;
+  @JsonKey(name: 'image_uri')
   String? get imageUri => throw _privateConstructorUsedError;
   double get similarity => throw _privateConstructorUsedError;
 
@@ -48,13 +54,13 @@ abstract class $SemanticSearchResultCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      String canonicalName,
-      String? setCode,
-      String? collectorNumber,
+      @JsonKey(name: 'canonical_name') String canonicalName,
+      @JsonKey(name: 'set_code') String? setCode,
+      @JsonKey(name: 'collector_number') String? collectorNumber,
       String? rarity,
-      String? typeLine,
-      String? manaCost,
-      String? imageUri,
+      @JsonKey(name: 'type_line') String? typeLine,
+      @JsonKey(name: 'mana_cost') String? manaCost,
+      @JsonKey(name: 'image_uri') String? imageUri,
       double similarity});
 }
 
@@ -135,13 +141,13 @@ abstract class _$$SemanticSearchResultImplCopyWith<$Res>
   @useResult
   $Res call(
       {String id,
-      String canonicalName,
-      String? setCode,
-      String? collectorNumber,
+      @JsonKey(name: 'canonical_name') String canonicalName,
+      @JsonKey(name: 'set_code') String? setCode,
+      @JsonKey(name: 'collector_number') String? collectorNumber,
       String? rarity,
-      String? typeLine,
-      String? manaCost,
-      String? imageUri,
+      @JsonKey(name: 'type_line') String? typeLine,
+      @JsonKey(name: 'mana_cost') String? manaCost,
+      @JsonKey(name: 'image_uri') String? imageUri,
       double similarity});
 }
 
@@ -214,13 +220,13 @@ class __$$SemanticSearchResultImplCopyWithImpl<$Res>
 class _$SemanticSearchResultImpl implements _SemanticSearchResult {
   const _$SemanticSearchResultImpl(
       {required this.id,
-      required this.canonicalName,
-      this.setCode,
-      this.collectorNumber,
+      @JsonKey(name: 'canonical_name') required this.canonicalName,
+      @JsonKey(name: 'set_code') this.setCode,
+      @JsonKey(name: 'collector_number') this.collectorNumber,
       this.rarity,
-      this.typeLine,
-      this.manaCost,
-      this.imageUri,
+      @JsonKey(name: 'type_line') this.typeLine,
+      @JsonKey(name: 'mana_cost') this.manaCost,
+      @JsonKey(name: 'image_uri') this.imageUri,
       required this.similarity});
 
   factory _$SemanticSearchResultImpl.fromJson(Map<String, dynamic> json) =>
@@ -229,18 +235,24 @@ class _$SemanticSearchResultImpl implements _SemanticSearchResult {
   @override
   final String id;
   @override
+  @JsonKey(name: 'canonical_name')
   final String canonicalName;
   @override
+  @JsonKey(name: 'set_code')
   final String? setCode;
   @override
+  @JsonKey(name: 'collector_number')
   final String? collectorNumber;
   @override
   final String? rarity;
   @override
+  @JsonKey(name: 'type_line')
   final String? typeLine;
   @override
+  @JsonKey(name: 'mana_cost')
   final String? manaCost;
   @override
+  @JsonKey(name: 'image_uri')
   final String? imageUri;
   @override
   final double similarity;
@@ -298,13 +310,13 @@ class _$SemanticSearchResultImpl implements _SemanticSearchResult {
 abstract class _SemanticSearchResult implements SemanticSearchResult {
   const factory _SemanticSearchResult(
       {required final String id,
-      required final String canonicalName,
-      final String? setCode,
-      final String? collectorNumber,
+      @JsonKey(name: 'canonical_name') required final String canonicalName,
+      @JsonKey(name: 'set_code') final String? setCode,
+      @JsonKey(name: 'collector_number') final String? collectorNumber,
       final String? rarity,
-      final String? typeLine,
-      final String? manaCost,
-      final String? imageUri,
+      @JsonKey(name: 'type_line') final String? typeLine,
+      @JsonKey(name: 'mana_cost') final String? manaCost,
+      @JsonKey(name: 'image_uri') final String? imageUri,
       required final double similarity}) = _$SemanticSearchResultImpl;
 
   factory _SemanticSearchResult.fromJson(Map<String, dynamic> json) =
@@ -313,18 +325,24 @@ abstract class _SemanticSearchResult implements SemanticSearchResult {
   @override
   String get id;
   @override
+  @JsonKey(name: 'canonical_name')
   String get canonicalName;
   @override
+  @JsonKey(name: 'set_code')
   String? get setCode;
   @override
+  @JsonKey(name: 'collector_number')
   String? get collectorNumber;
   @override
   String? get rarity;
   @override
+  @JsonKey(name: 'type_line')
   String? get typeLine;
   @override
+  @JsonKey(name: 'mana_cost')
   String? get manaCost;
   @override
+  @JsonKey(name: 'image_uri')
   String? get imageUri;
   @override
   double get similarity;
@@ -545,9 +563,13 @@ CardSearchResult _$CardSearchResultFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$CardSearchResult {
   String get name => throw _privateConstructorUsedError;
+  @JsonKey(name: 'print_count')
   int get printCount => throw _privateConstructorUsedError;
+  @JsonKey(name: 'representative_id')
   String get representativeId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'representative_set')
   String? get representativeSet => throw _privateConstructorUsedError;
+  @JsonKey(name: 'image_uri')
   String? get imageUri => throw _privateConstructorUsedError;
 
   /// Serializes this CardSearchResult to a JSON map.
@@ -568,10 +590,10 @@ abstract class $CardSearchResultCopyWith<$Res> {
   @useResult
   $Res call(
       {String name,
-      int printCount,
-      String representativeId,
-      String? representativeSet,
-      String? imageUri});
+      @JsonKey(name: 'print_count') int printCount,
+      @JsonKey(name: 'representative_id') String representativeId,
+      @JsonKey(name: 'representative_set') String? representativeSet,
+      @JsonKey(name: 'image_uri') String? imageUri});
 }
 
 /// @nodoc
@@ -630,10 +652,10 @@ abstract class _$$CardSearchResultImplCopyWith<$Res>
   @useResult
   $Res call(
       {String name,
-      int printCount,
-      String representativeId,
-      String? representativeSet,
-      String? imageUri});
+      @JsonKey(name: 'print_count') int printCount,
+      @JsonKey(name: 'representative_id') String representativeId,
+      @JsonKey(name: 'representative_set') String? representativeSet,
+      @JsonKey(name: 'image_uri') String? imageUri});
 }
 
 /// @nodoc
@@ -685,10 +707,10 @@ class __$$CardSearchResultImplCopyWithImpl<$Res>
 class _$CardSearchResultImpl implements _CardSearchResult {
   const _$CardSearchResultImpl(
       {required this.name,
-      required this.printCount,
-      required this.representativeId,
-      this.representativeSet,
-      this.imageUri});
+      @JsonKey(name: 'print_count') required this.printCount,
+      @JsonKey(name: 'representative_id') required this.representativeId,
+      @JsonKey(name: 'representative_set') this.representativeSet,
+      @JsonKey(name: 'image_uri') this.imageUri});
 
   factory _$CardSearchResultImpl.fromJson(Map<String, dynamic> json) =>
       _$$CardSearchResultImplFromJson(json);
@@ -696,12 +718,16 @@ class _$CardSearchResultImpl implements _CardSearchResult {
   @override
   final String name;
   @override
+  @JsonKey(name: 'print_count')
   final int printCount;
   @override
+  @JsonKey(name: 'representative_id')
   final String representativeId;
   @override
+  @JsonKey(name: 'representative_set')
   final String? representativeSet;
   @override
+  @JsonKey(name: 'image_uri')
   final String? imageUri;
 
   @override
@@ -749,11 +775,13 @@ class _$CardSearchResultImpl implements _CardSearchResult {
 
 abstract class _CardSearchResult implements CardSearchResult {
   const factory _CardSearchResult(
-      {required final String name,
-      required final int printCount,
-      required final String representativeId,
-      final String? representativeSet,
-      final String? imageUri}) = _$CardSearchResultImpl;
+          {required final String name,
+          @JsonKey(name: 'print_count') required final int printCount,
+          @JsonKey(name: 'representative_id')
+          required final String representativeId,
+          @JsonKey(name: 'representative_set') final String? representativeSet,
+          @JsonKey(name: 'image_uri') final String? imageUri}) =
+      _$CardSearchResultImpl;
 
   factory _CardSearchResult.fromJson(Map<String, dynamic> json) =
       _$CardSearchResultImpl.fromJson;
@@ -761,12 +789,16 @@ abstract class _CardSearchResult implements CardSearchResult {
   @override
   String get name;
   @override
+  @JsonKey(name: 'print_count')
   int get printCount;
   @override
+  @JsonKey(name: 'representative_id')
   String get representativeId;
   @override
+  @JsonKey(name: 'representative_set')
   String? get representativeSet;
   @override
+  @JsonKey(name: 'image_uri')
   String? get imageUri;
 
   /// Create a copy of CardSearchResult
@@ -775,4 +807,1258 @@ abstract class _CardSearchResult implements CardSearchResult {
   @JsonKey(includeFromJson: false, includeToJson: false)
   _$$CardSearchResultImplCopyWith<_$CardSearchResultImpl> get copyWith =>
       throw _privateConstructorUsedError;
+}
+
+CardVersion _$CardVersionFromJson(Map<String, dynamic> json) {
+  return _CardVersion.fromJson(json);
+}
+
+/// @nodoc
+mixin _$CardVersion {
+  String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'set_code')
+  String get setCode => throw _privateConstructorUsedError;
+  @JsonKey(name: 'set_name')
+  String? get setName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'collector_number')
+  String get collectorNumber => throw _privateConstructorUsedError;
+  String? get rarity => throw _privateConstructorUsedError;
+  @JsonKey(name: 'released_at')
+  String? get releasedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'image_uri')
+  String? get imageUri => throw _privateConstructorUsedError;
+
+  /// Serializes this CardVersion to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of CardVersion
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $CardVersionCopyWith<CardVersion> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $CardVersionCopyWith<$Res> {
+  factory $CardVersionCopyWith(
+          CardVersion value, $Res Function(CardVersion) then) =
+      _$CardVersionCopyWithImpl<$Res, CardVersion>;
+  @useResult
+  $Res call(
+      {String id,
+      @JsonKey(name: 'set_code') String setCode,
+      @JsonKey(name: 'set_name') String? setName,
+      @JsonKey(name: 'collector_number') String collectorNumber,
+      String? rarity,
+      @JsonKey(name: 'released_at') String? releasedAt,
+      @JsonKey(name: 'image_uri') String? imageUri});
+}
+
+/// @nodoc
+class _$CardVersionCopyWithImpl<$Res, $Val extends CardVersion>
+    implements $CardVersionCopyWith<$Res> {
+  _$CardVersionCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of CardVersion
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? setCode = null,
+    Object? setName = freezed,
+    Object? collectorNumber = null,
+    Object? rarity = freezed,
+    Object? releasedAt = freezed,
+    Object? imageUri = freezed,
+  }) {
+    return _then(_value.copyWith(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      setCode: null == setCode
+          ? _value.setCode
+          : setCode // ignore: cast_nullable_to_non_nullable
+              as String,
+      setName: freezed == setName
+          ? _value.setName
+          : setName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      collectorNumber: null == collectorNumber
+          ? _value.collectorNumber
+          : collectorNumber // ignore: cast_nullable_to_non_nullable
+              as String,
+      rarity: freezed == rarity
+          ? _value.rarity
+          : rarity // ignore: cast_nullable_to_non_nullable
+              as String?,
+      releasedAt: freezed == releasedAt
+          ? _value.releasedAt
+          : releasedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imageUri: freezed == imageUri
+          ? _value.imageUri
+          : imageUri // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$CardVersionImplCopyWith<$Res>
+    implements $CardVersionCopyWith<$Res> {
+  factory _$$CardVersionImplCopyWith(
+          _$CardVersionImpl value, $Res Function(_$CardVersionImpl) then) =
+      __$$CardVersionImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {String id,
+      @JsonKey(name: 'set_code') String setCode,
+      @JsonKey(name: 'set_name') String? setName,
+      @JsonKey(name: 'collector_number') String collectorNumber,
+      String? rarity,
+      @JsonKey(name: 'released_at') String? releasedAt,
+      @JsonKey(name: 'image_uri') String? imageUri});
+}
+
+/// @nodoc
+class __$$CardVersionImplCopyWithImpl<$Res>
+    extends _$CardVersionCopyWithImpl<$Res, _$CardVersionImpl>
+    implements _$$CardVersionImplCopyWith<$Res> {
+  __$$CardVersionImplCopyWithImpl(
+      _$CardVersionImpl _value, $Res Function(_$CardVersionImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of CardVersion
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? setCode = null,
+    Object? setName = freezed,
+    Object? collectorNumber = null,
+    Object? rarity = freezed,
+    Object? releasedAt = freezed,
+    Object? imageUri = freezed,
+  }) {
+    return _then(_$CardVersionImpl(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      setCode: null == setCode
+          ? _value.setCode
+          : setCode // ignore: cast_nullable_to_non_nullable
+              as String,
+      setName: freezed == setName
+          ? _value.setName
+          : setName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      collectorNumber: null == collectorNumber
+          ? _value.collectorNumber
+          : collectorNumber // ignore: cast_nullable_to_non_nullable
+              as String,
+      rarity: freezed == rarity
+          ? _value.rarity
+          : rarity // ignore: cast_nullable_to_non_nullable
+              as String?,
+      releasedAt: freezed == releasedAt
+          ? _value.releasedAt
+          : releasedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imageUri: freezed == imageUri
+          ? _value.imageUri
+          : imageUri // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$CardVersionImpl implements _CardVersion {
+  const _$CardVersionImpl(
+      {required this.id,
+      @JsonKey(name: 'set_code') required this.setCode,
+      @JsonKey(name: 'set_name') this.setName,
+      @JsonKey(name: 'collector_number') required this.collectorNumber,
+      this.rarity,
+      @JsonKey(name: 'released_at') this.releasedAt,
+      @JsonKey(name: 'image_uri') this.imageUri});
+
+  factory _$CardVersionImpl.fromJson(Map<String, dynamic> json) =>
+      _$$CardVersionImplFromJson(json);
+
+  @override
+  final String id;
+  @override
+  @JsonKey(name: 'set_code')
+  final String setCode;
+  @override
+  @JsonKey(name: 'set_name')
+  final String? setName;
+  @override
+  @JsonKey(name: 'collector_number')
+  final String collectorNumber;
+  @override
+  final String? rarity;
+  @override
+  @JsonKey(name: 'released_at')
+  final String? releasedAt;
+  @override
+  @JsonKey(name: 'image_uri')
+  final String? imageUri;
+
+  @override
+  String toString() {
+    return 'CardVersion(id: $id, setCode: $setCode, setName: $setName, collectorNumber: $collectorNumber, rarity: $rarity, releasedAt: $releasedAt, imageUri: $imageUri)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$CardVersionImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.setCode, setCode) || other.setCode == setCode) &&
+            (identical(other.setName, setName) || other.setName == setName) &&
+            (identical(other.collectorNumber, collectorNumber) ||
+                other.collectorNumber == collectorNumber) &&
+            (identical(other.rarity, rarity) || other.rarity == rarity) &&
+            (identical(other.releasedAt, releasedAt) ||
+                other.releasedAt == releasedAt) &&
+            (identical(other.imageUri, imageUri) ||
+                other.imageUri == imageUri));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, id, setCode, setName,
+      collectorNumber, rarity, releasedAt, imageUri);
+
+  /// Create a copy of CardVersion
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$CardVersionImplCopyWith<_$CardVersionImpl> get copyWith =>
+      __$$CardVersionImplCopyWithImpl<_$CardVersionImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$CardVersionImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _CardVersion implements CardVersion {
+  const factory _CardVersion(
+      {required final String id,
+      @JsonKey(name: 'set_code') required final String setCode,
+      @JsonKey(name: 'set_name') final String? setName,
+      @JsonKey(name: 'collector_number') required final String collectorNumber,
+      final String? rarity,
+      @JsonKey(name: 'released_at') final String? releasedAt,
+      @JsonKey(name: 'image_uri') final String? imageUri}) = _$CardVersionImpl;
+
+  factory _CardVersion.fromJson(Map<String, dynamic> json) =
+      _$CardVersionImpl.fromJson;
+
+  @override
+  String get id;
+  @override
+  @JsonKey(name: 'set_code')
+  String get setCode;
+  @override
+  @JsonKey(name: 'set_name')
+  String? get setName;
+  @override
+  @JsonKey(name: 'collector_number')
+  String get collectorNumber;
+  @override
+  String? get rarity;
+  @override
+  @JsonKey(name: 'released_at')
+  String? get releasedAt;
+  @override
+  @JsonKey(name: 'image_uri')
+  String? get imageUri;
+
+  /// Create a copy of CardVersion
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$CardVersionImplCopyWith<_$CardVersionImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+CollectionPrinting _$CollectionPrintingFromJson(Map<String, dynamic> json) {
+  return _CollectionPrinting.fromJson(json);
+}
+
+/// @nodoc
+mixin _$CollectionPrinting {
+  String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'set_code')
+  String get setCode => throw _privateConstructorUsedError;
+  @JsonKey(name: 'set_name')
+  String? get setName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'collector_number')
+  String get collectorNumber => throw _privateConstructorUsedError;
+  String? get rarity => throw _privateConstructorUsedError;
+  int get quantity => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_foil')
+  bool get isFoil => throw _privateConstructorUsedError;
+  String? get condition => throw _privateConstructorUsedError;
+  @JsonKey(name: 'location_id')
+  String? get locationId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'location_name')
+  String? get locationName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'deck_id')
+  String? get deckId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'deck_name')
+  String? get deckName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'image_uri')
+  String? get imageUri => throw _privateConstructorUsedError;
+
+  /// Serializes this CollectionPrinting to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of CollectionPrinting
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $CollectionPrintingCopyWith<CollectionPrinting> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $CollectionPrintingCopyWith<$Res> {
+  factory $CollectionPrintingCopyWith(
+          CollectionPrinting value, $Res Function(CollectionPrinting) then) =
+      _$CollectionPrintingCopyWithImpl<$Res, CollectionPrinting>;
+  @useResult
+  $Res call(
+      {String id,
+      @JsonKey(name: 'set_code') String setCode,
+      @JsonKey(name: 'set_name') String? setName,
+      @JsonKey(name: 'collector_number') String collectorNumber,
+      String? rarity,
+      int quantity,
+      @JsonKey(name: 'is_foil') bool isFoil,
+      String? condition,
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'location_name') String? locationName,
+      @JsonKey(name: 'deck_id') String? deckId,
+      @JsonKey(name: 'deck_name') String? deckName,
+      @JsonKey(name: 'image_uri') String? imageUri});
+}
+
+/// @nodoc
+class _$CollectionPrintingCopyWithImpl<$Res, $Val extends CollectionPrinting>
+    implements $CollectionPrintingCopyWith<$Res> {
+  _$CollectionPrintingCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of CollectionPrinting
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? setCode = null,
+    Object? setName = freezed,
+    Object? collectorNumber = null,
+    Object? rarity = freezed,
+    Object? quantity = null,
+    Object? isFoil = null,
+    Object? condition = freezed,
+    Object? locationId = freezed,
+    Object? locationName = freezed,
+    Object? deckId = freezed,
+    Object? deckName = freezed,
+    Object? imageUri = freezed,
+  }) {
+    return _then(_value.copyWith(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      setCode: null == setCode
+          ? _value.setCode
+          : setCode // ignore: cast_nullable_to_non_nullable
+              as String,
+      setName: freezed == setName
+          ? _value.setName
+          : setName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      collectorNumber: null == collectorNumber
+          ? _value.collectorNumber
+          : collectorNumber // ignore: cast_nullable_to_non_nullable
+              as String,
+      rarity: freezed == rarity
+          ? _value.rarity
+          : rarity // ignore: cast_nullable_to_non_nullable
+              as String?,
+      quantity: null == quantity
+          ? _value.quantity
+          : quantity // ignore: cast_nullable_to_non_nullable
+              as int,
+      isFoil: null == isFoil
+          ? _value.isFoil
+          : isFoil // ignore: cast_nullable_to_non_nullable
+              as bool,
+      condition: freezed == condition
+          ? _value.condition
+          : condition // ignore: cast_nullable_to_non_nullable
+              as String?,
+      locationId: freezed == locationId
+          ? _value.locationId
+          : locationId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      locationName: freezed == locationName
+          ? _value.locationName
+          : locationName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deckId: freezed == deckId
+          ? _value.deckId
+          : deckId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deckName: freezed == deckName
+          ? _value.deckName
+          : deckName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imageUri: freezed == imageUri
+          ? _value.imageUri
+          : imageUri // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$CollectionPrintingImplCopyWith<$Res>
+    implements $CollectionPrintingCopyWith<$Res> {
+  factory _$$CollectionPrintingImplCopyWith(_$CollectionPrintingImpl value,
+          $Res Function(_$CollectionPrintingImpl) then) =
+      __$$CollectionPrintingImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {String id,
+      @JsonKey(name: 'set_code') String setCode,
+      @JsonKey(name: 'set_name') String? setName,
+      @JsonKey(name: 'collector_number') String collectorNumber,
+      String? rarity,
+      int quantity,
+      @JsonKey(name: 'is_foil') bool isFoil,
+      String? condition,
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'location_name') String? locationName,
+      @JsonKey(name: 'deck_id') String? deckId,
+      @JsonKey(name: 'deck_name') String? deckName,
+      @JsonKey(name: 'image_uri') String? imageUri});
+}
+
+/// @nodoc
+class __$$CollectionPrintingImplCopyWithImpl<$Res>
+    extends _$CollectionPrintingCopyWithImpl<$Res, _$CollectionPrintingImpl>
+    implements _$$CollectionPrintingImplCopyWith<$Res> {
+  __$$CollectionPrintingImplCopyWithImpl(_$CollectionPrintingImpl _value,
+      $Res Function(_$CollectionPrintingImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of CollectionPrinting
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? setCode = null,
+    Object? setName = freezed,
+    Object? collectorNumber = null,
+    Object? rarity = freezed,
+    Object? quantity = null,
+    Object? isFoil = null,
+    Object? condition = freezed,
+    Object? locationId = freezed,
+    Object? locationName = freezed,
+    Object? deckId = freezed,
+    Object? deckName = freezed,
+    Object? imageUri = freezed,
+  }) {
+    return _then(_$CollectionPrintingImpl(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      setCode: null == setCode
+          ? _value.setCode
+          : setCode // ignore: cast_nullable_to_non_nullable
+              as String,
+      setName: freezed == setName
+          ? _value.setName
+          : setName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      collectorNumber: null == collectorNumber
+          ? _value.collectorNumber
+          : collectorNumber // ignore: cast_nullable_to_non_nullable
+              as String,
+      rarity: freezed == rarity
+          ? _value.rarity
+          : rarity // ignore: cast_nullable_to_non_nullable
+              as String?,
+      quantity: null == quantity
+          ? _value.quantity
+          : quantity // ignore: cast_nullable_to_non_nullable
+              as int,
+      isFoil: null == isFoil
+          ? _value.isFoil
+          : isFoil // ignore: cast_nullable_to_non_nullable
+              as bool,
+      condition: freezed == condition
+          ? _value.condition
+          : condition // ignore: cast_nullable_to_non_nullable
+              as String?,
+      locationId: freezed == locationId
+          ? _value.locationId
+          : locationId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      locationName: freezed == locationName
+          ? _value.locationName
+          : locationName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deckId: freezed == deckId
+          ? _value.deckId
+          : deckId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      deckName: freezed == deckName
+          ? _value.deckName
+          : deckName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imageUri: freezed == imageUri
+          ? _value.imageUri
+          : imageUri // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$CollectionPrintingImpl implements _CollectionPrinting {
+  const _$CollectionPrintingImpl(
+      {required this.id,
+      @JsonKey(name: 'set_code') required this.setCode,
+      @JsonKey(name: 'set_name') this.setName,
+      @JsonKey(name: 'collector_number') required this.collectorNumber,
+      this.rarity,
+      required this.quantity,
+      @JsonKey(name: 'is_foil') required this.isFoil,
+      this.condition,
+      @JsonKey(name: 'location_id') this.locationId,
+      @JsonKey(name: 'location_name') this.locationName,
+      @JsonKey(name: 'deck_id') this.deckId,
+      @JsonKey(name: 'deck_name') this.deckName,
+      @JsonKey(name: 'image_uri') this.imageUri});
+
+  factory _$CollectionPrintingImpl.fromJson(Map<String, dynamic> json) =>
+      _$$CollectionPrintingImplFromJson(json);
+
+  @override
+  final String id;
+  @override
+  @JsonKey(name: 'set_code')
+  final String setCode;
+  @override
+  @JsonKey(name: 'set_name')
+  final String? setName;
+  @override
+  @JsonKey(name: 'collector_number')
+  final String collectorNumber;
+  @override
+  final String? rarity;
+  @override
+  final int quantity;
+  @override
+  @JsonKey(name: 'is_foil')
+  final bool isFoil;
+  @override
+  final String? condition;
+  @override
+  @JsonKey(name: 'location_id')
+  final String? locationId;
+  @override
+  @JsonKey(name: 'location_name')
+  final String? locationName;
+  @override
+  @JsonKey(name: 'deck_id')
+  final String? deckId;
+  @override
+  @JsonKey(name: 'deck_name')
+  final String? deckName;
+  @override
+  @JsonKey(name: 'image_uri')
+  final String? imageUri;
+
+  @override
+  String toString() {
+    return 'CollectionPrinting(id: $id, setCode: $setCode, setName: $setName, collectorNumber: $collectorNumber, rarity: $rarity, quantity: $quantity, isFoil: $isFoil, condition: $condition, locationId: $locationId, locationName: $locationName, deckId: $deckId, deckName: $deckName, imageUri: $imageUri)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$CollectionPrintingImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.setCode, setCode) || other.setCode == setCode) &&
+            (identical(other.setName, setName) || other.setName == setName) &&
+            (identical(other.collectorNumber, collectorNumber) ||
+                other.collectorNumber == collectorNumber) &&
+            (identical(other.rarity, rarity) || other.rarity == rarity) &&
+            (identical(other.quantity, quantity) ||
+                other.quantity == quantity) &&
+            (identical(other.isFoil, isFoil) || other.isFoil == isFoil) &&
+            (identical(other.condition, condition) ||
+                other.condition == condition) &&
+            (identical(other.locationId, locationId) ||
+                other.locationId == locationId) &&
+            (identical(other.locationName, locationName) ||
+                other.locationName == locationName) &&
+            (identical(other.deckId, deckId) || other.deckId == deckId) &&
+            (identical(other.deckName, deckName) ||
+                other.deckName == deckName) &&
+            (identical(other.imageUri, imageUri) ||
+                other.imageUri == imageUri));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      id,
+      setCode,
+      setName,
+      collectorNumber,
+      rarity,
+      quantity,
+      isFoil,
+      condition,
+      locationId,
+      locationName,
+      deckId,
+      deckName,
+      imageUri);
+
+  /// Create a copy of CollectionPrinting
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$CollectionPrintingImplCopyWith<_$CollectionPrintingImpl> get copyWith =>
+      __$$CollectionPrintingImplCopyWithImpl<_$CollectionPrintingImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$CollectionPrintingImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _CollectionPrinting implements CollectionPrinting {
+  const factory _CollectionPrinting(
+      {required final String id,
+      @JsonKey(name: 'set_code') required final String setCode,
+      @JsonKey(name: 'set_name') final String? setName,
+      @JsonKey(name: 'collector_number') required final String collectorNumber,
+      final String? rarity,
+      required final int quantity,
+      @JsonKey(name: 'is_foil') required final bool isFoil,
+      final String? condition,
+      @JsonKey(name: 'location_id') final String? locationId,
+      @JsonKey(name: 'location_name') final String? locationName,
+      @JsonKey(name: 'deck_id') final String? deckId,
+      @JsonKey(name: 'deck_name') final String? deckName,
+      @JsonKey(name: 'image_uri')
+      final String? imageUri}) = _$CollectionPrintingImpl;
+
+  factory _CollectionPrinting.fromJson(Map<String, dynamic> json) =
+      _$CollectionPrintingImpl.fromJson;
+
+  @override
+  String get id;
+  @override
+  @JsonKey(name: 'set_code')
+  String get setCode;
+  @override
+  @JsonKey(name: 'set_name')
+  String? get setName;
+  @override
+  @JsonKey(name: 'collector_number')
+  String get collectorNumber;
+  @override
+  String? get rarity;
+  @override
+  int get quantity;
+  @override
+  @JsonKey(name: 'is_foil')
+  bool get isFoil;
+  @override
+  String? get condition;
+  @override
+  @JsonKey(name: 'location_id')
+  String? get locationId;
+  @override
+  @JsonKey(name: 'location_name')
+  String? get locationName;
+  @override
+  @JsonKey(name: 'deck_id')
+  String? get deckId;
+  @override
+  @JsonKey(name: 'deck_name')
+  String? get deckName;
+  @override
+  @JsonKey(name: 'image_uri')
+  String? get imageUri;
+
+  /// Create a copy of CollectionPrinting
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$CollectionPrintingImplCopyWith<_$CollectionPrintingImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+CollectionSearchResult _$CollectionSearchResultFromJson(
+    Map<String, dynamic> json) {
+  return _CollectionSearchResult.fromJson(json);
+}
+
+/// @nodoc
+mixin _$CollectionSearchResult {
+  @JsonKey(name: 'canonical_name')
+  String get canonicalName => throw _privateConstructorUsedError;
+  double get similarity => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_quantity')
+  int get totalQuantity => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_printings')
+  int get totalPrintings => throw _privateConstructorUsedError;
+  @JsonKey(name: 'type_line')
+  String? get typeLine => throw _privateConstructorUsedError;
+  @JsonKey(name: 'mana_cost')
+  String? get manaCost => throw _privateConstructorUsedError;
+  List<CollectionPrinting> get printings => throw _privateConstructorUsedError;
+
+  /// Serializes this CollectionSearchResult to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of CollectionSearchResult
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $CollectionSearchResultCopyWith<CollectionSearchResult> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $CollectionSearchResultCopyWith<$Res> {
+  factory $CollectionSearchResultCopyWith(CollectionSearchResult value,
+          $Res Function(CollectionSearchResult) then) =
+      _$CollectionSearchResultCopyWithImpl<$Res, CollectionSearchResult>;
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'canonical_name') String canonicalName,
+      double similarity,
+      @JsonKey(name: 'total_quantity') int totalQuantity,
+      @JsonKey(name: 'total_printings') int totalPrintings,
+      @JsonKey(name: 'type_line') String? typeLine,
+      @JsonKey(name: 'mana_cost') String? manaCost,
+      List<CollectionPrinting> printings});
+}
+
+/// @nodoc
+class _$CollectionSearchResultCopyWithImpl<$Res,
+        $Val extends CollectionSearchResult>
+    implements $CollectionSearchResultCopyWith<$Res> {
+  _$CollectionSearchResultCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of CollectionSearchResult
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? canonicalName = null,
+    Object? similarity = null,
+    Object? totalQuantity = null,
+    Object? totalPrintings = null,
+    Object? typeLine = freezed,
+    Object? manaCost = freezed,
+    Object? printings = null,
+  }) {
+    return _then(_value.copyWith(
+      canonicalName: null == canonicalName
+          ? _value.canonicalName
+          : canonicalName // ignore: cast_nullable_to_non_nullable
+              as String,
+      similarity: null == similarity
+          ? _value.similarity
+          : similarity // ignore: cast_nullable_to_non_nullable
+              as double,
+      totalQuantity: null == totalQuantity
+          ? _value.totalQuantity
+          : totalQuantity // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalPrintings: null == totalPrintings
+          ? _value.totalPrintings
+          : totalPrintings // ignore: cast_nullable_to_non_nullable
+              as int,
+      typeLine: freezed == typeLine
+          ? _value.typeLine
+          : typeLine // ignore: cast_nullable_to_non_nullable
+              as String?,
+      manaCost: freezed == manaCost
+          ? _value.manaCost
+          : manaCost // ignore: cast_nullable_to_non_nullable
+              as String?,
+      printings: null == printings
+          ? _value.printings
+          : printings // ignore: cast_nullable_to_non_nullable
+              as List<CollectionPrinting>,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$CollectionSearchResultImplCopyWith<$Res>
+    implements $CollectionSearchResultCopyWith<$Res> {
+  factory _$$CollectionSearchResultImplCopyWith(
+          _$CollectionSearchResultImpl value,
+          $Res Function(_$CollectionSearchResultImpl) then) =
+      __$$CollectionSearchResultImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'canonical_name') String canonicalName,
+      double similarity,
+      @JsonKey(name: 'total_quantity') int totalQuantity,
+      @JsonKey(name: 'total_printings') int totalPrintings,
+      @JsonKey(name: 'type_line') String? typeLine,
+      @JsonKey(name: 'mana_cost') String? manaCost,
+      List<CollectionPrinting> printings});
+}
+
+/// @nodoc
+class __$$CollectionSearchResultImplCopyWithImpl<$Res>
+    extends _$CollectionSearchResultCopyWithImpl<$Res,
+        _$CollectionSearchResultImpl>
+    implements _$$CollectionSearchResultImplCopyWith<$Res> {
+  __$$CollectionSearchResultImplCopyWithImpl(
+      _$CollectionSearchResultImpl _value,
+      $Res Function(_$CollectionSearchResultImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of CollectionSearchResult
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? canonicalName = null,
+    Object? similarity = null,
+    Object? totalQuantity = null,
+    Object? totalPrintings = null,
+    Object? typeLine = freezed,
+    Object? manaCost = freezed,
+    Object? printings = null,
+  }) {
+    return _then(_$CollectionSearchResultImpl(
+      canonicalName: null == canonicalName
+          ? _value.canonicalName
+          : canonicalName // ignore: cast_nullable_to_non_nullable
+              as String,
+      similarity: null == similarity
+          ? _value.similarity
+          : similarity // ignore: cast_nullable_to_non_nullable
+              as double,
+      totalQuantity: null == totalQuantity
+          ? _value.totalQuantity
+          : totalQuantity // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalPrintings: null == totalPrintings
+          ? _value.totalPrintings
+          : totalPrintings // ignore: cast_nullable_to_non_nullable
+              as int,
+      typeLine: freezed == typeLine
+          ? _value.typeLine
+          : typeLine // ignore: cast_nullable_to_non_nullable
+              as String?,
+      manaCost: freezed == manaCost
+          ? _value.manaCost
+          : manaCost // ignore: cast_nullable_to_non_nullable
+              as String?,
+      printings: null == printings
+          ? _value._printings
+          : printings // ignore: cast_nullable_to_non_nullable
+              as List<CollectionPrinting>,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$CollectionSearchResultImpl implements _CollectionSearchResult {
+  const _$CollectionSearchResultImpl(
+      {@JsonKey(name: 'canonical_name') required this.canonicalName,
+      required this.similarity,
+      @JsonKey(name: 'total_quantity') required this.totalQuantity,
+      @JsonKey(name: 'total_printings') required this.totalPrintings,
+      @JsonKey(name: 'type_line') this.typeLine,
+      @JsonKey(name: 'mana_cost') this.manaCost,
+      final List<CollectionPrinting> printings = const []})
+      : _printings = printings;
+
+  factory _$CollectionSearchResultImpl.fromJson(Map<String, dynamic> json) =>
+      _$$CollectionSearchResultImplFromJson(json);
+
+  @override
+  @JsonKey(name: 'canonical_name')
+  final String canonicalName;
+  @override
+  final double similarity;
+  @override
+  @JsonKey(name: 'total_quantity')
+  final int totalQuantity;
+  @override
+  @JsonKey(name: 'total_printings')
+  final int totalPrintings;
+  @override
+  @JsonKey(name: 'type_line')
+  final String? typeLine;
+  @override
+  @JsonKey(name: 'mana_cost')
+  final String? manaCost;
+  final List<CollectionPrinting> _printings;
+  @override
+  @JsonKey()
+  List<CollectionPrinting> get printings {
+    if (_printings is EqualUnmodifiableListView) return _printings;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_printings);
+  }
+
+  @override
+  String toString() {
+    return 'CollectionSearchResult(canonicalName: $canonicalName, similarity: $similarity, totalQuantity: $totalQuantity, totalPrintings: $totalPrintings, typeLine: $typeLine, manaCost: $manaCost, printings: $printings)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$CollectionSearchResultImpl &&
+            (identical(other.canonicalName, canonicalName) ||
+                other.canonicalName == canonicalName) &&
+            (identical(other.similarity, similarity) ||
+                other.similarity == similarity) &&
+            (identical(other.totalQuantity, totalQuantity) ||
+                other.totalQuantity == totalQuantity) &&
+            (identical(other.totalPrintings, totalPrintings) ||
+                other.totalPrintings == totalPrintings) &&
+            (identical(other.typeLine, typeLine) ||
+                other.typeLine == typeLine) &&
+            (identical(other.manaCost, manaCost) ||
+                other.manaCost == manaCost) &&
+            const DeepCollectionEquality()
+                .equals(other._printings, _printings));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType,
+      canonicalName,
+      similarity,
+      totalQuantity,
+      totalPrintings,
+      typeLine,
+      manaCost,
+      const DeepCollectionEquality().hash(_printings));
+
+  /// Create a copy of CollectionSearchResult
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$CollectionSearchResultImplCopyWith<_$CollectionSearchResultImpl>
+      get copyWith => __$$CollectionSearchResultImplCopyWithImpl<
+          _$CollectionSearchResultImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$CollectionSearchResultImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _CollectionSearchResult implements CollectionSearchResult {
+  const factory _CollectionSearchResult(
+      {@JsonKey(name: 'canonical_name') required final String canonicalName,
+      required final double similarity,
+      @JsonKey(name: 'total_quantity') required final int totalQuantity,
+      @JsonKey(name: 'total_printings') required final int totalPrintings,
+      @JsonKey(name: 'type_line') final String? typeLine,
+      @JsonKey(name: 'mana_cost') final String? manaCost,
+      final List<CollectionPrinting> printings}) = _$CollectionSearchResultImpl;
+
+  factory _CollectionSearchResult.fromJson(Map<String, dynamic> json) =
+      _$CollectionSearchResultImpl.fromJson;
+
+  @override
+  @JsonKey(name: 'canonical_name')
+  String get canonicalName;
+  @override
+  double get similarity;
+  @override
+  @JsonKey(name: 'total_quantity')
+  int get totalQuantity;
+  @override
+  @JsonKey(name: 'total_printings')
+  int get totalPrintings;
+  @override
+  @JsonKey(name: 'type_line')
+  String? get typeLine;
+  @override
+  @JsonKey(name: 'mana_cost')
+  String? get manaCost;
+  @override
+  List<CollectionPrinting> get printings;
+
+  /// Create a copy of CollectionSearchResult
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$CollectionSearchResultImplCopyWith<_$CollectionSearchResultImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}
+
+CollectionSearchResponse _$CollectionSearchResponseFromJson(
+    Map<String, dynamic> json) {
+  return _CollectionSearchResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$CollectionSearchResponse {
+  String get query => throw _privateConstructorUsedError;
+  int get total => throw _privateConstructorUsedError;
+  List<CollectionSearchResult> get results =>
+      throw _privateConstructorUsedError;
+
+  /// Serializes this CollectionSearchResponse to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of CollectionSearchResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $CollectionSearchResponseCopyWith<CollectionSearchResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $CollectionSearchResponseCopyWith<$Res> {
+  factory $CollectionSearchResponseCopyWith(CollectionSearchResponse value,
+          $Res Function(CollectionSearchResponse) then) =
+      _$CollectionSearchResponseCopyWithImpl<$Res, CollectionSearchResponse>;
+  @useResult
+  $Res call({String query, int total, List<CollectionSearchResult> results});
+}
+
+/// @nodoc
+class _$CollectionSearchResponseCopyWithImpl<$Res,
+        $Val extends CollectionSearchResponse>
+    implements $CollectionSearchResponseCopyWith<$Res> {
+  _$CollectionSearchResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of CollectionSearchResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? query = null,
+    Object? total = null,
+    Object? results = null,
+  }) {
+    return _then(_value.copyWith(
+      query: null == query
+          ? _value.query
+          : query // ignore: cast_nullable_to_non_nullable
+              as String,
+      total: null == total
+          ? _value.total
+          : total // ignore: cast_nullable_to_non_nullable
+              as int,
+      results: null == results
+          ? _value.results
+          : results // ignore: cast_nullable_to_non_nullable
+              as List<CollectionSearchResult>,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$CollectionSearchResponseImplCopyWith<$Res>
+    implements $CollectionSearchResponseCopyWith<$Res> {
+  factory _$$CollectionSearchResponseImplCopyWith(
+          _$CollectionSearchResponseImpl value,
+          $Res Function(_$CollectionSearchResponseImpl) then) =
+      __$$CollectionSearchResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({String query, int total, List<CollectionSearchResult> results});
+}
+
+/// @nodoc
+class __$$CollectionSearchResponseImplCopyWithImpl<$Res>
+    extends _$CollectionSearchResponseCopyWithImpl<$Res,
+        _$CollectionSearchResponseImpl>
+    implements _$$CollectionSearchResponseImplCopyWith<$Res> {
+  __$$CollectionSearchResponseImplCopyWithImpl(
+      _$CollectionSearchResponseImpl _value,
+      $Res Function(_$CollectionSearchResponseImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of CollectionSearchResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? query = null,
+    Object? total = null,
+    Object? results = null,
+  }) {
+    return _then(_$CollectionSearchResponseImpl(
+      query: null == query
+          ? _value.query
+          : query // ignore: cast_nullable_to_non_nullable
+              as String,
+      total: null == total
+          ? _value.total
+          : total // ignore: cast_nullable_to_non_nullable
+              as int,
+      results: null == results
+          ? _value._results
+          : results // ignore: cast_nullable_to_non_nullable
+              as List<CollectionSearchResult>,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$CollectionSearchResponseImpl implements _CollectionSearchResponse {
+  const _$CollectionSearchResponseImpl(
+      {required this.query,
+      required this.total,
+      final List<CollectionSearchResult> results = const []})
+      : _results = results;
+
+  factory _$CollectionSearchResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$CollectionSearchResponseImplFromJson(json);
+
+  @override
+  final String query;
+  @override
+  final int total;
+  final List<CollectionSearchResult> _results;
+  @override
+  @JsonKey()
+  List<CollectionSearchResult> get results {
+    if (_results is EqualUnmodifiableListView) return _results;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_results);
+  }
+
+  @override
+  String toString() {
+    return 'CollectionSearchResponse(query: $query, total: $total, results: $results)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$CollectionSearchResponseImpl &&
+            (identical(other.query, query) || other.query == query) &&
+            (identical(other.total, total) || other.total == total) &&
+            const DeepCollectionEquality().equals(other._results, _results));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+      runtimeType, query, total, const DeepCollectionEquality().hash(_results));
+
+  /// Create a copy of CollectionSearchResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$CollectionSearchResponseImplCopyWith<_$CollectionSearchResponseImpl>
+      get copyWith => __$$CollectionSearchResponseImplCopyWithImpl<
+          _$CollectionSearchResponseImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$CollectionSearchResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _CollectionSearchResponse implements CollectionSearchResponse {
+  const factory _CollectionSearchResponse(
+          {required final String query,
+          required final int total,
+          final List<CollectionSearchResult> results}) =
+      _$CollectionSearchResponseImpl;
+
+  factory _CollectionSearchResponse.fromJson(Map<String, dynamic> json) =
+      _$CollectionSearchResponseImpl.fromJson;
+
+  @override
+  String get query;
+  @override
+  int get total;
+  @override
+  List<CollectionSearchResult> get results;
+
+  /// Create a copy of CollectionSearchResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$CollectionSearchResponseImplCopyWith<_$CollectionSearchResponseImpl>
+      get copyWith => throw _privateConstructorUsedError;
 }

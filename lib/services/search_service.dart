@@ -1,0 +1,101 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/client.dart';
+import '../models/search.dart';
+
+class SearchService {
+  final Dio _dio;
+
+  SearchService(this._dio);
+
+  Future<List<CardSearchResult>> getCardNames(String query, {int limit = 10}) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/search/names',
+        queryParameters: {'q': query, 'limit': limit},
+      );
+      final items = response.data!['items'] as List<dynamic>;
+      return items
+          .map((e) => CardSearchResult.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<List<CardVersion>> getCardVersions(String name) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/search/versions',
+        queryParameters: {'name': name},
+      );
+      final items = response.data!['versions'] as List<dynamic>;
+      return items
+          .map((e) => CardVersion.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<SemanticSearchResponse> searchCatalog(
+    String query, {
+    int limit = 20,
+    String? gameId,
+  }) async {
+    try {
+      final params = <String, dynamic>{'q': query, 'limit': limit};
+      if (gameId != null) params['game_id'] = gameId;
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/search/semantic',
+        queryParameters: params,
+      );
+      return SemanticSearchResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  /// GET /search/by-set?set_code=X&collector_number=Y
+  /// Retorna null si no se encuentra (404)
+  Future<CardVersion?> getCardBySet(
+    String setCode,
+    String collectorNumber,
+  ) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/search/by-set',
+        queryParameters: {
+          'set_code': setCode,
+          'collector_number': collectorNumber,
+        },
+      );
+      return CardVersion.fromJson(response.data!);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return null;
+      throw parseDioError(e);
+    }
+  }
+
+  Future<CollectionSearchResponse> searchCollection(
+    String query, {
+    int limit = 20,
+    String? gameId,
+  }) async {
+    try {
+      final params = <String, dynamic>{'q': query, 'limit': limit};
+      if (gameId != null) params['game_id'] = gameId;
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/search/my-collection',
+        queryParameters: params,
+      );
+      return CollectionSearchResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+}
+
+final searchServiceProvider = Provider<SearchService>((ref) {
+  return SearchService(ref.read(dioProvider));
+});

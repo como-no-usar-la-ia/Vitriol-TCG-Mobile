@@ -10,13 +10,13 @@ _$SemanticSearchResultImpl _$$SemanticSearchResultImplFromJson(
         Map<String, dynamic> json) =>
     _$SemanticSearchResultImpl(
       id: json['id'] as String,
-      canonicalName: json['canonicalName'] as String,
-      setCode: json['setCode'] as String?,
-      collectorNumber: json['collectorNumber'] as String?,
+      canonicalName: json['canonical_name'] as String,
+      setCode: json['set_code'] as String?,
+      collectorNumber: json['collector_number'] as String?,
       rarity: json['rarity'] as String?,
-      typeLine: json['typeLine'] as String?,
-      manaCost: json['manaCost'] as String?,
-      imageUri: json['imageUri'] as String?,
+      typeLine: json['type_line'] as String?,
+      manaCost: json['mana_cost'] as String?,
+      imageUri: json['image_uri'] as String?,
       similarity: (json['similarity'] as num).toDouble(),
     );
 
@@ -24,13 +24,13 @@ Map<String, dynamic> _$$SemanticSearchResultImplToJson(
         _$SemanticSearchResultImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'canonicalName': instance.canonicalName,
-      'setCode': instance.setCode,
-      'collectorNumber': instance.collectorNumber,
+      'canonical_name': instance.canonicalName,
+      'set_code': instance.setCode,
+      'collector_number': instance.collectorNumber,
       'rarity': instance.rarity,
-      'typeLine': instance.typeLine,
-      'manaCost': instance.manaCost,
-      'imageUri': instance.imageUri,
+      'type_line': instance.typeLine,
+      'mana_cost': instance.manaCost,
+      'image_uri': instance.imageUri,
       'similarity': instance.similarity,
     };
 
@@ -56,18 +56,124 @@ _$CardSearchResultImpl _$$CardSearchResultImplFromJson(
         Map<String, dynamic> json) =>
     _$CardSearchResultImpl(
       name: json['name'] as String,
-      printCount: (json['printCount'] as num).toInt(),
-      representativeId: json['representativeId'] as String,
-      representativeSet: json['representativeSet'] as String?,
-      imageUri: json['imageUri'] as String?,
+      printCount: (json['print_count'] as num).toInt(),
+      representativeId: json['representative_id'] as String,
+      representativeSet: json['representative_set'] as String?,
+      imageUri: json['image_uri'] as String?,
     );
 
 Map<String, dynamic> _$$CardSearchResultImplToJson(
         _$CardSearchResultImpl instance) =>
     <String, dynamic>{
       'name': instance.name,
-      'printCount': instance.printCount,
-      'representativeId': instance.representativeId,
-      'representativeSet': instance.representativeSet,
-      'imageUri': instance.imageUri,
+      'print_count': instance.printCount,
+      'representative_id': instance.representativeId,
+      'representative_set': instance.representativeSet,
+      'image_uri': instance.imageUri,
+    };
+
+_$CardVersionImpl _$$CardVersionImplFromJson(Map<String, dynamic> json) =>
+    _$CardVersionImpl(
+      id: json['id'] as String,
+      setCode: json['set_code'] as String,
+      setName: json['set_name'] as String?,
+      collectorNumber: json['collector_number'] as String,
+      rarity: json['rarity'] as String?,
+      releasedAt: json['released_at'] as String?,
+      imageUri: json['image_uri'] as String?,
+    );
+
+Map<String, dynamic> _$$CardVersionImplToJson(_$CardVersionImpl instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'set_code': instance.setCode,
+      'set_name': instance.setName,
+      'collector_number': instance.collectorNumber,
+      'rarity': instance.rarity,
+      'released_at': instance.releasedAt,
+      'image_uri': instance.imageUri,
+    };
+
+_$CollectionPrintingImpl _$$CollectionPrintingImplFromJson(
+        Map<String, dynamic> json) =>
+    _$CollectionPrintingImpl(
+      id: json['id'] as String,
+      setCode: json['set_code'] as String,
+      setName: json['set_name'] as String?,
+      collectorNumber: json['collector_number'] as String,
+      rarity: json['rarity'] as String?,
+      quantity: (json['quantity'] as num).toInt(),
+      isFoil: json['is_foil'] as bool,
+      condition: json['condition'] as String?,
+      locationId: json['location_id'] as String?,
+      locationName: json['location_name'] as String?,
+      deckId: json['deck_id'] as String?,
+      deckName: json['deck_name'] as String?,
+      imageUri: json['image_uri'] as String?,
+    );
+
+Map<String, dynamic> _$$CollectionPrintingImplToJson(
+        _$CollectionPrintingImpl instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'set_code': instance.setCode,
+      'set_name': instance.setName,
+      'collector_number': instance.collectorNumber,
+      'rarity': instance.rarity,
+      'quantity': instance.quantity,
+      'is_foil': instance.isFoil,
+      'condition': instance.condition,
+      'location_id': instance.locationId,
+      'location_name': instance.locationName,
+      'deck_id': instance.deckId,
+      'deck_name': instance.deckName,
+      'image_uri': instance.imageUri,
+    };
+
+_$CollectionSearchResultImpl _$$CollectionSearchResultImplFromJson(
+        Map<String, dynamic> json) =>
+    _$CollectionSearchResultImpl(
+      canonicalName: json['canonical_name'] as String,
+      similarity: (json['similarity'] as num).toDouble(),
+      totalQuantity: (json['total_quantity'] as num).toInt(),
+      totalPrintings: (json['total_printings'] as num).toInt(),
+      typeLine: json['type_line'] as String?,
+      manaCost: json['mana_cost'] as String?,
+      printings: (json['printings'] as List<dynamic>?)
+              ?.map(
+                  (e) => CollectionPrinting.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
+
+Map<String, dynamic> _$$CollectionSearchResultImplToJson(
+        _$CollectionSearchResultImpl instance) =>
+    <String, dynamic>{
+      'canonical_name': instance.canonicalName,
+      'similarity': instance.similarity,
+      'total_quantity': instance.totalQuantity,
+      'total_printings': instance.totalPrintings,
+      'type_line': instance.typeLine,
+      'mana_cost': instance.manaCost,
+      'printings': instance.printings,
+    };
+
+_$CollectionSearchResponseImpl _$$CollectionSearchResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$CollectionSearchResponseImpl(
+      query: json['query'] as String,
+      total: (json['total'] as num).toInt(),
+      results: (json['results'] as List<dynamic>?)
+              ?.map((e) =>
+                  CollectionSearchResult.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
+
+Map<String, dynamic> _$$CollectionSearchResponseImplToJson(
+        _$CollectionSearchResponseImpl instance) =>
+    <String, dynamic>{
+      'query': instance.query,
+      'total': instance.total,
+      'results': instance.results,
     };
