@@ -1,0 +1,240 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
+
+import 'package:mtcg_mobile/services/deck_service.dart';
+import 'package:mtcg_mobile/models/deck.dart';
+import 'package:mtcg_mobile/models/library.dart';
+
+void main() {
+  late Dio dio;
+  late DioAdapter dioAdapter;
+  late DeckService deckService;
+
+  final sampleDeckJson = {
+    'id': 'd1',
+    'name': 'Burn Deck',
+    'game_id': 'g1',
+    'card_count': 60,
+    'is_archived': false,
+    'created_at': '2026-01-01T00:00:00Z',
+    'updated_at': '2026-01-02T00:00:00Z',
+    'format_id': 'f1',
+    'description': 'Mono red burn',
+    'location_id': 'loc1',
+    'commander_id': null,
+  };
+
+  final sampleLibraryItemJson = {
+    'id': 'li1',
+    'catalog_card_id': 'cc1',
+    'card_name': 'Lightning Bolt',
+    'image_uri': 'https://img.example.com/bolt.jpg',
+    'quantity': 4,
+    'condition': 'near_mint',
+    'language': 'en',
+    'is_foil': false,
+    'location_id': null,
+    'location_name': null,
+    'deck_id': 'd1',
+    'deck_name': 'Burn Deck',
+    'deck_location_name': null,
+    'created_at': '2026-01-01T00:00:00Z',
+    'updated_at': '2026-01-02T00:00:00Z',
+  };
+
+  setUp(() {
+    dio = Dio(BaseOptions(baseUrl: 'https://test.api'));
+    dioAdapter = DioAdapter(dio: dio);
+    deckService = DeckService(dio);
+  });
+
+  group('DeckService', () {
+    group('getDecks', () {
+      test('returns list of decks with default includeArchived=false', () async {
+        dioAdapter.onGet(
+          '/decks',
+          (server) => server.reply(200, {
+            'items': [sampleDeckJson],
+            'total': 1,
+          }),
+          queryParameters: {'include_archived': false},
+        );
+
+        final result = await deckService.getDecks();
+
+        expect(result, isA<List<Deck>>());
+        expect(result.length, 1);
+        expect(result.first.id, 'd1');
+        expect(result.first.name, 'Burn Deck');
+        expect(result.first.gameId, 'g1');
+        expect(result.first.cardCount, 60);
+        expect(result.first.isArchived, false);
+        expect(result.first.formatId, 'f1');
+        expect(result.first.description, 'Mono red burn');
+      });
+
+      test('sends include_archived=true when requested', () async {
+        dioAdapter.onGet(
+          '/decks',
+          (server) => server.reply(200, {
+            'items': [
+              sampleDeckJson,
+              {...sampleDeckJson, 'id': 'd2', 'is_archived': true, 'name': 'Old Deck'},
+            ],
+            'total': 2,
+          }),
+          queryParameters: {'include_archived': true},
+        );
+
+        final result = await deckService.getDecks(includeArchived: true);
+
+        expect(result.length, 2);
+      });
+    });
+
+    group('createDeck', () {
+      test('returns created Deck', () async {
+        dioAdapter.onPost(
+          '/decks',
+          (server) => server.reply(201, sampleDeckJson),
+          data: Matchers.any,
+        );
+
+        final request = CreateDeckRequest(
+          name: 'Burn Deck',
+          gameId: 'g1',
+          formatId: 'f1',
+          description: 'Mono red burn',
+          locationId: 'loc1',
+        );
+
+        final result = await deckService.createDeck(request);
+
+        expect(result, isA<Deck>());
+        expect(result.id, 'd1');
+        expect(result.name, 'Burn Deck');
+      });
+    });
+
+    group('updateDeck', () {
+      test('returns updated Deck', () async {
+        final updatedJson = {
+          ...sampleDeckJson,
+          'name': 'Updated Burn',
+          'description': 'Updated description',
+        };
+
+        dioAdapter.onPatch(
+          '/decks/d1',
+          (server) => server.reply(200, updatedJson),
+          data: Matchers.any,
+        );
+
+        final request = UpdateDeckRequest(
+          name: 'Updated Burn',
+          description: 'Updated description',
+        );
+
+        final result = await deckService.updateDeck('d1', request);
+
+        expect(result.name, 'Updated Burn');
+      });
+    });
+
+    group('deleteDeck', () {
+      test('completes successfully on 204', () async {
+        dioAdapter.onDelete(
+          '/decks/d1',
+          (server) => server.reply(204, null),
+        );
+
+        await deckService.deleteDeck('d1');
+      });
+    });
+
+    group('getDeck', () {
+      test('returns single Deck by id', () async {
+        dioAdapter.onGet(
+          '/decks/d1',
+          (server) => server.reply(200, sampleDeckJson),
+        );
+
+        final result = await deckService.getDeck('d1');
+
+        expect(result, isA<Deck>());
+        expect(result.id, 'd1');
+        expect(result.name, 'Burn Deck');
+        expect(result.locationId, 'loc1');
+      });
+    });
+
+    group('getDeckItems', () {
+      test('returns paginated items for a deck', () async {
+        dioAdapter.onGet(
+          '/decks/d1/items',
+          (server) => server.reply(200, {
+            'items': [sampleLibraryItemJson],
+            'total': 1,
+            'page': 1,
+            'limit': 20,
+          }),
+          queryParameters: {'page': 1, 'limit': 20},
+        );
+
+        final result = await deckService.getDeckItems('d1');
+
+        expect(result, isA<LibraryItemListResponse>());
+        expect(result.items.length, 1);
+        expect(result.items.first.deckId, 'd1');
+      });
+
+      test('supports custom page and limit', () async {
+        dioAdapter.onGet(
+          '/decks/d1/items',
+          (server) => server.reply(200, {
+            'items': [],
+            'total': 100,
+            'page': 5,
+            'limit': 10,
+          }),
+          queryParameters: {'page': 5, 'limit': 10},
+        );
+
+        final result = await deckService.getDeckItems('d1', page: 5, limit: 10);
+
+        expect(result.page, 5);
+        expect(result.limit, 10);
+        expect(result.total, 100);
+      });
+    });
+
+    group('getDeckStats', () {
+      test('returns DeckStats', () async {
+        dioAdapter.onGet(
+          '/decks/d1/stats',
+          (server) => server.reply(200, {
+            'deck_id': 'd1',
+            'name': 'Burn Deck',
+            'card_count': 60,
+            'item_count': 15,
+            'actual_card_count': 60,
+            'is_archived': false,
+            'location_id': 'loc1',
+          }),
+        );
+
+        final result = await deckService.getDeckStats('d1');
+
+        expect(result, isA<DeckStats>());
+        expect(result.deckId, 'd1');
+        expect(result.name, 'Burn Deck');
+        expect(result.cardCount, 60);
+        expect(result.itemCount, 15);
+        expect(result.actualCardCount, 60);
+        expect(result.isArchived, false);
+        expect(result.locationId, 'loc1');
+      });
+    });
+  });
+}

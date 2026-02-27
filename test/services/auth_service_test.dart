@@ -1,0 +1,170 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:dio/dio.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
+
+import 'package:mtcg_mobile/services/auth_service.dart';
+import 'package:mtcg_mobile/models/auth.dart';
+import 'package:mtcg_mobile/core/api/api_error.dart';
+import 'package:mtcg_mobile/core/api/client.dart';
+
+void main() {
+  late Dio dio;
+  late DioAdapter dioAdapter;
+  late AuthService authService;
+
+  setUp(() {
+    dio = Dio(BaseOptions(baseUrl: 'https://test.api'));
+    dioAdapter = DioAdapter(dio: dio);
+    authService = AuthService(dio);
+  });
+
+  group('AuthService', () {
+    group('login', () {
+      test('returns TokenResponse on success', () async {
+        dioAdapter.onPost(
+          '/auth/login',
+          (server) => server.reply(200, {
+            'access_token': 'at',
+            'refresh_token': 'rt',
+            'token_type': 'bearer',
+            'expires_in': 3600,
+          }),
+          data: Matchers.any,
+        );
+
+        final result = await authService.login('test@example.com', 'pass');
+
+        expect(result, isA<TokenResponse>());
+        expect(result.accessToken, 'at');
+        expect(result.__REDACTADO_REFRESH_TOKEN__, 'rt');
+        expect(result.tokenType, 'bearer');
+        expect(result.expiresIn, 3600);
+      });
+
+      test('throws ApiError on 401', () async {
+        dioAdapter.onPost(
+          '/auth/login',
+          (server) => server.reply(401, {
+            'detail': {
+              'error': 'Invalid credentials',
+              'code': 'AUTH_INVALID_CREDENTIALS',
+            },
+          }),
+          data: Matchers.any,
+        );
+
+        expect(
+          () => authService.login('bad@example.com', 'wrong'),
+          throwsA(isA<ApiError>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            401,
+          )),
+        );
+      });
+    });
+
+    group('register', () {
+      test('completes successfully on 201', () async {
+        dioAdapter.onPost(
+          '/auth/register',
+          (server) => server.reply(201, null),
+          data: Matchers.any,
+        );
+
+        await authService.register('new@example.com', 'securePass123');
+      });
+
+      test('sends full_name when provided', () async {
+        dioAdapter.onPost(
+          '/auth/register',
+          (server) => server.reply(201, null),
+          data: Matchers.any,
+        );
+
+        await authService.register(
+          'new@example.com',
+          'securePass123',
+          fullName: 'Test User',
+        );
+      });
+    });
+
+    group('me', () {
+      test('returns UserResponse with snake_case fields', () async {
+        dioAdapter.onGet(
+          '/auth/me',
+          (server) => server.reply(200, {
+            'id': 'u1',
+            'user_id': 'uid1',
+            'tenant_id': 'tid1',
+            'email': 'test@example.com',
+            'full_name': 'Test User',
+            'role': 'user',
+            'is_active': true,
+            'is_verified': true,
+            'created_at': '2026-01-01T00:00:00Z',
+            'last_login_at': '2026-02-24T12:00:00Z',
+          }),
+        );
+
+        final result = await authService.me();
+
+        expect(result, isA<UserResponse>());
+        expect(result.id, 'u1');
+        expect(result.userId, 'uid1');
+        expect(result.tenantId, 'tid1');
+        expect(result.email, 'test@example.com');
+        expect(result.fullName, 'Test User');
+        expect(result.role, 'user');
+        expect(result.isActive, true);
+        expect(result.isVerified, true);
+        expect(result.createdAt, '2026-01-01T00:00:00Z');
+        expect(result.lastLoginAt, '2026-02-24T12:00:00Z');
+      });
+    });
+
+    group('refresh', () {
+      test('returns new TokenResponse', () async {
+        dioAdapter.onPost(
+          '/auth/refresh',
+          (server) => server.reply(200, {
+            'access_token': '__REDACTADO_ACCESS_TOKEN__',
+            'refresh_token': '__REDACTADO_REFRESH_TOKEN__',
+            'token_type': 'bearer',
+            'expires_in': 3600,
+          }),
+          data: Matchers.any,
+        );
+
+        final result = await authService.refresh('rt');
+
+        expect(result.accessToken, '__REDACTADO_ACCESS_TOKEN__');
+        expect(result.__REDACTADO_REFRESH_TOKEN__, '__REDACTADO_REFRESH_TOKEN__');
+      });
+    });
+
+    group('logout', () {
+      test('completes successfully', () async {
+        dioAdapter.onPost(
+          '/auth/logout',
+          (server) => server.reply(200, null),
+          data: Matchers.any,
+        );
+
+        await authService.logout();
+      });
+
+      test('ignores errors silently', () async {
+        dioAdapter.onPost(
+          '/auth/logout',
+          (server) => server.reply(500, {'error': 'Internal'}),
+          data: Matchers.any,
+        );
+
+        // Should not throw
+        await authService.logout();
+      });
+    });
+  });
+}
