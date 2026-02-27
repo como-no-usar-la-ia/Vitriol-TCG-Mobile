@@ -1,16 +1,257 @@
-# mtcg_mobile
+# MTCG Mobile
 
-A new Flutter project.
+Cliente móvil nativo para el sistema de gestión de colecciones de TCG (Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Lairen TCG).
 
-## Getting Started
+## Tech Stack
 
-This project is a starting point for a Flutter application.
+- Flutter 3.24
+- Dart 3.5
+- Riverpod 2.x (state management)
+- GoRouter 14 (navigation)
+- Dio 5 (HTTP client)
+- freezed + json_serializable (modelos inmutables)
+- camera + image_picker (escaneo de cartas)
+- cached_network_image (imágenes de cartas)
+- Hive 2.2 (caché local)
 
-A few resources to get you started if this is your first Flutter project:
+## Features implementados
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+### Fase 0: Setup ✅
+- Proyecto base con Riverpod + GoRouter
+- Auth JWT con refresh automático
+- Logout callback global
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Fase 1: CRUD Colección ✅
+- Listado de cartas con paginación
+- Agregar/editar/eliminar items
+- Filtros por condición, foil, ubicación
+
+### Fase 2: Escaneo OCR ✅
+- Cámara con marco 5:7 para cartas
+- OCR multi-región (nombre + set info)
+- Detección de idioma automática
+- Exact match flow (set + collector number)
+- Quick add form post-escaneo
+- Feedback de progreso: "¡Capturado! Podés mover la cámara"
+- **Batch mode:** Configurar contenedor/mazo una vez, aplicar a todas las cartas de la sesión
+- Fuzzy matching para OCR (n→ñ, acentos) - backend
+
+### Fase 3: Locations/Decks/Search ✅
+- CRUD de contenedores
+- CRUD de mazos
+- Búsqueda semántica con filtros
+- CardImageViewer (modal de imagen con zoom)
+
+### Fase 3.5: Rediseño Colección + Caché Hive ✅
+- **GridView responsive** en lugar de ListView (1/2/3 columnas según ancho)
+- **ItemCard vertical** con imagen arriba, info compacta abajo
+- **Backdrop blur** + fondo translúcido en info section
+- **Caché Hive** para library items (offline-first, ventana deslizante)
+- Nuevos widgets: QuantitySelector, ConditionBadge
+- Sliding window: max 3 páginas en RAM (~60 items)
+
+## Comandos de desarrollo
+
+```bash
+cd /home/desarrollador/ProyectoMagicTCG/mobile
+
+# Instalar dependencias
+flutter pub get
+
+# Generar código (modelos freezed, providers)
+flutter pub run build_runner build --delete-conflicting-outputs
+
+# Correr en dispositivo conectado
+flutter run -d <device_id> --dart-define=API_BASE_URL=https://<ngrok-url>/api/v1
+
+# Build APK debug
+flutter build apk --debug --dart-define=API_BASE_URL=https://<ngrok-url>/api/v1
+# APK en: build/app/outputs/flutter-apk/app-debug.apk
+
+# Build APK release
+flutter build apk --release --dart-define=API_BASE_URL=<production-url>/api/v1
+
+# Análisis estático
+flutter analyze
+
+# Tests
+flutter test
+
+# Ver logs de la app
+adb logcat -s ScanScreen:V flutter:V
+```
+
+## Estructura del proyecto
+
+```
+lib/
+├── main.dart
+├── core/
+│   └── api/                    # Dio client, interceptors, error handling
+├── models/                     # Modelos freezed con @JsonKey
+│   ├── auth.dart
+│   ├── library.dart
+│   ├── deck.dart
+│   ├── search.dart
+│   ├── ocr.dart
+│   ├── game.dart
+│   └── cached_library_item.dart  # Modelo Hive para caché
+├── services/                   # Capa de red
+│   ├── auth_service.dart
+│   ├── library_service.dart
+│   ├── library_cache_service.dart  # Caché Hive
+│   ├── location_service.dart
+│   ├── deck_service.dart
+│   ├── search_service.dart
+│   ├── ocr_service.dart
+│   └── game_service.dart
+├── providers/                  # Riverpod providers
+│   ├── auth_provider.dart
+│   ├── library_provider.dart
+│   ├── location_provider.dart
+│   ├── deck_provider.dart
+│   ├── search_provider.dart
+│   └── scan_provider.dart
+├── features/
+│   ├── auth/
+│   │   └── login_screen.dart
+│   ├── collection/
+│   │   ├── collection_screen.dart
+│   │   ├── collection_item_screen.dart
+│   │   └── widgets/
+│   │       ├── item_card.dart           # Diseño vertical con blur
+│   │       ├── item_form_sheet.dart
+│   │       ├── quantity_selector.dart   # +/- buttons
+│   │       ├── condition_badge.dart     # Badge con colores
+│   │       └── collection_stats_bar.dart
+│   ├── locations/
+│   │   ├── locations_screen.dart
+│   │   ├── location_detail_screen.dart
+│   │   └── widgets/
+│   │       └── location_form_sheet.dart
+│   ├── decks/
+│   │   ├── decks_screen.dart
+│   │   ├── deck_detail_screen.dart
+│   │   └── widgets/
+│   │       └── deck_form_sheet.dart
+│   ├── search/
+│   │   └── search_screen.dart
+│   ├── scan/
+│   │   ├── scan_screen.dart
+│   │   ├── utils/
+│   │   │   └── image_crop.dart
+│   │   └── widgets/
+│   │       ├── scan_overlay.dart
+│   │       ├── scan_result_sheet.dart
+│   │       ├── card_match_list.dart
+│   │       └── quick_add_form.dart
+│   └── shared/
+│       └── widgets/
+│           ├── app_drawer.dart
+│           ├── error_snackbar.dart
+│           └── card_image_viewer.dart
+└── router/
+    └── app_router.dart
+```
+
+## Configuración de cámara para escaneo
+
+La pantalla de escaneo (`scan_screen.dart`) tiene configuración especial:
+
+### Resolución
+- `ResolutionPreset.max` para máxima calidad OCR
+
+### Selección de cámara
+Heurística para elegir cámara principal en dispositivos multi-cámara:
+1. sensorOrientation == 90 (típico de cámara principal Android)
+2. ID numérico más bajo (camera "0" suele ser principal)
+3. Primera cámara trasera disponible
+
+### Preview
+- `OverflowBox` + `FittedBox` para mantener aspect ratio correcto
+- Dimensiones invertidas del `previewSize` (landscape → portrait)
+
+### Focus
+- Auto-focus con punto central
+- Botón manual de refocus (esquina superior derecha)
+
+### Lifecycle
+- Cámara se libera al ir a background (`inactive`)
+- Se reinicializa al volver (`resumed`)
+
+### Orientación
+- Bloqueado a portrait durante escaneo
+- Se restaura al salir
+
+### Issues conocidos
+
+| Issue | Descripción | Workaround |
+|-------|-------------|------------|
+| Preview vs captura OCR | Puede haber discrepancia menor entre el preview y la imagen enviada a OCR | Verificar encuadre antes de capturar |
+| Enfoque | El auto-focus puede no ser óptimo en todos los dispositivos | Usar botón de refocus manual |
+
+## CardImageViewer
+
+Widget reutilizable para ver cartas con zoom:
+
+```dart
+CardImageViewer.show(
+  context,
+  imageUri: card.imageUri,
+  cardName: card.name,
+  setCode: 'M21',
+  rarity: 'Rare',
+);
+```
+
+Usado en: search_screen, item_card, collection_item_screen, scan_result_sheet, quick_add_form, item_form_sheet.
+
+## Tests
+
+```bash
+# Todos los tests
+flutter test
+
+# Tests específicos
+flutter test test/models/
+flutter test test/providers/
+flutter test test/widgets/
+
+# Tests de integración (requiere dispositivo)
+flutter test integration_test/
+```
+
+## Dispositivos de prueba
+
+| Dispositivo | Android | Notas |
+|-------------|---------|-------|
+| Motorola GX290 | 10 (API 29) | Desarrollo USB |
+| Motorola Edge 50 Pro | 14 | 3 cámaras traseras, APK manual |
+| Android 15 genérico | 15 | APK manual |
+
+## Dependencias clave
+
+```yaml
+dependencies:
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+  go_router: ^14.2.0
+  dio: ^5.4.3+1
+  freezed_annotation: ^2.4.1
+  json_annotation: ^4.9.0
+  camera: ^0.11.0+2
+  image_picker: ^1.1.2
+  permission_handler: ^11.3.1
+  cached_network_image: ^3.3.1
+  image: ^4.2.0
+
+dev_dependencies:
+  riverpod_generator: ^2.4.0
+  build_runner: ^2.4.9
+  freezed: ^2.5.2
+  json_serializable: ^6.8.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+```
