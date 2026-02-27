@@ -8,46 +8,46 @@ part of 'auth.dart';
 
 _$TokenResponseImpl _$$TokenResponseImplFromJson(Map<String, dynamic> json) =>
     _$TokenResponseImpl(
-      accessToken: json['accessToken'] as String,
-      __REDACTADO_REFRESH_TOKEN__: json['__REDACTADO_REFRESH_TOKEN__'] as String,
-      tokenType: json['tokenType'] as String,
-      expiresIn: (json['expiresIn'] as num).toInt(),
+      accessToken: json['access_token'] as String,
+      __REDACTADO_REFRESH_TOKEN__: json['refresh_token'] as String,
+      tokenType: json['token_type'] as String,
+      expiresIn: (json['expires_in'] as num).toInt(),
     );
 
 Map<String, dynamic> _$$TokenResponseImplToJson(_$TokenResponseImpl instance) =>
     <String, dynamic>{
-      'accessToken': instance.accessToken,
-      '__REDACTADO_REFRESH_TOKEN__': instance.__REDACTADO_REFRESH_TOKEN__,
-      'tokenType': instance.tokenType,
-      'expiresIn': instance.expiresIn,
+      'access_token': instance.accessToken,
+      'refresh_token': instance.__REDACTADO_REFRESH_TOKEN__,
+      'token_type': instance.tokenType,
+      'expires_in': instance.expiresIn,
     };
 
 _$UserResponseImpl _$$UserResponseImplFromJson(Map<String, dynamic> json) =>
     _$UserResponseImpl(
       id: json['id'] as String,
-      userId: json['userId'] as String,
-      tenantId: json['tenantId'] as String,
+      userId: json['user_id'] as String,
+      tenantId: json['tenant_id'] as String,
       email: json['email'] as String,
-      fullName: json['fullName'] as String?,
+      fullName: json['full_name'] as String?,
       role: json['role'] as String,
-      isActive: json['isActive'] as bool,
-      isVerified: json['isVerified'] as bool,
-      createdAt: json['createdAt'] as String,
-      lastLoginAt: json['lastLoginAt'] as String?,
+      isActive: json['is_active'] as bool,
+      isVerified: json['is_verified'] as bool,
+      createdAt: json['created_at'] as String,
+      lastLoginAt: json['last_login_at'] as String?,
     );
 
 Map<String, dynamic> _$$UserResponseImplToJson(_$UserResponseImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'userId': instance.userId,
-      'tenantId': instance.tenantId,
+      'user_id': instance.userId,
+      'tenant_id': instance.tenantId,
       'email': instance.email,
-      'fullName': instance.fullName,
+      'full_name': instance.fullName,
       'role': instance.role,
-      'isActive': instance.isActive,
-      'isVerified': instance.isVerified,
-      'createdAt': instance.createdAt,
-      'lastLoginAt': instance.lastLoginAt,
+      'is_active': instance.isActive,
+      'is_verified': instance.isVerified,
+      'created_at': instance.createdAt,
+      'last_login_at': instance.lastLoginAt,
     };
 
 _$LoginRequestImpl _$$LoginRequestImplFromJson(Map<String, dynamic> json) =>

@@ -40,20 +40,20 @@ enum CardCondition {
 class LibraryItem with _$LibraryItem {
   const factory LibraryItem({
     required String id,
-    required String catalogCardId,
-    required String cardName,
-    String? imageUri,
+    @JsonKey(name: 'catalog_card_id') required String catalogCardId,
+    @JsonKey(name: 'card_name') required String cardName,
+    @JsonKey(name: 'image_uri') String? imageUri,
     required int quantity,
     String? condition,
     String? language,
-    required bool isFoil,
-    String? locationId,
-    String? locationName,
-    String? deckId,
-    String? deckName,
-    String? deckLocationName,
-    required String createdAt,
-    required String updatedAt,
+    @JsonKey(name: 'is_foil') required bool isFoil,
+    @JsonKey(name: 'location_id') String? locationId,
+    @JsonKey(name: 'location_name') String? locationName,
+    @JsonKey(name: 'deck_id') String? deckId,
+    @JsonKey(name: 'deck_name') String? deckName,
+    @JsonKey(name: 'deck_location_name') String? deckLocationName,
+    @JsonKey(name: 'created_at') required String createdAt,
+    @JsonKey(name: 'updated_at') required String updatedAt,
   }) = _LibraryItem;
 
   factory LibraryItem.fromJson(Map<String, dynamic> json) =>
@@ -76,13 +76,13 @@ class LibraryItemListResponse with _$LibraryItemListResponse {
 @freezed
 class AddLibraryItemRequest with _$AddLibraryItemRequest {
   const factory AddLibraryItemRequest({
-    required String catalogCardId,
+    @JsonKey(name: 'catalog_card_id') required String catalogCardId,
     required int quantity,
-    String? condition,
-    String? language,
-    @Default(false) bool isFoil,
-    String? locationId,
-    String? deckId,
+    @JsonKey(includeIfNull: false) String? condition,
+    @JsonKey(includeIfNull: false) String? language,
+    @JsonKey(name: 'is_foil') @Default(false) bool isFoil,
+    @JsonKey(name: 'location_id') String? locationId,
+    @JsonKey(name: 'deck_id') String? deckId,
   }) = _AddLibraryItemRequest;
 
   factory AddLibraryItemRequest.fromJson(Map<String, dynamic> json) =>
@@ -95,11 +95,60 @@ class UpdateLibraryItemRequest with _$UpdateLibraryItemRequest {
     int? quantity,
     String? condition,
     String? language,
-    bool? isFoil,
-    String? locationId,
-    String? deckId,
+    @JsonKey(name: 'is_foil') bool? isFoil,
+    @JsonKey(name: 'location_id') String? locationId,
+    @JsonKey(name: 'deck_id') String? deckId,
   }) = _UpdateLibraryItemRequest;
 
   factory UpdateLibraryItemRequest.fromJson(Map<String, dynamic> json) =>
       _$UpdateLibraryItemRequestFromJson(json);
+}
+
+enum LocationType {
+  @JsonValue('binder')
+  binder,
+  @JsonValue('box')
+  box,
+  @JsonValue('sleeve')
+  sleeve,
+  @JsonValue('deck')
+  deck,
+  @JsonValue('other')
+  other;
+
+  String get displayName => switch (this) {
+        LocationType.binder => 'Binder',
+        LocationType.box => 'Caja',
+        LocationType.sleeve => 'Sleeve',
+        LocationType.deck => 'Mazo',
+        LocationType.other => 'Otro',
+      };
+}
+
+@freezed
+class Location with _$Location {
+  const factory Location({
+    required String id,
+    required String name,
+    @JsonKey(name: 'location_type') required LocationType locationType,
+    String? description,
+    @JsonKey(name: 'item_count') @Default(0) int itemCount,
+    @JsonKey(name: 'created_at') required String createdAt,
+    @JsonKey(name: 'updated_at') required String updatedAt,
+  }) = _Location;
+
+  factory Location.fromJson(Map<String, dynamic> json) =>
+      _$LocationFromJson(json);
+}
+
+@freezed
+class LibraryStats with _$LibraryStats {
+  const factory LibraryStats({
+    @JsonKey(name: 'total_items') required int totalItems,
+    @JsonKey(name: 'total_cards') required int totalCards,
+    @JsonKey(name: 'foil_items') required int foilItems,
+  }) = _LibraryStats;
+
+  factory LibraryStats.fromJson(Map<String, dynamic> json) =>
+      _$LibraryStatsFromJson(json);
 }

@@ -4,34 +4,52 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
 import '../../features/collection/collection_screen.dart';
+import '../../features/collection/collection_item_screen.dart';
+import '../../features/decks/deck_detail_screen.dart';
+import '../../features/decks/decks_screen.dart';
+import '../../features/locations/location_detail_screen.dart';
+import '../../features/locations/locations_screen.dart';
+import '../../features/profile/profile_screen.dart';
+import '../../features/search/search_screen.dart';
 import '../../features/shared/widgets/app_scaffold.dart';
+import '../../features/scan/scan_screen.dart';
 import '../../features/shared/widgets/splash_screen.dart';
 import '../../providers/auth_provider.dart';
 
 final _publicRoutes = {'/login', '/register', '/splash'};
 
-/// ChangeNotifier that triggers GoRouter refresh when auth state changes.
+/// Stores the latest AuthState and notifies GoRouter when it changes.
+/// This lets the redirect closure read auth state without using ref,
+/// which would throw if Riverpod's dependency graph is mid-update.
+class _RouterRefreshNotifier extends ChangeNotifier {
+  AuthState _authState = const AuthState();
+
+  AuthState get authState => _authState;
+
+  void update(AuthState? _, AuthState next) {
+    _authState = next;
+    notifyListeners();
+  }
+}
+
 final _routerRefreshProvider =
     ChangeNotifierProvider<_RouterRefreshNotifier>((ref) {
   final notifier = _RouterRefreshNotifier();
-  ref.listen(authNotifierProvider, (_, __) => notifier.notifyRouterListeners());
+  ref.listen<AuthState>(authNotifierProvider, notifier.update);
   return notifier;
 });
 
-class _RouterRefreshNotifier extends ChangeNotifier {
-  void notifyRouterListeners() => notifyListeners();
-}
-
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final refreshNotifier = ref.watch(_routerRefreshProvider);
+  // ref.read, not ref.watch — the GoRouter is created once and never rebuilt.
+  final refreshNotifier = ref.read(_routerRefreshProvider);
 
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
-      final auth = ref.read(authNotifierProvider);
+      // Read auth state directly from the notifier — no ref involved.
+      final auth = refreshNotifier.authState;
 
-      // Show splash while auth initializes
       if (!auth.initialized) {
         return state.uri.path == '/splash' ? null : '/splash';
       }
@@ -63,6 +81,50 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/',
             builder: (context, state) => const CollectionScreen(),
+            routes: [
+              GoRoute(
+                path: 'collection/:id',
+                builder: (context, state) => CollectionItemScreen(
+                  id: state.pathParameters['id']!,
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/locations',
+            builder: (context, state) => const LocationsScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => LocationDetailScreen(
+                  id: state.pathParameters['id']!,
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/decks',
+            builder: (context, state) => const DecksScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => DeckDetailScreen(
+                  id: state.pathParameters['id']!,
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/search',
+            builder: (context, state) => const SearchScreen(),
+          ),
+          GoRoute(
+            path: '/scan',
+            builder: (context, state) => const ScanScreen(),
+          ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfileScreen(),
           ),
         ],
       ),

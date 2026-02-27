@@ -20,9 +20,13 @@ TokenResponse _$TokenResponseFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$TokenResponse {
+  @JsonKey(name: 'access_token')
   String get accessToken => throw _privateConstructorUsedError;
+  @JsonKey(name: 'refresh_token')
   String get __REDACTADO_REFRESH_TOKEN__ => throw _privateConstructorUsedError;
+  @JsonKey(name: 'token_type')
   String get tokenType => throw _privateConstructorUsedError;
+  @JsonKey(name: 'expires_in')
   int get expiresIn => throw _privateConstructorUsedError;
 
   /// Serializes this TokenResponse to a JSON map.
@@ -42,10 +46,10 @@ abstract class $TokenResponseCopyWith<$Res> {
       _$TokenResponseCopyWithImpl<$Res, TokenResponse>;
   @useResult
   $Res call(
-      {String accessToken,
-      String __REDACTADO_REFRESH_TOKEN__,
-      String tokenType,
-      int expiresIn});
+      {@JsonKey(name: 'access_token') String accessToken,
+      @JsonKey(name: 'refresh_token') String __REDACTADO_REFRESH_TOKEN__,
+      @JsonKey(name: 'token_type') String tokenType,
+      @JsonKey(name: 'expires_in') int expiresIn});
 }
 
 /// @nodoc
@@ -98,10 +102,10 @@ abstract class _$$TokenResponseImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String accessToken,
-      String __REDACTADO_REFRESH_TOKEN__,
-      String tokenType,
-      int expiresIn});
+      {@JsonKey(name: 'access_token') String accessToken,
+      @JsonKey(name: 'refresh_token') String __REDACTADO_REFRESH_TOKEN__,
+      @JsonKey(name: 'token_type') String tokenType,
+      @JsonKey(name: 'expires_in') int expiresIn});
 }
 
 /// @nodoc
@@ -147,21 +151,25 @@ class __$$TokenResponseImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$TokenResponseImpl implements _TokenResponse {
   const _$TokenResponseImpl(
-      {required this.accessToken,
-      required this.__REDACTADO_REFRESH_TOKEN__,
-      required this.tokenType,
-      required this.expiresIn});
+      {@JsonKey(name: 'access_token') required this.accessToken,
+      @JsonKey(name: 'refresh_token') required this.__REDACTADO_REFRESH_TOKEN__,
+      @JsonKey(name: 'token_type') required this.tokenType,
+      @JsonKey(name: 'expires_in') required this.expiresIn});
 
   factory _$TokenResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$TokenResponseImplFromJson(json);
 
   @override
+  @JsonKey(name: 'access_token')
   final String accessToken;
   @override
+  @JsonKey(name: 'refresh_token')
   final String __REDACTADO_REFRESH_TOKEN__;
   @override
+  @JsonKey(name: 'token_type')
   final String tokenType;
   @override
+  @JsonKey(name: 'expires_in')
   final int expiresIn;
 
   @override
@@ -207,21 +215,26 @@ class _$TokenResponseImpl implements _TokenResponse {
 
 abstract class _TokenResponse implements TokenResponse {
   const factory _TokenResponse(
-      {required final String accessToken,
-      required final String __REDACTADO_REFRESH_TOKEN__,
-      required final String tokenType,
-      required final int expiresIn}) = _$TokenResponseImpl;
+          {@JsonKey(name: 'access_token') required final String accessToken,
+          @JsonKey(name: 'refresh_token') required final String __REDACTADO_REFRESH_TOKEN__,
+          @JsonKey(name: 'token_type') required final String tokenType,
+          @JsonKey(name: 'expires_in') required final int expiresIn}) =
+      _$TokenResponseImpl;
 
   factory _TokenResponse.fromJson(Map<String, dynamic> json) =
       _$TokenResponseImpl.fromJson;
 
   @override
+  @JsonKey(name: 'access_token')
   String get accessToken;
   @override
+  @JsonKey(name: 'refresh_token')
   String get __REDACTADO_REFRESH_TOKEN__;
   @override
+  @JsonKey(name: 'token_type')
   String get tokenType;
   @override
+  @JsonKey(name: 'expires_in')
   int get expiresIn;
 
   /// Create a copy of TokenResponse
@@ -239,14 +252,21 @@ UserResponse _$UserResponseFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$UserResponse {
   String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'user_id')
   String get userId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'tenant_id')
   String get tenantId => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
+  @JsonKey(name: 'full_name')
   String? get fullName => throw _privateConstructorUsedError;
   String get role => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_active')
   bool get isActive => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_verified')
   bool get isVerified => throw _privateConstructorUsedError;
+  @JsonKey(name: 'created_at')
   String get createdAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'last_login_at')
   String? get lastLoginAt => throw _privateConstructorUsedError;
 
   /// Serializes this UserResponse to a JSON map.
@@ -267,15 +287,15 @@ abstract class $UserResponseCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      String userId,
-      String tenantId,
+      @JsonKey(name: 'user_id') String userId,
+      @JsonKey(name: 'tenant_id') String tenantId,
       String email,
-      String? fullName,
+      @JsonKey(name: 'full_name') String? fullName,
       String role,
-      bool isActive,
-      bool isVerified,
-      String createdAt,
-      String? lastLoginAt});
+      @JsonKey(name: 'is_active') bool isActive,
+      @JsonKey(name: 'is_verified') bool isVerified,
+      @JsonKey(name: 'created_at') String createdAt,
+      @JsonKey(name: 'last_login_at') String? lastLoginAt});
 }
 
 /// @nodoc
@@ -359,15 +379,15 @@ abstract class _$$UserResponseImplCopyWith<$Res>
   @useResult
   $Res call(
       {String id,
-      String userId,
-      String tenantId,
+      @JsonKey(name: 'user_id') String userId,
+      @JsonKey(name: 'tenant_id') String tenantId,
       String email,
-      String? fullName,
+      @JsonKey(name: 'full_name') String? fullName,
       String role,
-      bool isActive,
-      bool isVerified,
-      String createdAt,
-      String? lastLoginAt});
+      @JsonKey(name: 'is_active') bool isActive,
+      @JsonKey(name: 'is_verified') bool isVerified,
+      @JsonKey(name: 'created_at') String createdAt,
+      @JsonKey(name: 'last_login_at') String? lastLoginAt});
 }
 
 /// @nodoc
@@ -444,15 +464,15 @@ class __$$UserResponseImplCopyWithImpl<$Res>
 class _$UserResponseImpl implements _UserResponse {
   const _$UserResponseImpl(
       {required this.id,
-      required this.userId,
-      required this.tenantId,
+      @JsonKey(name: 'user_id') required this.userId,
+      @JsonKey(name: 'tenant_id') required this.tenantId,
       required this.email,
-      this.fullName,
+      @JsonKey(name: 'full_name') this.fullName,
       required this.role,
-      required this.isActive,
-      required this.isVerified,
-      required this.createdAt,
-      this.lastLoginAt});
+      @JsonKey(name: 'is_active') required this.isActive,
+      @JsonKey(name: 'is_verified') required this.isVerified,
+      @JsonKey(name: 'created_at') required this.createdAt,
+      @JsonKey(name: 'last_login_at') this.lastLoginAt});
 
   factory _$UserResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserResponseImplFromJson(json);
@@ -460,22 +480,29 @@ class _$UserResponseImpl implements _UserResponse {
   @override
   final String id;
   @override
+  @JsonKey(name: 'user_id')
   final String userId;
   @override
+  @JsonKey(name: 'tenant_id')
   final String tenantId;
   @override
   final String email;
   @override
+  @JsonKey(name: 'full_name')
   final String? fullName;
   @override
   final String role;
   @override
+  @JsonKey(name: 'is_active')
   final bool isActive;
   @override
+  @JsonKey(name: 'is_verified')
   final bool isVerified;
   @override
+  @JsonKey(name: 'created_at')
   final String createdAt;
   @override
+  @JsonKey(name: 'last_login_at')
   final String? lastLoginAt;
 
   @override
@@ -529,16 +556,17 @@ class _$UserResponseImpl implements _UserResponse {
 
 abstract class _UserResponse implements UserResponse {
   const factory _UserResponse(
-      {required final String id,
-      required final String userId,
-      required final String tenantId,
-      required final String email,
-      final String? fullName,
-      required final String role,
-      required final bool isActive,
-      required final bool isVerified,
-      required final String createdAt,
-      final String? lastLoginAt}) = _$UserResponseImpl;
+          {required final String id,
+          @JsonKey(name: 'user_id') required final String userId,
+          @JsonKey(name: 'tenant_id') required final String tenantId,
+          required final String email,
+          @JsonKey(name: 'full_name') final String? fullName,
+          required final String role,
+          @JsonKey(name: 'is_active') required final bool isActive,
+          @JsonKey(name: 'is_verified') required final bool isVerified,
+          @JsonKey(name: 'created_at') required final String createdAt,
+          @JsonKey(name: 'last_login_at') final String? lastLoginAt}) =
+      _$UserResponseImpl;
 
   factory _UserResponse.fromJson(Map<String, dynamic> json) =
       _$UserResponseImpl.fromJson;
@@ -546,22 +574,29 @@ abstract class _UserResponse implements UserResponse {
   @override
   String get id;
   @override
+  @JsonKey(name: 'user_id')
   String get userId;
   @override
+  @JsonKey(name: 'tenant_id')
   String get tenantId;
   @override
   String get email;
   @override
+  @JsonKey(name: 'full_name')
   String? get fullName;
   @override
   String get role;
   @override
+  @JsonKey(name: 'is_active')
   bool get isActive;
   @override
+  @JsonKey(name: 'is_verified')
   bool get isVerified;
   @override
+  @JsonKey(name: 'created_at')
   String get createdAt;
   @override
+  @JsonKey(name: 'last_login_at')
   String? get lastLoginAt;
 
   /// Create a copy of UserResponse

@@ -6,10 +6,10 @@ part 'auth.g.dart';
 @freezed
 class TokenResponse with _$TokenResponse {
   const factory TokenResponse({
-    required String accessToken,
-    required String __REDACTADO_REFRESH_TOKEN__,
-    required String tokenType,
-    required int expiresIn,
+    @JsonKey(name: 'access_token') required String accessToken,
+    @JsonKey(name: 'refresh_token') required String __REDACTADO_REFRESH_TOKEN__,
+    @JsonKey(name: 'token_type') required String tokenType,
+    @JsonKey(name: 'expires_in') required int expiresIn,
   }) = _TokenResponse;
 
   factory TokenResponse.fromJson(Map<String, dynamic> json) =>
@@ -20,15 +20,15 @@ class TokenResponse with _$TokenResponse {
 class UserResponse with _$UserResponse {
   const factory UserResponse({
     required String id,
-    required String userId,
-    required String tenantId,
+    @JsonKey(name: 'user_id') required String userId,
+    @JsonKey(name: 'tenant_id') required String tenantId,
     required String email,
-    String? fullName,
+    @JsonKey(name: 'full_name') String? fullName,
     required String role,
-    required bool isActive,
-    required bool isVerified,
-    required String createdAt,
-    String? lastLoginAt,
+    @JsonKey(name: 'is_active') required bool isActive,
+    @JsonKey(name: 'is_verified') required bool isVerified,
+    @JsonKey(name: 'created_at') required String createdAt,
+    @JsonKey(name: 'last_login_at') String? lastLoginAt,
   }) = _UserResponse;
 
   factory UserResponse.fromJson(Map<String, dynamic> json) =>

@@ -21,19 +21,30 @@ LibraryItem _$LibraryItemFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$LibraryItem {
   String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'catalog_card_id')
   String get catalogCardId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'card_name')
   String get cardName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'image_uri')
   String? get imageUri => throw _privateConstructorUsedError;
   int get quantity => throw _privateConstructorUsedError;
   String? get condition => throw _privateConstructorUsedError;
   String? get language => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_foil')
   bool get isFoil => throw _privateConstructorUsedError;
+  @JsonKey(name: 'location_id')
   String? get locationId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'location_name')
   String? get locationName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'deck_id')
   String? get deckId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'deck_name')
   String? get deckName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'deck_location_name')
   String? get deckLocationName => throw _privateConstructorUsedError;
+  @JsonKey(name: 'created_at')
   String get createdAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'updated_at')
   String get updatedAt => throw _privateConstructorUsedError;
 
   /// Serializes this LibraryItem to a JSON map.
@@ -54,20 +65,20 @@ abstract class $LibraryItemCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      String catalogCardId,
-      String cardName,
-      String? imageUri,
+      @JsonKey(name: 'catalog_card_id') String catalogCardId,
+      @JsonKey(name: 'card_name') String cardName,
+      @JsonKey(name: 'image_uri') String? imageUri,
       int quantity,
       String? condition,
       String? language,
-      bool isFoil,
-      String? locationId,
-      String? locationName,
-      String? deckId,
-      String? deckName,
-      String? deckLocationName,
-      String createdAt,
-      String updatedAt});
+      @JsonKey(name: 'is_foil') bool isFoil,
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'location_name') String? locationName,
+      @JsonKey(name: 'deck_id') String? deckId,
+      @JsonKey(name: 'deck_name') String? deckName,
+      @JsonKey(name: 'deck_location_name') String? deckLocationName,
+      @JsonKey(name: 'created_at') String createdAt,
+      @JsonKey(name: 'updated_at') String updatedAt});
 }
 
 /// @nodoc
@@ -176,20 +187,20 @@ abstract class _$$LibraryItemImplCopyWith<$Res>
   @useResult
   $Res call(
       {String id,
-      String catalogCardId,
-      String cardName,
-      String? imageUri,
+      @JsonKey(name: 'catalog_card_id') String catalogCardId,
+      @JsonKey(name: 'card_name') String cardName,
+      @JsonKey(name: 'image_uri') String? imageUri,
       int quantity,
       String? condition,
       String? language,
-      bool isFoil,
-      String? locationId,
-      String? locationName,
-      String? deckId,
-      String? deckName,
-      String? deckLocationName,
-      String createdAt,
-      String updatedAt});
+      @JsonKey(name: 'is_foil') bool isFoil,
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'location_name') String? locationName,
+      @JsonKey(name: 'deck_id') String? deckId,
+      @JsonKey(name: 'deck_name') String? deckName,
+      @JsonKey(name: 'deck_location_name') String? deckLocationName,
+      @JsonKey(name: 'created_at') String createdAt,
+      @JsonKey(name: 'updated_at') String updatedAt});
 }
 
 /// @nodoc
@@ -291,20 +302,20 @@ class __$$LibraryItemImplCopyWithImpl<$Res>
 class _$LibraryItemImpl implements _LibraryItem {
   const _$LibraryItemImpl(
       {required this.id,
-      required this.catalogCardId,
-      required this.cardName,
-      this.imageUri,
+      @JsonKey(name: 'catalog_card_id') required this.catalogCardId,
+      @JsonKey(name: 'card_name') required this.cardName,
+      @JsonKey(name: 'image_uri') this.imageUri,
       required this.quantity,
       this.condition,
       this.language,
-      required this.isFoil,
-      this.locationId,
-      this.locationName,
-      this.deckId,
-      this.deckName,
-      this.deckLocationName,
-      required this.createdAt,
-      required this.updatedAt});
+      @JsonKey(name: 'is_foil') required this.isFoil,
+      @JsonKey(name: 'location_id') this.locationId,
+      @JsonKey(name: 'location_name') this.locationName,
+      @JsonKey(name: 'deck_id') this.deckId,
+      @JsonKey(name: 'deck_name') this.deckName,
+      @JsonKey(name: 'deck_location_name') this.deckLocationName,
+      @JsonKey(name: 'created_at') required this.createdAt,
+      @JsonKey(name: 'updated_at') required this.updatedAt});
 
   factory _$LibraryItemImpl.fromJson(Map<String, dynamic> json) =>
       _$$LibraryItemImplFromJson(json);
@@ -312,10 +323,13 @@ class _$LibraryItemImpl implements _LibraryItem {
   @override
   final String id;
   @override
+  @JsonKey(name: 'catalog_card_id')
   final String catalogCardId;
   @override
+  @JsonKey(name: 'card_name')
   final String cardName;
   @override
+  @JsonKey(name: 'image_uri')
   final String? imageUri;
   @override
   final int quantity;
@@ -324,20 +338,28 @@ class _$LibraryItemImpl implements _LibraryItem {
   @override
   final String? language;
   @override
+  @JsonKey(name: 'is_foil')
   final bool isFoil;
   @override
+  @JsonKey(name: 'location_id')
   final String? locationId;
   @override
+  @JsonKey(name: 'location_name')
   final String? locationName;
   @override
+  @JsonKey(name: 'deck_id')
   final String? deckId;
   @override
+  @JsonKey(name: 'deck_name')
   final String? deckName;
   @override
+  @JsonKey(name: 'deck_location_name')
   final String? deckLocationName;
   @override
+  @JsonKey(name: 'created_at')
   final String createdAt;
   @override
+  @JsonKey(name: 'updated_at')
   final String updatedAt;
 
   @override
@@ -417,21 +439,22 @@ class _$LibraryItemImpl implements _LibraryItem {
 
 abstract class _LibraryItem implements LibraryItem {
   const factory _LibraryItem(
-      {required final String id,
-      required final String catalogCardId,
-      required final String cardName,
-      final String? imageUri,
-      required final int quantity,
-      final String? condition,
-      final String? language,
-      required final bool isFoil,
-      final String? locationId,
-      final String? locationName,
-      final String? deckId,
-      final String? deckName,
-      final String? deckLocationName,
-      required final String createdAt,
-      required final String updatedAt}) = _$LibraryItemImpl;
+          {required final String id,
+          @JsonKey(name: 'catalog_card_id') required final String catalogCardId,
+          @JsonKey(name: 'card_name') required final String cardName,
+          @JsonKey(name: 'image_uri') final String? imageUri,
+          required final int quantity,
+          final String? condition,
+          final String? language,
+          @JsonKey(name: 'is_foil') required final bool isFoil,
+          @JsonKey(name: 'location_id') final String? locationId,
+          @JsonKey(name: 'location_name') final String? locationName,
+          @JsonKey(name: 'deck_id') final String? deckId,
+          @JsonKey(name: 'deck_name') final String? deckName,
+          @JsonKey(name: 'deck_location_name') final String? deckLocationName,
+          @JsonKey(name: 'created_at') required final String createdAt,
+          @JsonKey(name: 'updated_at') required final String updatedAt}) =
+      _$LibraryItemImpl;
 
   factory _LibraryItem.fromJson(Map<String, dynamic> json) =
       _$LibraryItemImpl.fromJson;
@@ -439,10 +462,13 @@ abstract class _LibraryItem implements LibraryItem {
   @override
   String get id;
   @override
+  @JsonKey(name: 'catalog_card_id')
   String get catalogCardId;
   @override
+  @JsonKey(name: 'card_name')
   String get cardName;
   @override
+  @JsonKey(name: 'image_uri')
   String? get imageUri;
   @override
   int get quantity;
@@ -451,20 +477,28 @@ abstract class _LibraryItem implements LibraryItem {
   @override
   String? get language;
   @override
+  @JsonKey(name: 'is_foil')
   bool get isFoil;
   @override
+  @JsonKey(name: 'location_id')
   String? get locationId;
   @override
+  @JsonKey(name: 'location_name')
   String? get locationName;
   @override
+  @JsonKey(name: 'deck_id')
   String? get deckId;
   @override
+  @JsonKey(name: 'deck_name')
   String? get deckName;
   @override
+  @JsonKey(name: 'deck_location_name')
   String? get deckLocationName;
   @override
+  @JsonKey(name: 'created_at')
   String get createdAt;
   @override
+  @JsonKey(name: 'updated_at')
   String get updatedAt;
 
   /// Create a copy of LibraryItem
@@ -701,12 +735,18 @@ AddLibraryItemRequest _$AddLibraryItemRequestFromJson(
 
 /// @nodoc
 mixin _$AddLibraryItemRequest {
+  @JsonKey(name: 'catalog_card_id')
   String get catalogCardId => throw _privateConstructorUsedError;
   int get quantity => throw _privateConstructorUsedError;
+  @JsonKey(includeIfNull: false)
   String? get condition => throw _privateConstructorUsedError;
+  @JsonKey(includeIfNull: false)
   String? get language => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_foil')
   bool get isFoil => throw _privateConstructorUsedError;
+  @JsonKey(name: 'location_id')
   String? get locationId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'deck_id')
   String? get deckId => throw _privateConstructorUsedError;
 
   /// Serializes this AddLibraryItemRequest to a JSON map.
@@ -726,13 +766,13 @@ abstract class $AddLibraryItemRequestCopyWith<$Res> {
       _$AddLibraryItemRequestCopyWithImpl<$Res, AddLibraryItemRequest>;
   @useResult
   $Res call(
-      {String catalogCardId,
+      {@JsonKey(name: 'catalog_card_id') String catalogCardId,
       int quantity,
-      String? condition,
-      String? language,
-      bool isFoil,
-      String? locationId,
-      String? deckId});
+      @JsonKey(includeIfNull: false) String? condition,
+      @JsonKey(includeIfNull: false) String? language,
+      @JsonKey(name: 'is_foil') bool isFoil,
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'deck_id') String? deckId});
 }
 
 /// @nodoc
@@ -802,13 +842,13 @@ abstract class _$$AddLibraryItemRequestImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String catalogCardId,
+      {@JsonKey(name: 'catalog_card_id') String catalogCardId,
       int quantity,
-      String? condition,
-      String? language,
-      bool isFoil,
-      String? locationId,
-      String? deckId});
+      @JsonKey(includeIfNull: false) String? condition,
+      @JsonKey(includeIfNull: false) String? language,
+      @JsonKey(name: 'is_foil') bool isFoil,
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'deck_id') String? deckId});
 }
 
 /// @nodoc
@@ -870,31 +910,36 @@ class __$$AddLibraryItemRequestImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$AddLibraryItemRequestImpl implements _AddLibraryItemRequest {
   const _$AddLibraryItemRequestImpl(
-      {required this.catalogCardId,
+      {@JsonKey(name: 'catalog_card_id') required this.catalogCardId,
       required this.quantity,
-      this.condition,
-      this.language,
-      this.isFoil = false,
-      this.locationId,
-      this.deckId});
+      @JsonKey(includeIfNull: false) this.condition,
+      @JsonKey(includeIfNull: false) this.language,
+      @JsonKey(name: 'is_foil') this.isFoil = false,
+      @JsonKey(name: 'location_id') this.locationId,
+      @JsonKey(name: 'deck_id') this.deckId});
 
   factory _$AddLibraryItemRequestImpl.fromJson(Map<String, dynamic> json) =>
       _$$AddLibraryItemRequestImplFromJson(json);
 
   @override
+  @JsonKey(name: 'catalog_card_id')
   final String catalogCardId;
   @override
   final int quantity;
   @override
+  @JsonKey(includeIfNull: false)
   final String? condition;
   @override
+  @JsonKey(includeIfNull: false)
   final String? language;
   @override
-  @JsonKey()
+  @JsonKey(name: 'is_foil')
   final bool isFoil;
   @override
+  @JsonKey(name: 'location_id')
   final String? locationId;
   @override
+  @JsonKey(name: 'deck_id')
   final String? deckId;
 
   @override
@@ -945,30 +990,37 @@ class _$AddLibraryItemRequestImpl implements _AddLibraryItemRequest {
 
 abstract class _AddLibraryItemRequest implements AddLibraryItemRequest {
   const factory _AddLibraryItemRequest(
-      {required final String catalogCardId,
+      {@JsonKey(name: 'catalog_card_id') required final String catalogCardId,
       required final int quantity,
-      final String? condition,
-      final String? language,
-      final bool isFoil,
-      final String? locationId,
+      @JsonKey(includeIfNull: false) final String? condition,
+      @JsonKey(includeIfNull: false) final String? language,
+      @JsonKey(name: 'is_foil') final bool isFoil,
+      @JsonKey(name: 'location_id') final String? locationId,
+      @JsonKey(name: 'deck_id')
       final String? deckId}) = _$AddLibraryItemRequestImpl;
 
   factory _AddLibraryItemRequest.fromJson(Map<String, dynamic> json) =
       _$AddLibraryItemRequestImpl.fromJson;
 
   @override
+  @JsonKey(name: 'catalog_card_id')
   String get catalogCardId;
   @override
   int get quantity;
   @override
+  @JsonKey(includeIfNull: false)
   String? get condition;
   @override
+  @JsonKey(includeIfNull: false)
   String? get language;
   @override
+  @JsonKey(name: 'is_foil')
   bool get isFoil;
   @override
+  @JsonKey(name: 'location_id')
   String? get locationId;
   @override
+  @JsonKey(name: 'deck_id')
   String? get deckId;
 
   /// Create a copy of AddLibraryItemRequest
@@ -989,8 +1041,11 @@ mixin _$UpdateLibraryItemRequest {
   int? get quantity => throw _privateConstructorUsedError;
   String? get condition => throw _privateConstructorUsedError;
   String? get language => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_foil')
   bool? get isFoil => throw _privateConstructorUsedError;
+  @JsonKey(name: 'location_id')
   String? get locationId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'deck_id')
   String? get deckId => throw _privateConstructorUsedError;
 
   /// Serializes this UpdateLibraryItemRequest to a JSON map.
@@ -1013,9 +1068,9 @@ abstract class $UpdateLibraryItemRequestCopyWith<$Res> {
       {int? quantity,
       String? condition,
       String? language,
-      bool? isFoil,
-      String? locationId,
-      String? deckId});
+      @JsonKey(name: 'is_foil') bool? isFoil,
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'deck_id') String? deckId});
 }
 
 /// @nodoc
@@ -1083,9 +1138,9 @@ abstract class _$$UpdateLibraryItemRequestImplCopyWith<$Res>
       {int? quantity,
       String? condition,
       String? language,
-      bool? isFoil,
-      String? locationId,
-      String? deckId});
+      @JsonKey(name: 'is_foil') bool? isFoil,
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'deck_id') String? deckId});
 }
 
 /// @nodoc
@@ -1146,9 +1201,9 @@ class _$UpdateLibraryItemRequestImpl implements _UpdateLibraryItemRequest {
       {this.quantity,
       this.condition,
       this.language,
-      this.isFoil,
-      this.locationId,
-      this.deckId});
+      @JsonKey(name: 'is_foil') this.isFoil,
+      @JsonKey(name: 'location_id') this.locationId,
+      @JsonKey(name: 'deck_id') this.deckId});
 
   factory _$UpdateLibraryItemRequestImpl.fromJson(Map<String, dynamic> json) =>
       _$$UpdateLibraryItemRequestImplFromJson(json);
@@ -1160,10 +1215,13 @@ class _$UpdateLibraryItemRequestImpl implements _UpdateLibraryItemRequest {
   @override
   final String? language;
   @override
+  @JsonKey(name: 'is_foil')
   final bool? isFoil;
   @override
+  @JsonKey(name: 'location_id')
   final String? locationId;
   @override
+  @JsonKey(name: 'deck_id')
   final String? deckId;
 
   @override
@@ -1212,12 +1270,13 @@ class _$UpdateLibraryItemRequestImpl implements _UpdateLibraryItemRequest {
 
 abstract class _UpdateLibraryItemRequest implements UpdateLibraryItemRequest {
   const factory _UpdateLibraryItemRequest(
-      {final int? quantity,
-      final String? condition,
-      final String? language,
-      final bool? isFoil,
-      final String? locationId,
-      final String? deckId}) = _$UpdateLibraryItemRequestImpl;
+          {final int? quantity,
+          final String? condition,
+          final String? language,
+          @JsonKey(name: 'is_foil') final bool? isFoil,
+          @JsonKey(name: 'location_id') final String? locationId,
+          @JsonKey(name: 'deck_id') final String? deckId}) =
+      _$UpdateLibraryItemRequestImpl;
 
   factory _UpdateLibraryItemRequest.fromJson(Map<String, dynamic> json) =
       _$UpdateLibraryItemRequestImpl.fromJson;
@@ -1229,10 +1288,13 @@ abstract class _UpdateLibraryItemRequest implements UpdateLibraryItemRequest {
   @override
   String? get language;
   @override
+  @JsonKey(name: 'is_foil')
   bool? get isFoil;
   @override
+  @JsonKey(name: 'location_id')
   String? get locationId;
   @override
+  @JsonKey(name: 'deck_id')
   String? get deckId;
 
   /// Create a copy of UpdateLibraryItemRequest
@@ -1241,4 +1303,502 @@ abstract class _UpdateLibraryItemRequest implements UpdateLibraryItemRequest {
   @JsonKey(includeFromJson: false, includeToJson: false)
   _$$UpdateLibraryItemRequestImplCopyWith<_$UpdateLibraryItemRequestImpl>
       get copyWith => throw _privateConstructorUsedError;
+}
+
+Location _$LocationFromJson(Map<String, dynamic> json) {
+  return _Location.fromJson(json);
+}
+
+/// @nodoc
+mixin _$Location {
+  String get id => throw _privateConstructorUsedError;
+  String get name => throw _privateConstructorUsedError;
+  @JsonKey(name: 'location_type')
+  LocationType get locationType => throw _privateConstructorUsedError;
+  String? get description => throw _privateConstructorUsedError;
+  @JsonKey(name: 'item_count')
+  int get itemCount => throw _privateConstructorUsedError;
+  @JsonKey(name: 'created_at')
+  String get createdAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'updated_at')
+  String get updatedAt => throw _privateConstructorUsedError;
+
+  /// Serializes this Location to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of Location
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $LocationCopyWith<Location> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $LocationCopyWith<$Res> {
+  factory $LocationCopyWith(Location value, $Res Function(Location) then) =
+      _$LocationCopyWithImpl<$Res, Location>;
+  @useResult
+  $Res call(
+      {String id,
+      String name,
+      @JsonKey(name: 'location_type') LocationType locationType,
+      String? description,
+      @JsonKey(name: 'item_count') int itemCount,
+      @JsonKey(name: 'created_at') String createdAt,
+      @JsonKey(name: 'updated_at') String updatedAt});
+}
+
+/// @nodoc
+class _$LocationCopyWithImpl<$Res, $Val extends Location>
+    implements $LocationCopyWith<$Res> {
+  _$LocationCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of Location
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? locationType = null,
+    Object? description = freezed,
+    Object? itemCount = null,
+    Object? createdAt = null,
+    Object? updatedAt = null,
+  }) {
+    return _then(_value.copyWith(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      locationType: null == locationType
+          ? _value.locationType
+          : locationType // ignore: cast_nullable_to_non_nullable
+              as LocationType,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      itemCount: null == itemCount
+          ? _value.itemCount
+          : itemCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      createdAt: null == createdAt
+          ? _value.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as String,
+      updatedAt: null == updatedAt
+          ? _value.updatedAt
+          : updatedAt // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$LocationImplCopyWith<$Res>
+    implements $LocationCopyWith<$Res> {
+  factory _$$LocationImplCopyWith(
+          _$LocationImpl value, $Res Function(_$LocationImpl) then) =
+      __$$LocationImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {String id,
+      String name,
+      @JsonKey(name: 'location_type') LocationType locationType,
+      String? description,
+      @JsonKey(name: 'item_count') int itemCount,
+      @JsonKey(name: 'created_at') String createdAt,
+      @JsonKey(name: 'updated_at') String updatedAt});
+}
+
+/// @nodoc
+class __$$LocationImplCopyWithImpl<$Res>
+    extends _$LocationCopyWithImpl<$Res, _$LocationImpl>
+    implements _$$LocationImplCopyWith<$Res> {
+  __$$LocationImplCopyWithImpl(
+      _$LocationImpl _value, $Res Function(_$LocationImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of Location
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? name = null,
+    Object? locationType = null,
+    Object? description = freezed,
+    Object? itemCount = null,
+    Object? createdAt = null,
+    Object? updatedAt = null,
+  }) {
+    return _then(_$LocationImpl(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      locationType: null == locationType
+          ? _value.locationType
+          : locationType // ignore: cast_nullable_to_non_nullable
+              as LocationType,
+      description: freezed == description
+          ? _value.description
+          : description // ignore: cast_nullable_to_non_nullable
+              as String?,
+      itemCount: null == itemCount
+          ? _value.itemCount
+          : itemCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      createdAt: null == createdAt
+          ? _value.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as String,
+      updatedAt: null == updatedAt
+          ? _value.updatedAt
+          : updatedAt // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$LocationImpl implements _Location {
+  const _$LocationImpl(
+      {required this.id,
+      required this.name,
+      @JsonKey(name: 'location_type') required this.locationType,
+      this.description,
+      @JsonKey(name: 'item_count') this.itemCount = 0,
+      @JsonKey(name: 'created_at') required this.createdAt,
+      @JsonKey(name: 'updated_at') required this.updatedAt});
+
+  factory _$LocationImpl.fromJson(Map<String, dynamic> json) =>
+      _$$LocationImplFromJson(json);
+
+  @override
+  final String id;
+  @override
+  final String name;
+  @override
+  @JsonKey(name: 'location_type')
+  final LocationType locationType;
+  @override
+  final String? description;
+  @override
+  @JsonKey(name: 'item_count')
+  final int itemCount;
+  @override
+  @JsonKey(name: 'created_at')
+  final String createdAt;
+  @override
+  @JsonKey(name: 'updated_at')
+  final String updatedAt;
+
+  @override
+  String toString() {
+    return 'Location(id: $id, name: $name, locationType: $locationType, description: $description, itemCount: $itemCount, createdAt: $createdAt, updatedAt: $updatedAt)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$LocationImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.name, name) || other.name == name) &&
+            (identical(other.locationType, locationType) ||
+                other.locationType == locationType) &&
+            (identical(other.description, description) ||
+                other.description == description) &&
+            (identical(other.itemCount, itemCount) ||
+                other.itemCount == itemCount) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
+            (identical(other.updatedAt, updatedAt) ||
+                other.updatedAt == updatedAt));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, id, name, locationType,
+      description, itemCount, createdAt, updatedAt);
+
+  /// Create a copy of Location
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$LocationImplCopyWith<_$LocationImpl> get copyWith =>
+      __$$LocationImplCopyWithImpl<_$LocationImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$LocationImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _Location implements Location {
+  const factory _Location(
+      {required final String id,
+      required final String name,
+      @JsonKey(name: 'location_type') required final LocationType locationType,
+      final String? description,
+      @JsonKey(name: 'item_count') final int itemCount,
+      @JsonKey(name: 'created_at') required final String createdAt,
+      @JsonKey(name: 'updated_at')
+      required final String updatedAt}) = _$LocationImpl;
+
+  factory _Location.fromJson(Map<String, dynamic> json) =
+      _$LocationImpl.fromJson;
+
+  @override
+  String get id;
+  @override
+  String get name;
+  @override
+  @JsonKey(name: 'location_type')
+  LocationType get locationType;
+  @override
+  String? get description;
+  @override
+  @JsonKey(name: 'item_count')
+  int get itemCount;
+  @override
+  @JsonKey(name: 'created_at')
+  String get createdAt;
+  @override
+  @JsonKey(name: 'updated_at')
+  String get updatedAt;
+
+  /// Create a copy of Location
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$LocationImplCopyWith<_$LocationImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+LibraryStats _$LibraryStatsFromJson(Map<String, dynamic> json) {
+  return _LibraryStats.fromJson(json);
+}
+
+/// @nodoc
+mixin _$LibraryStats {
+  @JsonKey(name: 'total_items')
+  int get totalItems => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_cards')
+  int get totalCards => throw _privateConstructorUsedError;
+  @JsonKey(name: 'foil_items')
+  int get foilItems => throw _privateConstructorUsedError;
+
+  /// Serializes this LibraryStats to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of LibraryStats
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $LibraryStatsCopyWith<LibraryStats> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $LibraryStatsCopyWith<$Res> {
+  factory $LibraryStatsCopyWith(
+          LibraryStats value, $Res Function(LibraryStats) then) =
+      _$LibraryStatsCopyWithImpl<$Res, LibraryStats>;
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'total_items') int totalItems,
+      @JsonKey(name: 'total_cards') int totalCards,
+      @JsonKey(name: 'foil_items') int foilItems});
+}
+
+/// @nodoc
+class _$LibraryStatsCopyWithImpl<$Res, $Val extends LibraryStats>
+    implements $LibraryStatsCopyWith<$Res> {
+  _$LibraryStatsCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of LibraryStats
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? totalItems = null,
+    Object? totalCards = null,
+    Object? foilItems = null,
+  }) {
+    return _then(_value.copyWith(
+      totalItems: null == totalItems
+          ? _value.totalItems
+          : totalItems // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalCards: null == totalCards
+          ? _value.totalCards
+          : totalCards // ignore: cast_nullable_to_non_nullable
+              as int,
+      foilItems: null == foilItems
+          ? _value.foilItems
+          : foilItems // ignore: cast_nullable_to_non_nullable
+              as int,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$LibraryStatsImplCopyWith<$Res>
+    implements $LibraryStatsCopyWith<$Res> {
+  factory _$$LibraryStatsImplCopyWith(
+          _$LibraryStatsImpl value, $Res Function(_$LibraryStatsImpl) then) =
+      __$$LibraryStatsImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'total_items') int totalItems,
+      @JsonKey(name: 'total_cards') int totalCards,
+      @JsonKey(name: 'foil_items') int foilItems});
+}
+
+/// @nodoc
+class __$$LibraryStatsImplCopyWithImpl<$Res>
+    extends _$LibraryStatsCopyWithImpl<$Res, _$LibraryStatsImpl>
+    implements _$$LibraryStatsImplCopyWith<$Res> {
+  __$$LibraryStatsImplCopyWithImpl(
+      _$LibraryStatsImpl _value, $Res Function(_$LibraryStatsImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of LibraryStats
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? totalItems = null,
+    Object? totalCards = null,
+    Object? foilItems = null,
+  }) {
+    return _then(_$LibraryStatsImpl(
+      totalItems: null == totalItems
+          ? _value.totalItems
+          : totalItems // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalCards: null == totalCards
+          ? _value.totalCards
+          : totalCards // ignore: cast_nullable_to_non_nullable
+              as int,
+      foilItems: null == foilItems
+          ? _value.foilItems
+          : foilItems // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$LibraryStatsImpl implements _LibraryStats {
+  const _$LibraryStatsImpl(
+      {@JsonKey(name: 'total_items') required this.totalItems,
+      @JsonKey(name: 'total_cards') required this.totalCards,
+      @JsonKey(name: 'foil_items') required this.foilItems});
+
+  factory _$LibraryStatsImpl.fromJson(Map<String, dynamic> json) =>
+      _$$LibraryStatsImplFromJson(json);
+
+  @override
+  @JsonKey(name: 'total_items')
+  final int totalItems;
+  @override
+  @JsonKey(name: 'total_cards')
+  final int totalCards;
+  @override
+  @JsonKey(name: 'foil_items')
+  final int foilItems;
+
+  @override
+  String toString() {
+    return 'LibraryStats(totalItems: $totalItems, totalCards: $totalCards, foilItems: $foilItems)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$LibraryStatsImpl &&
+            (identical(other.totalItems, totalItems) ||
+                other.totalItems == totalItems) &&
+            (identical(other.totalCards, totalCards) ||
+                other.totalCards == totalCards) &&
+            (identical(other.foilItems, foilItems) ||
+                other.foilItems == foilItems));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode =>
+      Object.hash(runtimeType, totalItems, totalCards, foilItems);
+
+  /// Create a copy of LibraryStats
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$LibraryStatsImplCopyWith<_$LibraryStatsImpl> get copyWith =>
+      __$$LibraryStatsImplCopyWithImpl<_$LibraryStatsImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$LibraryStatsImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _LibraryStats implements LibraryStats {
+  const factory _LibraryStats(
+          {@JsonKey(name: 'total_items') required final int totalItems,
+          @JsonKey(name: 'total_cards') required final int totalCards,
+          @JsonKey(name: 'foil_items') required final int foilItems}) =
+      _$LibraryStatsImpl;
+
+  factory _LibraryStats.fromJson(Map<String, dynamic> json) =
+      _$LibraryStatsImpl.fromJson;
+
+  @override
+  @JsonKey(name: 'total_items')
+  int get totalItems;
+  @override
+  @JsonKey(name: 'total_cards')
+  int get totalCards;
+  @override
+  @JsonKey(name: 'foil_items')
+  int get foilItems;
+
+  /// Create a copy of LibraryStats
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$LibraryStatsImplCopyWith<_$LibraryStatsImpl> get copyWith =>
+      throw _privateConstructorUsedError;
 }

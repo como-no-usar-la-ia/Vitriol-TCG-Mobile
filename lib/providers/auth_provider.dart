@@ -25,38 +25,49 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   AuthNotifier(this._authService, this._storage, this._ref)
       : super(const AuthState()) {
-    // Register logout callback so the interceptor can trigger it
-    _ref.read(logoutCallbackProvider.notifier).state = _forceLogout;
+    // Defer registration to avoid modifying another provider during init
+    Future.microtask(() {
+      _ref.read(logoutCallbackProvider.notifier).state = _forceLogout;
+    });
   }
 
   Future<void> loadFromStorage() async {
-    final access = await _storage.getAccessToken();
-    final refresh = await _storage.getRefreshToken();
-
-    if (access == null || refresh == null) {
-      state = const AuthState(isLoading: false, initialized: true);
-      return;
-    }
-
-    state = state.copyWith(
-      accessToken: access,
-      __REDACTADO_REFRESH_TOKEN__: refresh,
-      isLoading: true,
-      initialized: false,
-    );
-
     try {
-      final user = await _authService.me();
-      state = AuthState(
-        user: user,
+      final access = await _storage.getAccessToken();
+      final refresh = await _storage.getRefreshToken();
+
+      if (access == null || refresh == null) {
+        state = const AuthState(isLoading: false, initialized: true);
+        return;
+      }
+
+      state = state.copyWith(
         accessToken: access,
         __REDACTADO_REFRESH_TOKEN__: refresh,
-        isLoading: false,
-        initialized: true,
+        isLoading: true,
+        initialized: false,
       );
+
+      try {
+        // 5s timeout for startup check — avoids hanging on splash if server
+        // is unreachable. A DioException (network/timeout) is treated the same
+        // as an expired token: clear local state and send user to login.
+        final user = await _authService.me()
+            .timeout(const Duration(seconds: 5));
+        state = AuthState(
+          user: user,
+          accessToken: access,
+          __REDACTADO_REFRESH_TOKEN__: refresh,
+          isLoading: false,
+          initialized: true,
+        );
+      } catch (_) {
+        // Token expired/invalid OR server unreachable at startup
+        await _storage.clearTokens();
+        state = const AuthState(isLoading: false, initialized: true);
+      }
     } catch (_) {
-      // Token invalid/expired
-      await _storage.clearTokens();
+      // Secure storage or unexpected failure — boot to login
       state = const AuthState(isLoading: false, initialized: true);
     }
   }
