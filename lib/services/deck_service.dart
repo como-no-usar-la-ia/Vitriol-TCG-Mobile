@@ -2,6 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api/client.dart';
 import '../models/deck.dart';
+import '../models/deck_analysis.dart';
+import '../models/deck_suggestions.dart';
+import '../models/deck_validation.dart';
 import '../models/library.dart';
 
 class DeckService {
@@ -92,6 +95,46 @@ class DeckService {
       final response =
           await _dio.get<Map<String, dynamic>>('/decks/$deckId/stats');
       return DeckStats.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  // ========== Deckbuilder Methods ==========
+
+  /// POST /decks/:id/validate?format_name=X
+  Future<DeckValidation> validateDeck(String deckId, String formatName) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/decks/$deckId/validate',
+        queryParameters: {'format_name': formatName},
+      );
+      return DeckValidation.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  /// GET /decks/:id/analyze
+  Future<DeckAnalysis> analyzeDeck(String deckId) async {
+    try {
+      final response =
+          await _dio.get<Map<String, dynamic>>('/decks/$deckId/analyze');
+      return DeckAnalysis.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  /// GET /decks/:id/suggestions?limit=X
+  Future<DeckSuggestions> getDeckSuggestions(String deckId,
+      {int limit = 10}) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/decks/$deckId/suggestions',
+        queryParameters: {'limit': limit},
+      );
+      return DeckSuggestions.fromJson(response.data!);
     } on DioException catch (e) {
       throw parseDioError(e);
     }

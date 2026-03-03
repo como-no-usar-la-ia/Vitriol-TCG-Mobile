@@ -5,6 +5,7 @@ import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
 import '../../features/collection/collection_screen.dart';
 import '../../features/collection/collection_item_screen.dart';
+import '../../features/decks/deck_analysis_screen.dart';
 import '../../features/decks/deck_detail_screen.dart';
 import '../../features/decks/decks_screen.dart';
 import '../../features/locations/location_detail_screen.dart';
@@ -110,6 +111,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: ':id',
                 builder: (context, state) => DeckDetailScreen(
                   id: state.pathParameters['id']!,
+                ),
+              ),
+              GoRoute(
+                path: ':id/analysis',
+                builder: (context, state) => DeckAnalysisScreen(
+                  deckId: state.pathParameters['id']!,
                 ),
               ),
             ],
