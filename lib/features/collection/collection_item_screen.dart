@@ -259,7 +259,8 @@ class CollectionItemScreen extends ConsumerWidget {
       'mint': 'Mint',
       'near_mint': 'Near Mint',
       'lightly_played': 'Lightly Played',
-      'moderately_played': 'Moderately Played',
+      'played': 'Moderately Played',
+      'moderately_played': 'Moderately Played', // Alias for backwards compatibility
       'heavily_played': 'Heavily Played',
       'damaged': 'Damaged',
     };

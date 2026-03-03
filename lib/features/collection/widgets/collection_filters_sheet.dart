@@ -20,7 +20,7 @@ class _CollectionFiltersSheetState
     ('mint', 'Mint'),
     ('near_mint', 'Near Mint'),
     ('lightly_played', 'Lightly Played'),
-    ('moderately_played', 'Mod. Played'),
+    ('played', 'Mod. Played'),
     ('heavily_played', 'Heavily Played'),
     ('damaged', 'Damaged'),
   ];

@@ -16,7 +16,8 @@ class ConditionBadge extends StatelessWidget {
     'mint': Colors.green,
     'near_mint': Colors.lightGreen,
     'lightly_played': Colors.lime,
-    'moderately_played': Colors.orange,
+    'played': Colors.orange,
+    'moderately_played': Colors.orange, // Alias for backwards compatibility
     'heavily_played': Colors.deepOrange,
     'damaged': Colors.red,
   };
@@ -25,7 +26,8 @@ class ConditionBadge extends StatelessWidget {
     'mint': 'M',
     'near_mint': 'NM',
     'lightly_played': 'LP',
-    'moderately_played': 'MP',
+    'played': 'MP',
+    'moderately_played': 'MP', // Alias for backwards compatibility
     'heavily_played': 'HP',
     'damaged': 'D',
   };
@@ -34,7 +36,8 @@ class ConditionBadge extends StatelessWidget {
     'mint': 'Mint',
     'near_mint': 'Near Mint',
     'lightly_played': 'Lightly Played',
-    'moderately_played': 'Moderately Played',
+    'played': 'Moderately Played',
+    'moderately_played': 'Moderately Played', // Alias for backwards compatibility
     'heavily_played': 'Heavily Played',
     'damaged': 'Damaged',
   };

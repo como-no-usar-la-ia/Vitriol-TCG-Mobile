@@ -11,7 +11,7 @@ enum CardCondition {
   nearMint,
   @JsonValue('lightly_played')
   lightlyPlayed,
-  @JsonValue('moderately_played')
+  @JsonValue('played')
   moderatelyPlayed,
   @JsonValue('heavily_played')
   heavilyPlayed,
