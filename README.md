@@ -41,6 +41,9 @@ Cliente móvil nativo para el sistema de gestión de colecciones de TCG (Magic: 
 - CRUD de mazos
 - Búsqueda semántica con filtros
 - CardImageViewer (modal de imagen con zoom)
+- **Sideboard:** toggle para marcar cartas como sideboard en mazos
+- **Comandante:** selección de comandante para formato Commander
+- **Deck Analysis:** validación de formatos, análisis de mana curve, sugerencias
 
 ### Fase 3.5: Rediseño Colección + Caché Hive ✅
 - **GridView responsive** en lugar de ListView (1/2/3 columnas según ancho)
