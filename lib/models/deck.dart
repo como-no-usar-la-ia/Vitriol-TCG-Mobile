@@ -40,12 +40,12 @@ class CreateDeckRequest with _$CreateDeckRequest {
 @freezed
 class UpdateDeckRequest with _$UpdateDeckRequest {
   const factory UpdateDeckRequest({
-    String? name,
-    String? description,
-    @JsonKey(name: 'location_id') String? locationId,
-    @JsonKey(name: 'format_id') String? formatId,
-    @JsonKey(name: 'is_archived') bool? isArchived,
-    @JsonKey(name: 'commander_id') String? commanderId,
+    @JsonKey(includeIfNull: false) String? name,
+    @JsonKey(name: 'description', includeIfNull: false) String? description,
+    @JsonKey(name: 'location_id') String? locationId,  // Can be explicitly set to null to clear
+    @JsonKey(name: 'format_id', includeIfNull: false) String? formatId,
+    @JsonKey(name: 'is_archived', includeIfNull: false) bool? isArchived,
+    @JsonKey(name: 'commander_id', includeIfNull: false) String? commanderId,
   }) = _UpdateDeckRequest;
 
   factory UpdateDeckRequest.fromJson(Map<String, dynamic> json) =>

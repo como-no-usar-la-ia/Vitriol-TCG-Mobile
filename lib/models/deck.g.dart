@@ -71,12 +71,12 @@ _$UpdateDeckRequestImpl _$$UpdateDeckRequestImplFromJson(
 Map<String, dynamic> _$$UpdateDeckRequestImplToJson(
         _$UpdateDeckRequestImpl instance) =>
     <String, dynamic>{
-      'name': instance.name,
-      'description': instance.description,
+      if (instance.name case final value?) 'name': value,
+      if (instance.description case final value?) 'description': value,
       'location_id': instance.locationId,
-      'format_id': instance.formatId,
-      'is_archived': instance.isArchived,
-      'commander_id': instance.commanderId,
+      if (instance.formatId case final value?) 'format_id': value,
+      if (instance.isArchived case final value?) 'is_archived': value,
+      if (instance.commanderId case final value?) 'commander_id': value,
     };
 
 _$DeckStatsImpl _$$DeckStatsImplFromJson(Map<String, dynamic> json) =>

@@ -684,15 +684,18 @@ UpdateDeckRequest _$UpdateDeckRequestFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$UpdateDeckRequest {
+  @JsonKey(includeIfNull: false)
   String? get name => throw _privateConstructorUsedError;
+  @JsonKey(name: 'description', includeIfNull: false)
   String? get description => throw _privateConstructorUsedError;
   @JsonKey(name: 'location_id')
-  String? get locationId => throw _privateConstructorUsedError;
-  @JsonKey(name: 'format_id')
+  String? get locationId =>
+      throw _privateConstructorUsedError; // Can be explicitly set to null to clear
+  @JsonKey(name: 'format_id', includeIfNull: false)
   String? get formatId => throw _privateConstructorUsedError;
-  @JsonKey(name: 'is_archived')
+  @JsonKey(name: 'is_archived', includeIfNull: false)
   bool? get isArchived => throw _privateConstructorUsedError;
-  @JsonKey(name: 'commander_id')
+  @JsonKey(name: 'commander_id', includeIfNull: false)
   String? get commanderId => throw _privateConstructorUsedError;
 
   /// Serializes this UpdateDeckRequest to a JSON map.
@@ -712,12 +715,13 @@ abstract class $UpdateDeckRequestCopyWith<$Res> {
       _$UpdateDeckRequestCopyWithImpl<$Res, UpdateDeckRequest>;
   @useResult
   $Res call(
-      {String? name,
-      String? description,
+      {@JsonKey(includeIfNull: false) String? name,
+      @JsonKey(name: 'description', includeIfNull: false) String? description,
       @JsonKey(name: 'location_id') String? locationId,
-      @JsonKey(name: 'format_id') String? formatId,
-      @JsonKey(name: 'is_archived') bool? isArchived,
-      @JsonKey(name: 'commander_id') String? commanderId});
+      @JsonKey(name: 'format_id', includeIfNull: false) String? formatId,
+      @JsonKey(name: 'is_archived', includeIfNull: false) bool? isArchived,
+      @JsonKey(name: 'commander_id', includeIfNull: false)
+      String? commanderId});
 }
 
 /// @nodoc
@@ -780,12 +784,13 @@ abstract class _$$UpdateDeckRequestImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String? name,
-      String? description,
+      {@JsonKey(includeIfNull: false) String? name,
+      @JsonKey(name: 'description', includeIfNull: false) String? description,
       @JsonKey(name: 'location_id') String? locationId,
-      @JsonKey(name: 'format_id') String? formatId,
-      @JsonKey(name: 'is_archived') bool? isArchived,
-      @JsonKey(name: 'commander_id') String? commanderId});
+      @JsonKey(name: 'format_id', includeIfNull: false) String? formatId,
+      @JsonKey(name: 'is_archived', includeIfNull: false) bool? isArchived,
+      @JsonKey(name: 'commander_id', includeIfNull: false)
+      String? commanderId});
 }
 
 /// @nodoc
@@ -841,31 +846,34 @@ class __$$UpdateDeckRequestImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$UpdateDeckRequestImpl implements _UpdateDeckRequest {
   const _$UpdateDeckRequestImpl(
-      {this.name,
-      this.description,
+      {@JsonKey(includeIfNull: false) this.name,
+      @JsonKey(name: 'description', includeIfNull: false) this.description,
       @JsonKey(name: 'location_id') this.locationId,
-      @JsonKey(name: 'format_id') this.formatId,
-      @JsonKey(name: 'is_archived') this.isArchived,
-      @JsonKey(name: 'commander_id') this.commanderId});
+      @JsonKey(name: 'format_id', includeIfNull: false) this.formatId,
+      @JsonKey(name: 'is_archived', includeIfNull: false) this.isArchived,
+      @JsonKey(name: 'commander_id', includeIfNull: false) this.commanderId});
 
   factory _$UpdateDeckRequestImpl.fromJson(Map<String, dynamic> json) =>
       _$$UpdateDeckRequestImplFromJson(json);
 
   @override
+  @JsonKey(includeIfNull: false)
   final String? name;
   @override
+  @JsonKey(name: 'description', includeIfNull: false)
   final String? description;
   @override
   @JsonKey(name: 'location_id')
   final String? locationId;
+// Can be explicitly set to null to clear
   @override
-  @JsonKey(name: 'format_id')
+  @JsonKey(name: 'format_id', includeIfNull: false)
   final String? formatId;
   @override
-  @JsonKey(name: 'is_archived')
+  @JsonKey(name: 'is_archived', includeIfNull: false)
   final bool? isArchived;
   @override
-  @JsonKey(name: 'commander_id')
+  @JsonKey(name: 'commander_id', includeIfNull: false)
   final String? commanderId;
 
   @override
@@ -915,32 +923,36 @@ class _$UpdateDeckRequestImpl implements _UpdateDeckRequest {
 
 abstract class _UpdateDeckRequest implements UpdateDeckRequest {
   const factory _UpdateDeckRequest(
-          {final String? name,
-          final String? description,
-          @JsonKey(name: 'location_id') final String? locationId,
-          @JsonKey(name: 'format_id') final String? formatId,
-          @JsonKey(name: 'is_archived') final bool? isArchived,
-          @JsonKey(name: 'commander_id') final String? commanderId}) =
-      _$UpdateDeckRequestImpl;
+      {@JsonKey(includeIfNull: false) final String? name,
+      @JsonKey(name: 'description', includeIfNull: false)
+      final String? description,
+      @JsonKey(name: 'location_id') final String? locationId,
+      @JsonKey(name: 'format_id', includeIfNull: false) final String? formatId,
+      @JsonKey(name: 'is_archived', includeIfNull: false)
+      final bool? isArchived,
+      @JsonKey(name: 'commander_id', includeIfNull: false)
+      final String? commanderId}) = _$UpdateDeckRequestImpl;
 
   factory _UpdateDeckRequest.fromJson(Map<String, dynamic> json) =
       _$UpdateDeckRequestImpl.fromJson;
 
   @override
+  @JsonKey(includeIfNull: false)
   String? get name;
   @override
+  @JsonKey(name: 'description', includeIfNull: false)
   String? get description;
   @override
   @JsonKey(name: 'location_id')
-  String? get locationId;
+  String? get locationId; // Can be explicitly set to null to clear
   @override
-  @JsonKey(name: 'format_id')
+  @JsonKey(name: 'format_id', includeIfNull: false)
   String? get formatId;
   @override
-  @JsonKey(name: 'is_archived')
+  @JsonKey(name: 'is_archived', includeIfNull: false)
   bool? get isArchived;
   @override
-  @JsonKey(name: 'commander_id')
+  @JsonKey(name: 'commander_id', includeIfNull: false)
   String? get commanderId;
 
   /// Create a copy of UpdateDeckRequest

@@ -33,6 +33,10 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
   String? _selectedFormatId;
   String? _selectedLocationId;
 
+  // Track initial values to detect changes
+  String? _initialFormatId;
+  String? _initialLocationId;
+
   @override
   void initState() {
     super.initState();
@@ -44,6 +48,9 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
       _selectedGameId = d.gameId;
       _selectedFormatId = d.formatId;
       _selectedLocationId = d.locationId;
+      // Store initial values
+      _initialFormatId = d.formatId;
+      _initialLocationId = d.locationId;
     }
     _loadGames();
   }
@@ -103,15 +110,16 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
     try {
       final notifier = ref.read(deckNotifierProvider.notifier);
       if (_isEdit) {
-        await notifier.update(
-          widget.deck!.id,
-          UpdateDeckRequest(
-            name: name,
-            description: desc.isNotEmpty ? desc : null,
-            locationId: _selectedLocationId,
-            formatId: _selectedFormatId,
-          ),
+        // Only send fields that actually changed
+        final request = UpdateDeckRequest(
+          name: name,
+          description: desc.isNotEmpty ? desc : null,
+          // Only include locationId if it changed
+          locationId: _selectedLocationId != _initialLocationId ? _selectedLocationId : null,
+          // Only include formatId if it changed (and clear includeIfNull for this field)
+          formatId: _selectedFormatId != _initialFormatId ? _selectedFormatId : null,
         );
+        await notifier.update(widget.deck!.id, request);
       } else {
         await notifier.create(
           CreateDeckRequest(
