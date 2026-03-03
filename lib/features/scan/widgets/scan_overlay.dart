@@ -35,7 +35,7 @@ class _ScanOverlayPainter extends CustomPainter {
       ..addRRect(RRect.fromRectAndRadius(cardRect, const Radius.circular(8)));
 
     final overlayPaint = Paint()
-      ..color = Colors.black.withOpacity(0.55)
+      ..color = Colors.black.withOpacity(0.40)
       ..style = PaintingStyle.fill;
 
     canvas.drawPath(overlayPath, overlayPaint);

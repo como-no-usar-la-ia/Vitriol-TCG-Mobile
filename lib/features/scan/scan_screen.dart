@@ -27,6 +27,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   bool _cameraInitialized = false;
   bool _permissionDenied = false;
   bool _isCapturing = false;
+  FlashMode _flashMode = FlashMode.off;
 
   static const _games = [
     (null, 'Todos'),
@@ -162,7 +163,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
       final controller = CameraController(
         backCamera,
-        ResolutionPreset.max, // Máxima resolución disponible
+        ResolutionPreset.veryHigh, // 1080p: preview más nítido al escalar menos
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
@@ -185,6 +186,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
       // Bloquear exposición para evitar cambios bruscos
       await controller.setExposureMode(ExposureMode.auto);
+
+      // Compensar exposición para preview más brillante (+0.5 EV)
+      try {
+        final minExposure = await controller.getMinExposureOffset();
+        final maxExposure = await controller.getMaxExposureOffset();
+        final targetOffset = 0.5.clamp(minExposure, maxExposure);
+        await controller.setExposureOffset(targetOffset);
+      } catch (_) {
+        // No todos los dispositivos soportan exposure offset
+      }
 
       setState(() {
         _cameraController = controller;
@@ -370,6 +381,19 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
           ),
         ),
 
+        // Botón de flash
+        Positioned(
+          top: 48,
+          left: 16,
+          child: FloatingActionButton.small(
+            heroTag: 'flash',
+            tooltip: _flashTooltip,
+            backgroundColor: Colors.black54,
+            onPressed: _cycleFlash,
+            child: Icon(_flashIcon, color: Colors.white),
+          ),
+        ),
+
         // Botón de enfoque manual
         Positioned(
           top: 48,
@@ -541,6 +565,50 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       isScrollControlled: true,
       builder: (_) => const BatchConfigSheet(),
     );
+  }
+
+  IconData get _flashIcon {
+    switch (_flashMode) {
+      case FlashMode.off:
+        return Icons.flash_off;
+      case FlashMode.auto:
+        return Icons.flash_auto;
+      case FlashMode.torch:
+        return Icons.flash_on;
+      default:
+        return Icons.flash_off;
+    }
+  }
+
+  String get _flashTooltip {
+    switch (_flashMode) {
+      case FlashMode.off:
+        return 'Flash: apagado';
+      case FlashMode.auto:
+        return 'Flash: automático';
+      case FlashMode.torch:
+        return 'Flash: encendido';
+      default:
+        return 'Flash';
+    }
+  }
+
+  Future<void> _cycleFlash() async {
+    final controller = _cameraController;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    final nextMode = switch (_flashMode) {
+      FlashMode.off => FlashMode.auto,
+      FlashMode.auto => FlashMode.torch,
+      _ => FlashMode.off,
+    };
+
+    try {
+      await controller.setFlashMode(nextMode);
+      setState(() => _flashMode = nextMode);
+    } catch (_) {
+      // No todos los dispositivos soportan todos los modos de flash
+    }
   }
 
   Future<void> _refocus() async {
