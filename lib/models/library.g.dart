@@ -16,6 +16,7 @@ _$LibraryItemImpl _$$LibraryItemImplFromJson(Map<String, dynamic> json) =>
       condition: json['condition'] as String?,
       language: json['language'] as String?,
       isFoil: json['is_foil'] as bool,
+      isSideboard: json['is_sideboard'] as bool? ?? false,
       locationId: json['location_id'] as String?,
       locationName: json['location_name'] as String?,
       deckId: json['deck_id'] as String?,
@@ -35,6 +36,7 @@ Map<String, dynamic> _$$LibraryItemImplToJson(_$LibraryItemImpl instance) =>
       'condition': instance.condition,
       'language': instance.language,
       'is_foil': instance.isFoil,
+      'is_sideboard': instance.isSideboard,
       'location_id': instance.locationId,
       'location_name': instance.locationName,
       'deck_id': instance.deckId,
@@ -72,6 +74,7 @@ _$AddLibraryItemRequestImpl _$$AddLibraryItemRequestImplFromJson(
       condition: json['condition'] as String?,
       language: json['language'] as String?,
       isFoil: json['is_foil'] as bool? ?? false,
+      isSideboard: json['is_sideboard'] as bool? ?? false,
       locationId: json['location_id'] as String?,
       deckId: json['deck_id'] as String?,
     );
@@ -84,6 +87,7 @@ Map<String, dynamic> _$$AddLibraryItemRequestImplToJson(
       if (instance.condition case final value?) 'condition': value,
       if (instance.language case final value?) 'language': value,
       'is_foil': instance.isFoil,
+      'is_sideboard': instance.isSideboard,
       'location_id': instance.locationId,
       'deck_id': instance.deckId,
     };
@@ -95,6 +99,7 @@ _$UpdateLibraryItemRequestImpl _$$UpdateLibraryItemRequestImplFromJson(
       condition: json['condition'] as String?,
       language: json['language'] as String?,
       isFoil: json['is_foil'] as bool?,
+      isSideboard: json['is_sideboard'] as bool?,
       locationId: json['location_id'] as String?,
       deckId: json['deck_id'] as String?,
     );
@@ -106,6 +111,7 @@ Map<String, dynamic> _$$UpdateLibraryItemRequestImplToJson(
       'condition': instance.condition,
       'language': instance.language,
       'is_foil': instance.isFoil,
+      'is_sideboard': instance.isSideboard,
       'location_id': instance.locationId,
       'deck_id': instance.deckId,
     };

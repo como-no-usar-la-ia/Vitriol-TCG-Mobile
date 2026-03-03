@@ -32,6 +32,8 @@ mixin _$LibraryItem {
   String? get language => throw _privateConstructorUsedError;
   @JsonKey(name: 'is_foil')
   bool get isFoil => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_sideboard')
+  bool get isSideboard => throw _privateConstructorUsedError;
   @JsonKey(name: 'location_id')
   String? get locationId => throw _privateConstructorUsedError;
   @JsonKey(name: 'location_name')
@@ -72,6 +74,7 @@ abstract class $LibraryItemCopyWith<$Res> {
       String? condition,
       String? language,
       @JsonKey(name: 'is_foil') bool isFoil,
+      @JsonKey(name: 'is_sideboard') bool isSideboard,
       @JsonKey(name: 'location_id') String? locationId,
       @JsonKey(name: 'location_name') String? locationName,
       @JsonKey(name: 'deck_id') String? deckId,
@@ -104,6 +107,7 @@ class _$LibraryItemCopyWithImpl<$Res, $Val extends LibraryItem>
     Object? condition = freezed,
     Object? language = freezed,
     Object? isFoil = null,
+    Object? isSideboard = null,
     Object? locationId = freezed,
     Object? locationName = freezed,
     Object? deckId = freezed,
@@ -144,6 +148,10 @@ class _$LibraryItemCopyWithImpl<$Res, $Val extends LibraryItem>
       isFoil: null == isFoil
           ? _value.isFoil
           : isFoil // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSideboard: null == isSideboard
+          ? _value.isSideboard
+          : isSideboard // ignore: cast_nullable_to_non_nullable
               as bool,
       locationId: freezed == locationId
           ? _value.locationId
@@ -194,6 +202,7 @@ abstract class _$$LibraryItemImplCopyWith<$Res>
       String? condition,
       String? language,
       @JsonKey(name: 'is_foil') bool isFoil,
+      @JsonKey(name: 'is_sideboard') bool isSideboard,
       @JsonKey(name: 'location_id') String? locationId,
       @JsonKey(name: 'location_name') String? locationName,
       @JsonKey(name: 'deck_id') String? deckId,
@@ -224,6 +233,7 @@ class __$$LibraryItemImplCopyWithImpl<$Res>
     Object? condition = freezed,
     Object? language = freezed,
     Object? isFoil = null,
+    Object? isSideboard = null,
     Object? locationId = freezed,
     Object? locationName = freezed,
     Object? deckId = freezed,
@@ -264,6 +274,10 @@ class __$$LibraryItemImplCopyWithImpl<$Res>
       isFoil: null == isFoil
           ? _value.isFoil
           : isFoil // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSideboard: null == isSideboard
+          ? _value.isSideboard
+          : isSideboard // ignore: cast_nullable_to_non_nullable
               as bool,
       locationId: freezed == locationId
           ? _value.locationId
@@ -309,6 +323,7 @@ class _$LibraryItemImpl implements _LibraryItem {
       this.condition,
       this.language,
       @JsonKey(name: 'is_foil') required this.isFoil,
+      @JsonKey(name: 'is_sideboard') this.isSideboard = false,
       @JsonKey(name: 'location_id') this.locationId,
       @JsonKey(name: 'location_name') this.locationName,
       @JsonKey(name: 'deck_id') this.deckId,
@@ -341,6 +356,9 @@ class _$LibraryItemImpl implements _LibraryItem {
   @JsonKey(name: 'is_foil')
   final bool isFoil;
   @override
+  @JsonKey(name: 'is_sideboard')
+  final bool isSideboard;
+  @override
   @JsonKey(name: 'location_id')
   final String? locationId;
   @override
@@ -364,7 +382,7 @@ class _$LibraryItemImpl implements _LibraryItem {
 
   @override
   String toString() {
-    return 'LibraryItem(id: $id, catalogCardId: $catalogCardId, cardName: $cardName, imageUri: $imageUri, quantity: $quantity, condition: $condition, language: $language, isFoil: $isFoil, locationId: $locationId, locationName: $locationName, deckId: $deckId, deckName: $deckName, deckLocationName: $deckLocationName, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'LibraryItem(id: $id, catalogCardId: $catalogCardId, cardName: $cardName, imageUri: $imageUri, quantity: $quantity, condition: $condition, language: $language, isFoil: $isFoil, isSideboard: $isSideboard, locationId: $locationId, locationName: $locationName, deckId: $deckId, deckName: $deckName, deckLocationName: $deckLocationName, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -386,6 +404,8 @@ class _$LibraryItemImpl implements _LibraryItem {
             (identical(other.language, language) ||
                 other.language == language) &&
             (identical(other.isFoil, isFoil) || other.isFoil == isFoil) &&
+            (identical(other.isSideboard, isSideboard) ||
+                other.isSideboard == isSideboard) &&
             (identical(other.locationId, locationId) ||
                 other.locationId == locationId) &&
             (identical(other.locationName, locationName) ||
@@ -413,6 +433,7 @@ class _$LibraryItemImpl implements _LibraryItem {
       condition,
       language,
       isFoil,
+      isSideboard,
       locationId,
       locationName,
       deckId,
@@ -447,6 +468,7 @@ abstract class _LibraryItem implements LibraryItem {
           final String? condition,
           final String? language,
           @JsonKey(name: 'is_foil') required final bool isFoil,
+          @JsonKey(name: 'is_sideboard') final bool isSideboard,
           @JsonKey(name: 'location_id') final String? locationId,
           @JsonKey(name: 'location_name') final String? locationName,
           @JsonKey(name: 'deck_id') final String? deckId,
@@ -479,6 +501,9 @@ abstract class _LibraryItem implements LibraryItem {
   @override
   @JsonKey(name: 'is_foil')
   bool get isFoil;
+  @override
+  @JsonKey(name: 'is_sideboard')
+  bool get isSideboard;
   @override
   @JsonKey(name: 'location_id')
   String? get locationId;
@@ -744,6 +769,8 @@ mixin _$AddLibraryItemRequest {
   String? get language => throw _privateConstructorUsedError;
   @JsonKey(name: 'is_foil')
   bool get isFoil => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_sideboard')
+  bool get isSideboard => throw _privateConstructorUsedError;
   @JsonKey(name: 'location_id')
   String? get locationId => throw _privateConstructorUsedError;
   @JsonKey(name: 'deck_id')
@@ -771,6 +798,7 @@ abstract class $AddLibraryItemRequestCopyWith<$Res> {
       @JsonKey(includeIfNull: false) String? condition,
       @JsonKey(includeIfNull: false) String? language,
       @JsonKey(name: 'is_foil') bool isFoil,
+      @JsonKey(name: 'is_sideboard') bool isSideboard,
       @JsonKey(name: 'location_id') String? locationId,
       @JsonKey(name: 'deck_id') String? deckId});
 }
@@ -796,6 +824,7 @@ class _$AddLibraryItemRequestCopyWithImpl<$Res,
     Object? condition = freezed,
     Object? language = freezed,
     Object? isFoil = null,
+    Object? isSideboard = null,
     Object? locationId = freezed,
     Object? deckId = freezed,
   }) {
@@ -819,6 +848,10 @@ class _$AddLibraryItemRequestCopyWithImpl<$Res,
       isFoil: null == isFoil
           ? _value.isFoil
           : isFoil // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSideboard: null == isSideboard
+          ? _value.isSideboard
+          : isSideboard // ignore: cast_nullable_to_non_nullable
               as bool,
       locationId: freezed == locationId
           ? _value.locationId
@@ -847,6 +880,7 @@ abstract class _$$AddLibraryItemRequestImplCopyWith<$Res>
       @JsonKey(includeIfNull: false) String? condition,
       @JsonKey(includeIfNull: false) String? language,
       @JsonKey(name: 'is_foil') bool isFoil,
+      @JsonKey(name: 'is_sideboard') bool isSideboard,
       @JsonKey(name: 'location_id') String? locationId,
       @JsonKey(name: 'deck_id') String? deckId});
 }
@@ -870,6 +904,7 @@ class __$$AddLibraryItemRequestImplCopyWithImpl<$Res>
     Object? condition = freezed,
     Object? language = freezed,
     Object? isFoil = null,
+    Object? isSideboard = null,
     Object? locationId = freezed,
     Object? deckId = freezed,
   }) {
@@ -894,6 +929,10 @@ class __$$AddLibraryItemRequestImplCopyWithImpl<$Res>
           ? _value.isFoil
           : isFoil // ignore: cast_nullable_to_non_nullable
               as bool,
+      isSideboard: null == isSideboard
+          ? _value.isSideboard
+          : isSideboard // ignore: cast_nullable_to_non_nullable
+              as bool,
       locationId: freezed == locationId
           ? _value.locationId
           : locationId // ignore: cast_nullable_to_non_nullable
@@ -915,6 +954,7 @@ class _$AddLibraryItemRequestImpl implements _AddLibraryItemRequest {
       @JsonKey(includeIfNull: false) this.condition,
       @JsonKey(includeIfNull: false) this.language,
       @JsonKey(name: 'is_foil') this.isFoil = false,
+      @JsonKey(name: 'is_sideboard') this.isSideboard = false,
       @JsonKey(name: 'location_id') this.locationId,
       @JsonKey(name: 'deck_id') this.deckId});
 
@@ -936,6 +976,9 @@ class _$AddLibraryItemRequestImpl implements _AddLibraryItemRequest {
   @JsonKey(name: 'is_foil')
   final bool isFoil;
   @override
+  @JsonKey(name: 'is_sideboard')
+  final bool isSideboard;
+  @override
   @JsonKey(name: 'location_id')
   final String? locationId;
   @override
@@ -944,7 +987,7 @@ class _$AddLibraryItemRequestImpl implements _AddLibraryItemRequest {
 
   @override
   String toString() {
-    return 'AddLibraryItemRequest(catalogCardId: $catalogCardId, quantity: $quantity, condition: $condition, language: $language, isFoil: $isFoil, locationId: $locationId, deckId: $deckId)';
+    return 'AddLibraryItemRequest(catalogCardId: $catalogCardId, quantity: $quantity, condition: $condition, language: $language, isFoil: $isFoil, isSideboard: $isSideboard, locationId: $locationId, deckId: $deckId)';
   }
 
   @override
@@ -961,6 +1004,8 @@ class _$AddLibraryItemRequestImpl implements _AddLibraryItemRequest {
             (identical(other.language, language) ||
                 other.language == language) &&
             (identical(other.isFoil, isFoil) || other.isFoil == isFoil) &&
+            (identical(other.isSideboard, isSideboard) ||
+                other.isSideboard == isSideboard) &&
             (identical(other.locationId, locationId) ||
                 other.locationId == locationId) &&
             (identical(other.deckId, deckId) || other.deckId == deckId));
@@ -969,7 +1014,7 @@ class _$AddLibraryItemRequestImpl implements _AddLibraryItemRequest {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, catalogCardId, quantity,
-      condition, language, isFoil, locationId, deckId);
+      condition, language, isFoil, isSideboard, locationId, deckId);
 
   /// Create a copy of AddLibraryItemRequest
   /// with the given fields replaced by the non-null parameter values.
@@ -995,6 +1040,7 @@ abstract class _AddLibraryItemRequest implements AddLibraryItemRequest {
       @JsonKey(includeIfNull: false) final String? condition,
       @JsonKey(includeIfNull: false) final String? language,
       @JsonKey(name: 'is_foil') final bool isFoil,
+      @JsonKey(name: 'is_sideboard') final bool isSideboard,
       @JsonKey(name: 'location_id') final String? locationId,
       @JsonKey(name: 'deck_id')
       final String? deckId}) = _$AddLibraryItemRequestImpl;
@@ -1016,6 +1062,9 @@ abstract class _AddLibraryItemRequest implements AddLibraryItemRequest {
   @override
   @JsonKey(name: 'is_foil')
   bool get isFoil;
+  @override
+  @JsonKey(name: 'is_sideboard')
+  bool get isSideboard;
   @override
   @JsonKey(name: 'location_id')
   String? get locationId;
@@ -1043,6 +1092,8 @@ mixin _$UpdateLibraryItemRequest {
   String? get language => throw _privateConstructorUsedError;
   @JsonKey(name: 'is_foil')
   bool? get isFoil => throw _privateConstructorUsedError;
+  @JsonKey(name: 'is_sideboard')
+  bool? get isSideboard => throw _privateConstructorUsedError;
   @JsonKey(name: 'location_id')
   String? get locationId => throw _privateConstructorUsedError;
   @JsonKey(name: 'deck_id')
@@ -1069,6 +1120,7 @@ abstract class $UpdateLibraryItemRequestCopyWith<$Res> {
       String? condition,
       String? language,
       @JsonKey(name: 'is_foil') bool? isFoil,
+      @JsonKey(name: 'is_sideboard') bool? isSideboard,
       @JsonKey(name: 'location_id') String? locationId,
       @JsonKey(name: 'deck_id') String? deckId});
 }
@@ -1093,6 +1145,7 @@ class _$UpdateLibraryItemRequestCopyWithImpl<$Res,
     Object? condition = freezed,
     Object? language = freezed,
     Object? isFoil = freezed,
+    Object? isSideboard = freezed,
     Object? locationId = freezed,
     Object? deckId = freezed,
   }) {
@@ -1112,6 +1165,10 @@ class _$UpdateLibraryItemRequestCopyWithImpl<$Res,
       isFoil: freezed == isFoil
           ? _value.isFoil
           : isFoil // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      isSideboard: freezed == isSideboard
+          ? _value.isSideboard
+          : isSideboard // ignore: cast_nullable_to_non_nullable
               as bool?,
       locationId: freezed == locationId
           ? _value.locationId
@@ -1139,6 +1196,7 @@ abstract class _$$UpdateLibraryItemRequestImplCopyWith<$Res>
       String? condition,
       String? language,
       @JsonKey(name: 'is_foil') bool? isFoil,
+      @JsonKey(name: 'is_sideboard') bool? isSideboard,
       @JsonKey(name: 'location_id') String? locationId,
       @JsonKey(name: 'deck_id') String? deckId});
 }
@@ -1162,6 +1220,7 @@ class __$$UpdateLibraryItemRequestImplCopyWithImpl<$Res>
     Object? condition = freezed,
     Object? language = freezed,
     Object? isFoil = freezed,
+    Object? isSideboard = freezed,
     Object? locationId = freezed,
     Object? deckId = freezed,
   }) {
@@ -1181,6 +1240,10 @@ class __$$UpdateLibraryItemRequestImplCopyWithImpl<$Res>
       isFoil: freezed == isFoil
           ? _value.isFoil
           : isFoil // ignore: cast_nullable_to_non_nullable
+              as bool?,
+      isSideboard: freezed == isSideboard
+          ? _value.isSideboard
+          : isSideboard // ignore: cast_nullable_to_non_nullable
               as bool?,
       locationId: freezed == locationId
           ? _value.locationId
@@ -1202,6 +1265,7 @@ class _$UpdateLibraryItemRequestImpl implements _UpdateLibraryItemRequest {
       this.condition,
       this.language,
       @JsonKey(name: 'is_foil') this.isFoil,
+      @JsonKey(name: 'is_sideboard') this.isSideboard,
       @JsonKey(name: 'location_id') this.locationId,
       @JsonKey(name: 'deck_id') this.deckId});
 
@@ -1218,6 +1282,9 @@ class _$UpdateLibraryItemRequestImpl implements _UpdateLibraryItemRequest {
   @JsonKey(name: 'is_foil')
   final bool? isFoil;
   @override
+  @JsonKey(name: 'is_sideboard')
+  final bool? isSideboard;
+  @override
   @JsonKey(name: 'location_id')
   final String? locationId;
   @override
@@ -1226,7 +1293,7 @@ class _$UpdateLibraryItemRequestImpl implements _UpdateLibraryItemRequest {
 
   @override
   String toString() {
-    return 'UpdateLibraryItemRequest(quantity: $quantity, condition: $condition, language: $language, isFoil: $isFoil, locationId: $locationId, deckId: $deckId)';
+    return 'UpdateLibraryItemRequest(quantity: $quantity, condition: $condition, language: $language, isFoil: $isFoil, isSideboard: $isSideboard, locationId: $locationId, deckId: $deckId)';
   }
 
   @override
@@ -1241,6 +1308,8 @@ class _$UpdateLibraryItemRequestImpl implements _UpdateLibraryItemRequest {
             (identical(other.language, language) ||
                 other.language == language) &&
             (identical(other.isFoil, isFoil) || other.isFoil == isFoil) &&
+            (identical(other.isSideboard, isSideboard) ||
+                other.isSideboard == isSideboard) &&
             (identical(other.locationId, locationId) ||
                 other.locationId == locationId) &&
             (identical(other.deckId, deckId) || other.deckId == deckId));
@@ -1248,8 +1317,8 @@ class _$UpdateLibraryItemRequestImpl implements _UpdateLibraryItemRequest {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, quantity, condition, language, isFoil, locationId, deckId);
+  int get hashCode => Object.hash(runtimeType, quantity, condition, language,
+      isFoil, isSideboard, locationId, deckId);
 
   /// Create a copy of UpdateLibraryItemRequest
   /// with the given fields replaced by the non-null parameter values.
@@ -1274,6 +1343,7 @@ abstract class _UpdateLibraryItemRequest implements UpdateLibraryItemRequest {
           final String? condition,
           final String? language,
           @JsonKey(name: 'is_foil') final bool? isFoil,
+          @JsonKey(name: 'is_sideboard') final bool? isSideboard,
           @JsonKey(name: 'location_id') final String? locationId,
           @JsonKey(name: 'deck_id') final String? deckId}) =
       _$UpdateLibraryItemRequestImpl;
@@ -1290,6 +1360,9 @@ abstract class _UpdateLibraryItemRequest implements UpdateLibraryItemRequest {
   @override
   @JsonKey(name: 'is_foil')
   bool? get isFoil;
+  @override
+  @JsonKey(name: 'is_sideboard')
+  bool? get isSideboard;
   @override
   @JsonKey(name: 'location_id')
   String? get locationId;

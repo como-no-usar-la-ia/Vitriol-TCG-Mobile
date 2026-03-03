@@ -47,6 +47,7 @@ class LibraryItem with _$LibraryItem {
     String? condition,
     String? language,
     @JsonKey(name: 'is_foil') required bool isFoil,
+    @JsonKey(name: 'is_sideboard') @Default(false) bool isSideboard,
     @JsonKey(name: 'location_id') String? locationId,
     @JsonKey(name: 'location_name') String? locationName,
     @JsonKey(name: 'deck_id') String? deckId,
@@ -81,6 +82,7 @@ class AddLibraryItemRequest with _$AddLibraryItemRequest {
     @JsonKey(includeIfNull: false) String? condition,
     @JsonKey(includeIfNull: false) String? language,
     @JsonKey(name: 'is_foil') @Default(false) bool isFoil,
+    @JsonKey(name: 'is_sideboard') @Default(false) bool isSideboard,
     @JsonKey(name: 'location_id') String? locationId,
     @JsonKey(name: 'deck_id') String? deckId,
   }) = _AddLibraryItemRequest;
@@ -96,6 +98,7 @@ class UpdateLibraryItemRequest with _$UpdateLibraryItemRequest {
     String? condition,
     String? language,
     @JsonKey(name: 'is_foil') bool? isFoil,
+    @JsonKey(name: 'is_sideboard') bool? isSideboard,
     @JsonKey(name: 'location_id') String? locationId,
     @JsonKey(name: 'deck_id') String? deckId,
   }) = _UpdateLibraryItemRequest;

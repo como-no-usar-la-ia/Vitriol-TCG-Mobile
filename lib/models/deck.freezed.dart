@@ -420,6 +420,8 @@ mixin _$CreateDeckRequest {
   String? get description => throw _privateConstructorUsedError;
   @JsonKey(name: 'location_id')
   String? get locationId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'commander_id')
+  String? get commanderId => throw _privateConstructorUsedError;
 
   /// Serializes this CreateDeckRequest to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -442,7 +444,8 @@ abstract class $CreateDeckRequestCopyWith<$Res> {
       @JsonKey(name: 'game_id') String gameId,
       @JsonKey(name: 'format_id') String? formatId,
       String? description,
-      @JsonKey(name: 'location_id') String? locationId});
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'commander_id') String? commanderId});
 }
 
 /// @nodoc
@@ -465,6 +468,7 @@ class _$CreateDeckRequestCopyWithImpl<$Res, $Val extends CreateDeckRequest>
     Object? formatId = freezed,
     Object? description = freezed,
     Object? locationId = freezed,
+    Object? commanderId = freezed,
   }) {
     return _then(_value.copyWith(
       name: null == name
@@ -487,6 +491,10 @@ class _$CreateDeckRequestCopyWithImpl<$Res, $Val extends CreateDeckRequest>
           ? _value.locationId
           : locationId // ignore: cast_nullable_to_non_nullable
               as String?,
+      commanderId: freezed == commanderId
+          ? _value.commanderId
+          : commanderId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -504,7 +512,8 @@ abstract class _$$CreateDeckRequestImplCopyWith<$Res>
       @JsonKey(name: 'game_id') String gameId,
       @JsonKey(name: 'format_id') String? formatId,
       String? description,
-      @JsonKey(name: 'location_id') String? locationId});
+      @JsonKey(name: 'location_id') String? locationId,
+      @JsonKey(name: 'commander_id') String? commanderId});
 }
 
 /// @nodoc
@@ -525,6 +534,7 @@ class __$$CreateDeckRequestImplCopyWithImpl<$Res>
     Object? formatId = freezed,
     Object? description = freezed,
     Object? locationId = freezed,
+    Object? commanderId = freezed,
   }) {
     return _then(_$CreateDeckRequestImpl(
       name: null == name
@@ -547,6 +557,10 @@ class __$$CreateDeckRequestImplCopyWithImpl<$Res>
           ? _value.locationId
           : locationId // ignore: cast_nullable_to_non_nullable
               as String?,
+      commanderId: freezed == commanderId
+          ? _value.commanderId
+          : commanderId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -559,7 +573,8 @@ class _$CreateDeckRequestImpl implements _CreateDeckRequest {
       @JsonKey(name: 'game_id') required this.gameId,
       @JsonKey(name: 'format_id') this.formatId,
       this.description,
-      @JsonKey(name: 'location_id') this.locationId});
+      @JsonKey(name: 'location_id') this.locationId,
+      @JsonKey(name: 'commander_id') this.commanderId});
 
   factory _$CreateDeckRequestImpl.fromJson(Map<String, dynamic> json) =>
       _$$CreateDeckRequestImplFromJson(json);
@@ -577,10 +592,13 @@ class _$CreateDeckRequestImpl implements _CreateDeckRequest {
   @override
   @JsonKey(name: 'location_id')
   final String? locationId;
+  @override
+  @JsonKey(name: 'commander_id')
+  final String? commanderId;
 
   @override
   String toString() {
-    return 'CreateDeckRequest(name: $name, gameId: $gameId, formatId: $formatId, description: $description, locationId: $locationId)';
+    return 'CreateDeckRequest(name: $name, gameId: $gameId, formatId: $formatId, description: $description, locationId: $locationId, commanderId: $commanderId)';
   }
 
   @override
@@ -595,13 +613,15 @@ class _$CreateDeckRequestImpl implements _CreateDeckRequest {
             (identical(other.description, description) ||
                 other.description == description) &&
             (identical(other.locationId, locationId) ||
-                other.locationId == locationId));
+                other.locationId == locationId) &&
+            (identical(other.commanderId, commanderId) ||
+                other.commanderId == commanderId));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, name, gameId, formatId, description, locationId);
+  int get hashCode => Object.hash(runtimeType, name, gameId, formatId,
+      description, locationId, commanderId);
 
   /// Create a copy of CreateDeckRequest
   /// with the given fields replaced by the non-null parameter values.
@@ -626,7 +646,8 @@ abstract class _CreateDeckRequest implements CreateDeckRequest {
           @JsonKey(name: 'game_id') required final String gameId,
           @JsonKey(name: 'format_id') final String? formatId,
           final String? description,
-          @JsonKey(name: 'location_id') final String? locationId}) =
+          @JsonKey(name: 'location_id') final String? locationId,
+          @JsonKey(name: 'commander_id') final String? commanderId}) =
       _$CreateDeckRequestImpl;
 
   factory _CreateDeckRequest.fromJson(Map<String, dynamic> json) =
@@ -645,6 +666,9 @@ abstract class _CreateDeckRequest implements CreateDeckRequest {
   @override
   @JsonKey(name: 'location_id')
   String? get locationId;
+  @override
+  @JsonKey(name: 'commander_id')
+  String? get commanderId;
 
   /// Create a copy of CreateDeckRequest
   /// with the given fields replaced by the non-null parameter values.
@@ -668,6 +692,8 @@ mixin _$UpdateDeckRequest {
   String? get formatId => throw _privateConstructorUsedError;
   @JsonKey(name: 'is_archived')
   bool? get isArchived => throw _privateConstructorUsedError;
+  @JsonKey(name: 'commander_id')
+  String? get commanderId => throw _privateConstructorUsedError;
 
   /// Serializes this UpdateDeckRequest to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -690,7 +716,8 @@ abstract class $UpdateDeckRequestCopyWith<$Res> {
       String? description,
       @JsonKey(name: 'location_id') String? locationId,
       @JsonKey(name: 'format_id') String? formatId,
-      @JsonKey(name: 'is_archived') bool? isArchived});
+      @JsonKey(name: 'is_archived') bool? isArchived,
+      @JsonKey(name: 'commander_id') String? commanderId});
 }
 
 /// @nodoc
@@ -713,6 +740,7 @@ class _$UpdateDeckRequestCopyWithImpl<$Res, $Val extends UpdateDeckRequest>
     Object? locationId = freezed,
     Object? formatId = freezed,
     Object? isArchived = freezed,
+    Object? commanderId = freezed,
   }) {
     return _then(_value.copyWith(
       name: freezed == name
@@ -735,6 +763,10 @@ class _$UpdateDeckRequestCopyWithImpl<$Res, $Val extends UpdateDeckRequest>
           ? _value.isArchived
           : isArchived // ignore: cast_nullable_to_non_nullable
               as bool?,
+      commanderId: freezed == commanderId
+          ? _value.commanderId
+          : commanderId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -752,7 +784,8 @@ abstract class _$$UpdateDeckRequestImplCopyWith<$Res>
       String? description,
       @JsonKey(name: 'location_id') String? locationId,
       @JsonKey(name: 'format_id') String? formatId,
-      @JsonKey(name: 'is_archived') bool? isArchived});
+      @JsonKey(name: 'is_archived') bool? isArchived,
+      @JsonKey(name: 'commander_id') String? commanderId});
 }
 
 /// @nodoc
@@ -773,6 +806,7 @@ class __$$UpdateDeckRequestImplCopyWithImpl<$Res>
     Object? locationId = freezed,
     Object? formatId = freezed,
     Object? isArchived = freezed,
+    Object? commanderId = freezed,
   }) {
     return _then(_$UpdateDeckRequestImpl(
       name: freezed == name
@@ -795,6 +829,10 @@ class __$$UpdateDeckRequestImplCopyWithImpl<$Res>
           ? _value.isArchived
           : isArchived // ignore: cast_nullable_to_non_nullable
               as bool?,
+      commanderId: freezed == commanderId
+          ? _value.commanderId
+          : commanderId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -807,7 +845,8 @@ class _$UpdateDeckRequestImpl implements _UpdateDeckRequest {
       this.description,
       @JsonKey(name: 'location_id') this.locationId,
       @JsonKey(name: 'format_id') this.formatId,
-      @JsonKey(name: 'is_archived') this.isArchived});
+      @JsonKey(name: 'is_archived') this.isArchived,
+      @JsonKey(name: 'commander_id') this.commanderId});
 
   factory _$UpdateDeckRequestImpl.fromJson(Map<String, dynamic> json) =>
       _$$UpdateDeckRequestImplFromJson(json);
@@ -825,10 +864,13 @@ class _$UpdateDeckRequestImpl implements _UpdateDeckRequest {
   @override
   @JsonKey(name: 'is_archived')
   final bool? isArchived;
+  @override
+  @JsonKey(name: 'commander_id')
+  final String? commanderId;
 
   @override
   String toString() {
-    return 'UpdateDeckRequest(name: $name, description: $description, locationId: $locationId, formatId: $formatId, isArchived: $isArchived)';
+    return 'UpdateDeckRequest(name: $name, description: $description, locationId: $locationId, formatId: $formatId, isArchived: $isArchived, commanderId: $commanderId)';
   }
 
   @override
@@ -844,13 +886,15 @@ class _$UpdateDeckRequestImpl implements _UpdateDeckRequest {
             (identical(other.formatId, formatId) ||
                 other.formatId == formatId) &&
             (identical(other.isArchived, isArchived) ||
-                other.isArchived == isArchived));
+                other.isArchived == isArchived) &&
+            (identical(other.commanderId, commanderId) ||
+                other.commanderId == commanderId));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, name, description, locationId, formatId, isArchived);
+  int get hashCode => Object.hash(runtimeType, name, description, locationId,
+      formatId, isArchived, commanderId);
 
   /// Create a copy of UpdateDeckRequest
   /// with the given fields replaced by the non-null parameter values.
@@ -875,7 +919,8 @@ abstract class _UpdateDeckRequest implements UpdateDeckRequest {
           final String? description,
           @JsonKey(name: 'location_id') final String? locationId,
           @JsonKey(name: 'format_id') final String? formatId,
-          @JsonKey(name: 'is_archived') final bool? isArchived}) =
+          @JsonKey(name: 'is_archived') final bool? isArchived,
+          @JsonKey(name: 'commander_id') final String? commanderId}) =
       _$UpdateDeckRequestImpl;
 
   factory _UpdateDeckRequest.fromJson(Map<String, dynamic> json) =
@@ -894,6 +939,9 @@ abstract class _UpdateDeckRequest implements UpdateDeckRequest {
   @override
   @JsonKey(name: 'is_archived')
   bool? get isArchived;
+  @override
+  @JsonKey(name: 'commander_id')
+  String? get commanderId;
 
   /// Create a copy of UpdateDeckRequest
   /// with the given fields replaced by the non-null parameter values.

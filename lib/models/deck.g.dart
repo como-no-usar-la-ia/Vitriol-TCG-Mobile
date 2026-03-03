@@ -43,6 +43,7 @@ _$CreateDeckRequestImpl _$$CreateDeckRequestImplFromJson(
       formatId: json['format_id'] as String?,
       description: json['description'] as String?,
       locationId: json['location_id'] as String?,
+      commanderId: json['commander_id'] as String?,
     );
 
 Map<String, dynamic> _$$CreateDeckRequestImplToJson(
@@ -53,6 +54,7 @@ Map<String, dynamic> _$$CreateDeckRequestImplToJson(
       'format_id': instance.formatId,
       'description': instance.description,
       'location_id': instance.locationId,
+      'commander_id': instance.commanderId,
     };
 
 _$UpdateDeckRequestImpl _$$UpdateDeckRequestImplFromJson(
@@ -63,6 +65,7 @@ _$UpdateDeckRequestImpl _$$UpdateDeckRequestImplFromJson(
       locationId: json['location_id'] as String?,
       formatId: json['format_id'] as String?,
       isArchived: json['is_archived'] as bool?,
+      commanderId: json['commander_id'] as String?,
     );
 
 Map<String, dynamic> _$$UpdateDeckRequestImplToJson(
@@ -73,6 +76,7 @@ Map<String, dynamic> _$$UpdateDeckRequestImplToJson(
       'location_id': instance.locationId,
       'format_id': instance.formatId,
       'is_archived': instance.isArchived,
+      'commander_id': instance.commanderId,
     };
 
 _$DeckStatsImpl _$$DeckStatsImplFromJson(Map<String, dynamic> json) =>

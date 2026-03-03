@@ -30,6 +30,7 @@ class CreateDeckRequest with _$CreateDeckRequest {
     @JsonKey(name: 'format_id') String? formatId,
     String? description,
     @JsonKey(name: 'location_id') String? locationId,
+    @JsonKey(name: 'commander_id') String? commanderId,
   }) = _CreateDeckRequest;
 
   factory CreateDeckRequest.fromJson(Map<String, dynamic> json) =>
@@ -44,6 +45,7 @@ class UpdateDeckRequest with _$UpdateDeckRequest {
     @JsonKey(name: 'location_id') String? locationId,
     @JsonKey(name: 'format_id') String? formatId,
     @JsonKey(name: 'is_archived') bool? isArchived,
+    @JsonKey(name: 'commander_id') String? commanderId,
   }) = _UpdateDeckRequest;
 
   factory UpdateDeckRequest.fromJson(Map<String, dynamic> json) =>
