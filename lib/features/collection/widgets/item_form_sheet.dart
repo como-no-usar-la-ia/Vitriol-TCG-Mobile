@@ -44,6 +44,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
   String? _condition;
   String? _language;
   bool _isFoil = false;
+  bool _isSideboard = false;
   String? _locationId;
   String? _deckId;
   bool _isSaving = false;
@@ -82,6 +83,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
       _condition = item.condition;
       _language = item.language;
       _isFoil = item.isFoil;
+      _isSideboard = item.isSideboard;
       _locationId = item.locationId;
       _deckId = item.deckId;
     }
@@ -157,6 +159,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           condition: _condition,
           language: _language,
           isFoil: _isFoil,
+          isSideboard: _isSideboard,
           locationId: _locationId,
           deckId: _deckId,
         );
@@ -180,6 +183,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           condition: _condition,
           language: _language,
           isFoil: _isFoil,
+          isSideboard: _isSideboard,
           locationId: _locationId,
           deckId: _deckId,
         );
@@ -374,6 +378,16 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                 value: _isFoil,
                 onChanged: (v) => setState(() => _isFoil = v),
               ),
+
+              // Sideboard (only when a deck is selected)
+              if (_deckId != null)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('📋 Sideboard'),
+                  subtitle: const Text('Marcar como carta de sideboard'),
+                  value: _isSideboard,
+                  onChanged: (v) => setState(() => _isSideboard = v),
+                ),
 
               // Location
               if (locations.isNotEmpty) ...[
