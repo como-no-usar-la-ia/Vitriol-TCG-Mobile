@@ -177,3 +177,78 @@ Map<String, dynamic> _$$CollectionSearchResponseImplToJson(
       'total': instance.total,
       'results': instance.results,
     };
+
+_$HybridSearchResultImpl _$$HybridSearchResultImplFromJson(
+        Map<String, dynamic> json) =>
+    _$HybridSearchResultImpl(
+      id: json['id'] as String,
+      canonicalName: json['canonical_name'] as String,
+      setCode: json['set_code'] as String?,
+      collectorNumber: json['collector_number'] as String?,
+      rarity: json['rarity'] as String?,
+      typeLine: json['type_line'] as String?,
+      manaCost: json['mana_cost'] as String?,
+      imageUri: json['image_uri'] as String?,
+      hybridScore: (json['hybrid_score'] as num).toDouble(),
+      fulltextScore: (json['fulltext_score'] as num?)?.toDouble(),
+      semanticScore: (json['semantic_score'] as num?)?.toDouble(),
+      source: json['source'] as String,
+    );
+
+Map<String, dynamic> _$$HybridSearchResultImplToJson(
+        _$HybridSearchResultImpl instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'canonical_name': instance.canonicalName,
+      'set_code': instance.setCode,
+      'collector_number': instance.collectorNumber,
+      'rarity': instance.rarity,
+      'type_line': instance.typeLine,
+      'mana_cost': instance.manaCost,
+      'image_uri': instance.imageUri,
+      'hybrid_score': instance.hybridScore,
+      'fulltext_score': instance.fulltextScore,
+      'semantic_score': instance.semanticScore,
+      'source': instance.source,
+    };
+
+_$HybridSearchMetadataImpl _$$HybridSearchMetadataImplFromJson(
+        Map<String, dynamic> json) =>
+    _$HybridSearchMetadataImpl(
+      searchType: json['search_type'] as String,
+      fulltextCount: (json['fulltext_count'] as num).toInt(),
+      semanticCount: (json['semantic_count'] as num).toInt(),
+      fulltextWeight: (json['fulltext_weight'] as num).toDouble(),
+      semanticWeight: (json['semantic_weight'] as num).toDouble(),
+    );
+
+Map<String, dynamic> _$$HybridSearchMetadataImplToJson(
+        _$HybridSearchMetadataImpl instance) =>
+    <String, dynamic>{
+      'search_type': instance.searchType,
+      'fulltext_count': instance.fulltextCount,
+      'semantic_count': instance.semanticCount,
+      'fulltext_weight': instance.fulltextWeight,
+      'semantic_weight': instance.semanticWeight,
+    };
+
+_$HybridSearchResponseImpl _$$HybridSearchResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$HybridSearchResponseImpl(
+      query: json['query'] as String,
+      results: (json['results'] as List<dynamic>)
+          .map((e) => HybridSearchResult.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      total: (json['total'] as num).toInt(),
+      metadata: HybridSearchMetadata.fromJson(
+          json['metadata'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$$HybridSearchResponseImplToJson(
+        _$HybridSearchResponseImpl instance) =>
+    <String, dynamic>{
+      'query': instance.query,
+      'results': instance.results,
+      'total': instance.total,
+      'metadata': instance.metadata,
+    };

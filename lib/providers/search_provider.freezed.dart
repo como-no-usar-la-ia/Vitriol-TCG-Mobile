@@ -20,7 +20,7 @@ mixin _$SearchState {
   SearchScope get scope => throw _privateConstructorUsedError;
   String? get gameId => throw _privateConstructorUsedError;
   List<Game> get games => throw _privateConstructorUsedError;
-  List<SemanticSearchResult> get catalogResults =>
+  List<HybridSearchResult> get catalogResults =>
       throw _privateConstructorUsedError;
   List<CollectionSearchResult> get collectionResults =>
       throw _privateConstructorUsedError;
@@ -46,7 +46,7 @@ abstract class $SearchStateCopyWith<$Res> {
       SearchScope scope,
       String? gameId,
       List<Game> games,
-      List<SemanticSearchResult> catalogResults,
+      List<HybridSearchResult> catalogResults,
       List<CollectionSearchResult> collectionResults,
       bool isLoading,
       bool hasSearched,
@@ -98,7 +98,7 @@ class _$SearchStateCopyWithImpl<$Res, $Val extends SearchState>
       catalogResults: null == catalogResults
           ? _value.catalogResults
           : catalogResults // ignore: cast_nullable_to_non_nullable
-              as List<SemanticSearchResult>,
+              as List<HybridSearchResult>,
       collectionResults: null == collectionResults
           ? _value.collectionResults
           : collectionResults // ignore: cast_nullable_to_non_nullable
@@ -132,7 +132,7 @@ abstract class _$$SearchStateImplCopyWith<$Res>
       SearchScope scope,
       String? gameId,
       List<Game> games,
-      List<SemanticSearchResult> catalogResults,
+      List<HybridSearchResult> catalogResults,
       List<CollectionSearchResult> collectionResults,
       bool isLoading,
       bool hasSearched,
@@ -182,7 +182,7 @@ class __$$SearchStateImplCopyWithImpl<$Res>
       catalogResults: null == catalogResults
           ? _value._catalogResults
           : catalogResults // ignore: cast_nullable_to_non_nullable
-              as List<SemanticSearchResult>,
+              as List<HybridSearchResult>,
       collectionResults: null == collectionResults
           ? _value._collectionResults
           : collectionResults // ignore: cast_nullable_to_non_nullable
@@ -211,7 +211,7 @@ class _$SearchStateImpl implements _SearchState {
       this.scope = SearchScope.catalog,
       this.gameId,
       final List<Game> games = const [],
-      final List<SemanticSearchResult> catalogResults = const [],
+      final List<HybridSearchResult> catalogResults = const [],
       final List<CollectionSearchResult> collectionResults = const [],
       this.isLoading = false,
       this.hasSearched = false,
@@ -237,10 +237,10 @@ class _$SearchStateImpl implements _SearchState {
     return EqualUnmodifiableListView(_games);
   }
 
-  final List<SemanticSearchResult> _catalogResults;
+  final List<HybridSearchResult> _catalogResults;
   @override
   @JsonKey()
-  List<SemanticSearchResult> get catalogResults {
+  List<HybridSearchResult> get catalogResults {
     if (_catalogResults is EqualUnmodifiableListView) return _catalogResults;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_catalogResults);
@@ -318,7 +318,7 @@ abstract class _SearchState implements SearchState {
       final SearchScope scope,
       final String? gameId,
       final List<Game> games,
-      final List<SemanticSearchResult> catalogResults,
+      final List<HybridSearchResult> catalogResults,
       final List<CollectionSearchResult> collectionResults,
       final bool isLoading,
       final bool hasSearched,
@@ -333,7 +333,7 @@ abstract class _SearchState implements SearchState {
   @override
   List<Game> get games;
   @override
-  List<SemanticSearchResult> get catalogResults;
+  List<HybridSearchResult> get catalogResults;
   @override
   List<CollectionSearchResult> get collectionResults;
   @override

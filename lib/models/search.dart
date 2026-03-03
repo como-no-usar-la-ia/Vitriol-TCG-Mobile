@@ -112,3 +112,53 @@ class CollectionSearchResponse with _$CollectionSearchResponse {
   factory CollectionSearchResponse.fromJson(Map<String, dynamic> json) =>
       _$CollectionSearchResponseFromJson(json);
 }
+
+// ========== Hybrid Search Models ==========
+
+@freezed
+class HybridSearchResult with _$HybridSearchResult {
+  const factory HybridSearchResult({
+    required String id,
+    @JsonKey(name: 'canonical_name') required String canonicalName,
+    @JsonKey(name: 'set_code') String? setCode,
+    @JsonKey(name: 'collector_number') String? collectorNumber,
+    String? rarity,
+    @JsonKey(name: 'type_line') String? typeLine,
+    @JsonKey(name: 'mana_cost') String? manaCost,
+    @JsonKey(name: 'image_uri') String? imageUri,
+    @JsonKey(name: 'hybrid_score') required double hybridScore,
+    @JsonKey(name: 'fulltext_score') double? fulltextScore,
+    @JsonKey(name: 'semantic_score') double? semanticScore,
+    required String source, // "hybrid"|"fulltext"|"semantic"
+  }) = _HybridSearchResult;
+
+  factory HybridSearchResult.fromJson(Map<String, dynamic> json) =>
+      _$HybridSearchResultFromJson(json);
+}
+
+@freezed
+class HybridSearchMetadata with _$HybridSearchMetadata {
+  const factory HybridSearchMetadata({
+    @JsonKey(name: 'search_type') required String searchType,
+    @JsonKey(name: 'fulltext_count') required int fulltextCount,
+    @JsonKey(name: 'semantic_count') required int semanticCount,
+    @JsonKey(name: 'fulltext_weight') required double fulltextWeight,
+    @JsonKey(name: 'semantic_weight') required double semanticWeight,
+  }) = _HybridSearchMetadata;
+
+  factory HybridSearchMetadata.fromJson(Map<String, dynamic> json) =>
+      _$HybridSearchMetadataFromJson(json);
+}
+
+@freezed
+class HybridSearchResponse with _$HybridSearchResponse {
+  const factory HybridSearchResponse({
+    required String query,
+    required List<HybridSearchResult> results,
+    required int total,
+    required HybridSearchMetadata metadata,
+  }) = _HybridSearchResponse;
+
+  factory HybridSearchResponse.fromJson(Map<String, dynamic> json) =>
+      _$HybridSearchResponseFromJson(json);
+}

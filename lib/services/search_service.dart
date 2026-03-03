@@ -56,6 +56,29 @@ class SearchService {
     }
   }
 
+  /// POST /search/hybrid - Combines full-text + semantic search
+  Future<HybridSearchResponse> searchHybrid({
+    required String query,
+    int limit = 20,
+    String? gameId,
+    double minSimilarity = 0.3,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/search/hybrid',
+        data: {
+          'query': query,
+          'limit': limit,
+          if (gameId != null) 'game_id': gameId,
+          'min_similarity': minSimilarity,
+        },
+      );
+      return HybridSearchResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
   /// GET /search/by-set?set_code=X&collector_number=Y
   /// Retorna null si no se encuentra (404)
   Future<CardVersion?> getCardBySet(

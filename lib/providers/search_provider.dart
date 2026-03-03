@@ -16,7 +16,7 @@ class SearchState with _$SearchState {
     @Default(SearchScope.catalog) SearchScope scope,
     String? gameId,
     @Default([]) List<Game> games,
-    @Default([]) List<SemanticSearchResult> catalogResults,
+    @Default([]) List<HybridSearchResult> catalogResults,
     @Default([]) List<CollectionSearchResult> collectionResults,
     @Default(false) bool isLoading,
     @Default(false) bool hasSearched,
@@ -82,8 +82,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       if (state.scope == SearchScope.catalog) {
-        final response = await _searchService.searchCatalog(
-          state.query,
+        // Use hybrid search for catalog
+        final response = await _searchService.searchHybrid(
+          query: state.query,
           gameId: state.gameId,
         );
         state = state.copyWith(

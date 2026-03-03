@@ -233,8 +233,67 @@ class _SimilarityBadge extends StatelessWidget {
   }
 }
 
+class _SourceBadge extends StatelessWidget {
+  final String source;
+
+  const _SourceBadge({required this.source});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color;
+    final IconData icon;
+    final String label;
+
+    switch (source) {
+      case 'hybrid':
+        color = Colors.purple.shade600;
+        icon = Icons.merge_type;
+        label = 'Híbrido';
+        break;
+      case 'fulltext':
+        color = Colors.blue.shade600;
+        icon = Icons.text_fields;
+        label = 'Texto';
+        break;
+      case 'semantic':
+        color = Colors.teal.shade600;
+        icon = Icons.psychology_outlined;
+        label = 'Semántico';
+        break;
+      default:
+        color = Theme.of(context).colorScheme.onSurfaceVariant;
+        icon = Icons.search;
+        label = source;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withAlpha(20),
+        border: Border.all(color: color.withAlpha(128), width: 1),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 10, color: color),
+          const SizedBox(width: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CatalogResultCard extends StatelessWidget {
-  final SemanticSearchResult result;
+  final HybridSearchResult result;
 
   const _CatalogResultCard({required this.result});
 
@@ -249,7 +308,7 @@ class _CatalogResultCard extends StatelessWidget {
           cardName: result.canonicalName,
           setCode: result.setCode,
           rarity: result.rarity,
-          similarity: result.similarity,
+          similarity: result.hybridScore,
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -300,8 +359,10 @@ class _CatalogResultCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        _SimilarityBadge(similarity: result.similarity),
+                        const SizedBox(width: 6),
+                        _SourceBadge(source: result.source),
+                        const SizedBox(width: 6),
+                        _SimilarityBadge(similarity: result.hybridScore),
                       ],
                     ),
                     if (result.typeLine != null) ...[
