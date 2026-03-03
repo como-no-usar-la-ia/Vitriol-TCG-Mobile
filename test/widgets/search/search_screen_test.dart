@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mtcg_mobile/features/search/search_screen.dart';
 import 'package:mtcg_mobile/models/search.dart';
-import 'package:mtcg_mobile/models/game.dart';
 import 'package:mtcg_mobile/providers/search_provider.dart';
 import 'package:mtcg_mobile/services/search_service.dart';
 import 'package:mtcg_mobile/services/game_service.dart';
@@ -41,16 +40,24 @@ void main() {
 
     testWidgets('shows results after typing (debounced)', (tester) async {
       fakeSearchService.stubCatalogSearch(
-        SemanticSearchResponse(
+        HybridSearchResponse(
           query: 'lightning',
           results: [
-            SemanticSearchResult(
+            HybridSearchResult(
               id: 'card-1',
               canonicalName: 'Lightning Bolt',
-              similarity: 0.95,
+              hybridScore: 0.95,
+              source: 'hybrid',
             ),
           ],
           total: 1,
+          metadata: HybridSearchMetadata(
+            searchType: 'hybrid',
+            fulltextCount: 1,
+            semanticCount: 1,
+            fulltextWeight: 0.5,
+            semanticWeight: 0.5,
+          ),
         ),
       );
 

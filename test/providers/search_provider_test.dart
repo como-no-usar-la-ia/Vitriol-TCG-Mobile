@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
 import 'package:mtcg_mobile/models/game.dart';
 import 'package:mtcg_mobile/models/search.dart';
 import 'package:mtcg_mobile/providers/search_provider.dart';
@@ -7,13 +6,12 @@ import 'package:mtcg_mobile/services/game_service.dart';
 import 'package:mtcg_mobile/services/search_service.dart';
 
 class StubSearchService extends Fake implements SearchService {
-  SemanticSearchResponse? _catalogResult;
+  HybridSearchResponse? _catalogResult;
   CollectionSearchResponse? _collectionResult;
   Exception? _searchError;
-  String? _lastQuery;
   String? _lastGameId;
 
-  void stubCatalog(SemanticSearchResponse r) => _catalogResult = r;
+  void stubCatalog(HybridSearchResponse r) => _catalogResult = r;
   void stubCollection(CollectionSearchResponse r) => _collectionResult = r;
   void stubError(Exception e) => _searchError = e;
 
@@ -31,8 +29,16 @@ class StubSearchService extends Fake implements SearchService {
     String query, {
     int limit = 20,
     String? gameId,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<HybridSearchResponse> searchHybrid({
+    required String query,
+    int limit = 20,
+    String? gameId,
+    double minSimilarity = 0.3,
   }) async {
-    _lastQuery = query;
     _lastGameId = gameId;
     if (_searchError != null) throw _searchError!;
     return _catalogResult!;
@@ -44,7 +50,6 @@ class StubSearchService extends Fake implements SearchService {
     int limit = 20,
     String? gameId,
   }) async {
-    _lastQuery = query;
     _lastGameId = gameId;
     if (_searchError != null) throw _searchError!;
     return _collectionResult!;
@@ -81,10 +86,11 @@ void main() {
     isActive: true,
   );
 
-  final catalogResult1 = SemanticSearchResult(
+  final catalogResult1 = HybridSearchResult(
     id: 'c1',
     canonicalName: 'Lightning Bolt',
-    similarity: 0.95,
+    hybridScore: 0.95,
+    source: 'hybrid',
   );
 
   final collectionResult1 = CollectionSearchResult(
@@ -92,6 +98,14 @@ void main() {
     similarity: 0.95,
     totalQuantity: 4,
     totalPrintings: 2,
+  );
+
+  final catalogMetadata = HybridSearchMetadata(
+    searchType: 'hybrid',
+    fulltextCount: 1,
+    semanticCount: 1,
+    fulltextWeight: 0.5,
+    semanticWeight: 0.5,
   );
 
   setUp(() {
@@ -122,10 +136,11 @@ void main() {
 
     group('search', () {
       test('catalog search - returns results and sets hasSearched', () async {
-        stubSearch.stubCatalog(SemanticSearchResponse(
+        stubSearch.stubCatalog(HybridSearchResponse(
           query: 'bolt',
           total: 1,
           results: [catalogResult1],
+          metadata: catalogMetadata,
         ));
 
         await notifier.search('bolt');
@@ -140,8 +155,11 @@ void main() {
 
       test('empty query - clears results without searching', () async {
         // Set up some initial results
-        stubSearch.stubCatalog(SemanticSearchResponse(
-            query: 'bolt', total: 1, results: [catalogResult1]));
+        stubSearch.stubCatalog(HybridSearchResponse(
+            query: 'bolt',
+            total: 1,
+            results: [catalogResult1],
+            metadata: catalogMetadata));
         await notifier.search('bolt');
         expect(notifier.state.catalogResults, isNotEmpty);
 
@@ -171,8 +189,11 @@ void main() {
 
     group('setScope', () {
       test('switches to collection scope and re-searches', () async {
-        stubSearch.stubCatalog(SemanticSearchResponse(
-            query: 'bolt', total: 1, results: [catalogResult1]));
+        stubSearch.stubCatalog(HybridSearchResponse(
+            query: 'bolt',
+            total: 1,
+            results: [catalogResult1],
+            metadata: catalogMetadata));
         await notifier.search('bolt');
 
         stubSearch.stubCollection(CollectionSearchResponse(
@@ -198,8 +219,11 @@ void main() {
 
     group('setGameFilter', () {
       test('sets gameId and re-searches when query is set', () async {
-        stubSearch.stubCatalog(SemanticSearchResponse(
-            query: 'bolt', total: 1, results: [catalogResult1]));
+        stubSearch.stubCatalog(HybridSearchResponse(
+            query: 'bolt',
+            total: 1,
+            results: [catalogResult1],
+            metadata: catalogMetadata));
         await notifier.search('bolt');
 
         await notifier.setGameFilter('g1');
@@ -209,8 +233,11 @@ void main() {
       });
 
       test('clears gameId with null', () async {
-        stubSearch.stubCatalog(SemanticSearchResponse(
-            query: 'bolt', total: 1, results: [catalogResult1]));
+        stubSearch.stubCatalog(HybridSearchResponse(
+            query: 'bolt',
+            total: 1,
+            results: [catalogResult1],
+            metadata: catalogMetadata));
         await notifier.search('bolt');
         await notifier.setGameFilter('g1');
 
@@ -223,8 +250,11 @@ void main() {
 
     group('clearResults', () {
       test('resets everything to initial state', () async {
-        stubSearch.stubCatalog(SemanticSearchResponse(
-            query: 'bolt', total: 1, results: [catalogResult1]));
+        stubSearch.stubCatalog(HybridSearchResponse(
+            query: 'bolt',
+            total: 1,
+            results: [catalogResult1],
+            metadata: catalogMetadata));
         await notifier.search('bolt');
         expect(notifier.state.hasSearched, isTrue);
 

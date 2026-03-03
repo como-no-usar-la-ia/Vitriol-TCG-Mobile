@@ -192,7 +192,7 @@ class FakeLibraryService extends LibraryService {
 class FakeSearchService extends SearchService {
   List<CardSearchResult>? _stubCardNames;
   List<CardVersion>? _stubCardVersions;
-  SemanticSearchResponse? _stubCatalogSearch;
+  HybridSearchResponse? _stubCatalogSearch;
   CollectionSearchResponse? _stubCollectionSearch;
   CardVersion? _stubCardBySet;
   Object? _stubError;
@@ -207,7 +207,7 @@ class FakeSearchService extends SearchService {
     _stubCardVersions = versions;
   }
 
-  void stubCatalogSearch(SemanticSearchResponse response) {
+  void stubCatalogSearch(HybridSearchResponse response) {
     _stubCatalogSearch = response;
   }
 
@@ -248,9 +248,30 @@ class FakeSearchService extends SearchService {
 
   @override
   Future<SemanticSearchResponse> searchCatalog(String query, {int limit = 20, String? gameId}) async {
+    throw UnimplementedError('Use searchHybrid instead');
+  }
+
+  @override
+  Future<HybridSearchResponse> searchHybrid({
+    required String query,
+    int limit = 20,
+    String? gameId,
+    double minSimilarity = 0.3,
+  }) async {
     if (_stubError != null) throw _stubError!;
     if (_stubCatalogSearch != null) return _stubCatalogSearch!;
-    return SemanticSearchResponse(query: query, results: [], total: 0);
+    return HybridSearchResponse(
+      query: query,
+      results: [],
+      total: 0,
+      metadata: HybridSearchMetadata(
+        searchType: 'hybrid',
+        fulltextCount: 0,
+        semanticCount: 0,
+        fulltextWeight: 0.5,
+        semanticWeight: 0.5,
+      ),
+    );
   }
 
   @override
