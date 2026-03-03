@@ -6,6 +6,20 @@ part of 'deck_suggestions.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+_$DeckReferenceImpl _$$DeckReferenceImplFromJson(Map<String, dynamic> json) =>
+    _$DeckReferenceImpl(
+      deckId: json['deck_id'] as String,
+      deckName: json['deck_name'] as String,
+      quantity: (json['quantity'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$$DeckReferenceImplToJson(_$DeckReferenceImpl instance) =>
+    <String, dynamic>{
+      'deck_id': instance.deckId,
+      'deck_name': instance.deckName,
+      'quantity': instance.quantity,
+    };
+
 _$SuggestedCardImpl _$$SuggestedCardImplFromJson(Map<String, dynamic> json) =>
     _$SuggestedCardImpl(
       cardName: json['card_name'] as String,
@@ -15,6 +29,12 @@ _$SuggestedCardImpl _$$SuggestedCardImplFromJson(Map<String, dynamic> json) =>
       typeLine: json['type_line'] as String?,
       manaCost: json['mana_cost'] as String?,
       imageUri: json['image_uri'] as String?,
+      inCollection: json['in_collection'] as bool? ?? false,
+      availableCount: (json['available_count'] as num?)?.toInt() ?? 0,
+      otherDecks: (json['other_decks'] as List<dynamic>?)
+              ?.map((e) => DeckReference.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$$SuggestedCardImplToJson(_$SuggestedCardImpl instance) =>
@@ -26,6 +46,9 @@ Map<String, dynamic> _$$SuggestedCardImplToJson(_$SuggestedCardImpl instance) =>
       'type_line': instance.typeLine,
       'mana_cost': instance.manaCost,
       'image_uri': instance.imageUri,
+      'in_collection': instance.inCollection,
+      'available_count': instance.availableCount,
+      'other_decks': instance.otherDecks,
     };
 
 _$DeckSuggestionsImpl _$$DeckSuggestionsImplFromJson(

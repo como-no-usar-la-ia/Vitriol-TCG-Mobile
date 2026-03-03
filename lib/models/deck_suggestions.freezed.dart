@@ -14,6 +14,207 @@ T _$identity<T>(T value) => value;
 final _privateConstructorUsedError = UnsupportedError(
     'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
 
+DeckReference _$DeckReferenceFromJson(Map<String, dynamic> json) {
+  return _DeckReference.fromJson(json);
+}
+
+/// @nodoc
+mixin _$DeckReference {
+  @JsonKey(name: 'deck_id')
+  String get deckId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'deck_name')
+  String get deckName => throw _privateConstructorUsedError;
+  int get quantity => throw _privateConstructorUsedError;
+
+  /// Serializes this DeckReference to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of DeckReference
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $DeckReferenceCopyWith<DeckReference> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $DeckReferenceCopyWith<$Res> {
+  factory $DeckReferenceCopyWith(
+          DeckReference value, $Res Function(DeckReference) then) =
+      _$DeckReferenceCopyWithImpl<$Res, DeckReference>;
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'deck_id') String deckId,
+      @JsonKey(name: 'deck_name') String deckName,
+      int quantity});
+}
+
+/// @nodoc
+class _$DeckReferenceCopyWithImpl<$Res, $Val extends DeckReference>
+    implements $DeckReferenceCopyWith<$Res> {
+  _$DeckReferenceCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of DeckReference
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? deckId = null,
+    Object? deckName = null,
+    Object? quantity = null,
+  }) {
+    return _then(_value.copyWith(
+      deckId: null == deckId
+          ? _value.deckId
+          : deckId // ignore: cast_nullable_to_non_nullable
+              as String,
+      deckName: null == deckName
+          ? _value.deckName
+          : deckName // ignore: cast_nullable_to_non_nullable
+              as String,
+      quantity: null == quantity
+          ? _value.quantity
+          : quantity // ignore: cast_nullable_to_non_nullable
+              as int,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$DeckReferenceImplCopyWith<$Res>
+    implements $DeckReferenceCopyWith<$Res> {
+  factory _$$DeckReferenceImplCopyWith(
+          _$DeckReferenceImpl value, $Res Function(_$DeckReferenceImpl) then) =
+      __$$DeckReferenceImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'deck_id') String deckId,
+      @JsonKey(name: 'deck_name') String deckName,
+      int quantity});
+}
+
+/// @nodoc
+class __$$DeckReferenceImplCopyWithImpl<$Res>
+    extends _$DeckReferenceCopyWithImpl<$Res, _$DeckReferenceImpl>
+    implements _$$DeckReferenceImplCopyWith<$Res> {
+  __$$DeckReferenceImplCopyWithImpl(
+      _$DeckReferenceImpl _value, $Res Function(_$DeckReferenceImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of DeckReference
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? deckId = null,
+    Object? deckName = null,
+    Object? quantity = null,
+  }) {
+    return _then(_$DeckReferenceImpl(
+      deckId: null == deckId
+          ? _value.deckId
+          : deckId // ignore: cast_nullable_to_non_nullable
+              as String,
+      deckName: null == deckName
+          ? _value.deckName
+          : deckName // ignore: cast_nullable_to_non_nullable
+              as String,
+      quantity: null == quantity
+          ? _value.quantity
+          : quantity // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$DeckReferenceImpl implements _DeckReference {
+  const _$DeckReferenceImpl(
+      {@JsonKey(name: 'deck_id') required this.deckId,
+      @JsonKey(name: 'deck_name') required this.deckName,
+      required this.quantity});
+
+  factory _$DeckReferenceImpl.fromJson(Map<String, dynamic> json) =>
+      _$$DeckReferenceImplFromJson(json);
+
+  @override
+  @JsonKey(name: 'deck_id')
+  final String deckId;
+  @override
+  @JsonKey(name: 'deck_name')
+  final String deckName;
+  @override
+  final int quantity;
+
+  @override
+  String toString() {
+    return 'DeckReference(deckId: $deckId, deckName: $deckName, quantity: $quantity)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$DeckReferenceImpl &&
+            (identical(other.deckId, deckId) || other.deckId == deckId) &&
+            (identical(other.deckName, deckName) ||
+                other.deckName == deckName) &&
+            (identical(other.quantity, quantity) ||
+                other.quantity == quantity));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, deckId, deckName, quantity);
+
+  /// Create a copy of DeckReference
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$DeckReferenceImplCopyWith<_$DeckReferenceImpl> get copyWith =>
+      __$$DeckReferenceImplCopyWithImpl<_$DeckReferenceImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$DeckReferenceImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _DeckReference implements DeckReference {
+  const factory _DeckReference(
+      {@JsonKey(name: 'deck_id') required final String deckId,
+      @JsonKey(name: 'deck_name') required final String deckName,
+      required final int quantity}) = _$DeckReferenceImpl;
+
+  factory _DeckReference.fromJson(Map<String, dynamic> json) =
+      _$DeckReferenceImpl.fromJson;
+
+  @override
+  @JsonKey(name: 'deck_id')
+  String get deckId;
+  @override
+  @JsonKey(name: 'deck_name')
+  String get deckName;
+  @override
+  int get quantity;
+
+  /// Create a copy of DeckReference
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$DeckReferenceImplCopyWith<_$DeckReferenceImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
 SuggestedCard _$SuggestedCardFromJson(Map<String, dynamic> json) {
   return _SuggestedCard.fromJson(json);
 }
@@ -32,7 +233,14 @@ mixin _$SuggestedCard {
   @JsonKey(name: 'mana_cost')
   String? get manaCost => throw _privateConstructorUsedError;
   @JsonKey(name: 'image_uri')
-  String? get imageUri => throw _privateConstructorUsedError;
+  String? get imageUri =>
+      throw _privateConstructorUsedError; // Collection availability
+  @JsonKey(name: 'in_collection')
+  bool get inCollection => throw _privateConstructorUsedError;
+  @JsonKey(name: 'available_count')
+  int get availableCount => throw _privateConstructorUsedError;
+  @JsonKey(name: 'other_decks')
+  List<DeckReference> get otherDecks => throw _privateConstructorUsedError;
 
   /// Serializes this SuggestedCard to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -57,7 +265,10 @@ abstract class $SuggestedCardCopyWith<$Res> {
       @JsonKey(name: 'relevance_score') double relevanceScore,
       @JsonKey(name: 'type_line') String? typeLine,
       @JsonKey(name: 'mana_cost') String? manaCost,
-      @JsonKey(name: 'image_uri') String? imageUri});
+      @JsonKey(name: 'image_uri') String? imageUri,
+      @JsonKey(name: 'in_collection') bool inCollection,
+      @JsonKey(name: 'available_count') int availableCount,
+      @JsonKey(name: 'other_decks') List<DeckReference> otherDecks});
 }
 
 /// @nodoc
@@ -82,6 +293,9 @@ class _$SuggestedCardCopyWithImpl<$Res, $Val extends SuggestedCard>
     Object? typeLine = freezed,
     Object? manaCost = freezed,
     Object? imageUri = freezed,
+    Object? inCollection = null,
+    Object? availableCount = null,
+    Object? otherDecks = null,
   }) {
     return _then(_value.copyWith(
       cardName: null == cardName
@@ -112,6 +326,18 @@ class _$SuggestedCardCopyWithImpl<$Res, $Val extends SuggestedCard>
           ? _value.imageUri
           : imageUri // ignore: cast_nullable_to_non_nullable
               as String?,
+      inCollection: null == inCollection
+          ? _value.inCollection
+          : inCollection // ignore: cast_nullable_to_non_nullable
+              as bool,
+      availableCount: null == availableCount
+          ? _value.availableCount
+          : availableCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      otherDecks: null == otherDecks
+          ? _value.otherDecks
+          : otherDecks // ignore: cast_nullable_to_non_nullable
+              as List<DeckReference>,
     ) as $Val);
   }
 }
@@ -131,7 +357,10 @@ abstract class _$$SuggestedCardImplCopyWith<$Res>
       @JsonKey(name: 'relevance_score') double relevanceScore,
       @JsonKey(name: 'type_line') String? typeLine,
       @JsonKey(name: 'mana_cost') String? manaCost,
-      @JsonKey(name: 'image_uri') String? imageUri});
+      @JsonKey(name: 'image_uri') String? imageUri,
+      @JsonKey(name: 'in_collection') bool inCollection,
+      @JsonKey(name: 'available_count') int availableCount,
+      @JsonKey(name: 'other_decks') List<DeckReference> otherDecks});
 }
 
 /// @nodoc
@@ -154,6 +383,9 @@ class __$$SuggestedCardImplCopyWithImpl<$Res>
     Object? typeLine = freezed,
     Object? manaCost = freezed,
     Object? imageUri = freezed,
+    Object? inCollection = null,
+    Object? availableCount = null,
+    Object? otherDecks = null,
   }) {
     return _then(_$SuggestedCardImpl(
       cardName: null == cardName
@@ -184,6 +416,18 @@ class __$$SuggestedCardImplCopyWithImpl<$Res>
           ? _value.imageUri
           : imageUri // ignore: cast_nullable_to_non_nullable
               as String?,
+      inCollection: null == inCollection
+          ? _value.inCollection
+          : inCollection // ignore: cast_nullable_to_non_nullable
+              as bool,
+      availableCount: null == availableCount
+          ? _value.availableCount
+          : availableCount // ignore: cast_nullable_to_non_nullable
+              as int,
+      otherDecks: null == otherDecks
+          ? _value._otherDecks
+          : otherDecks // ignore: cast_nullable_to_non_nullable
+              as List<DeckReference>,
     ));
   }
 }
@@ -198,7 +442,12 @@ class _$SuggestedCardImpl implements _SuggestedCard {
       @JsonKey(name: 'relevance_score') required this.relevanceScore,
       @JsonKey(name: 'type_line') this.typeLine,
       @JsonKey(name: 'mana_cost') this.manaCost,
-      @JsonKey(name: 'image_uri') this.imageUri});
+      @JsonKey(name: 'image_uri') this.imageUri,
+      @JsonKey(name: 'in_collection') this.inCollection = false,
+      @JsonKey(name: 'available_count') this.availableCount = 0,
+      @JsonKey(name: 'other_decks')
+      final List<DeckReference> otherDecks = const []})
+      : _otherDecks = otherDecks;
 
   factory _$SuggestedCardImpl.fromJson(Map<String, dynamic> json) =>
       _$$SuggestedCardImplFromJson(json);
@@ -223,10 +472,25 @@ class _$SuggestedCardImpl implements _SuggestedCard {
   @override
   @JsonKey(name: 'image_uri')
   final String? imageUri;
+// Collection availability
+  @override
+  @JsonKey(name: 'in_collection')
+  final bool inCollection;
+  @override
+  @JsonKey(name: 'available_count')
+  final int availableCount;
+  final List<DeckReference> _otherDecks;
+  @override
+  @JsonKey(name: 'other_decks')
+  List<DeckReference> get otherDecks {
+    if (_otherDecks is EqualUnmodifiableListView) return _otherDecks;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_otherDecks);
+  }
 
   @override
   String toString() {
-    return 'SuggestedCard(cardName: $cardName, catalogItemId: $catalogItemId, reason: $reason, relevanceScore: $relevanceScore, typeLine: $typeLine, manaCost: $manaCost, imageUri: $imageUri)';
+    return 'SuggestedCard(cardName: $cardName, catalogItemId: $catalogItemId, reason: $reason, relevanceScore: $relevanceScore, typeLine: $typeLine, manaCost: $manaCost, imageUri: $imageUri, inCollection: $inCollection, availableCount: $availableCount, otherDecks: $otherDecks)';
   }
 
   @override
@@ -246,13 +510,29 @@ class _$SuggestedCardImpl implements _SuggestedCard {
             (identical(other.manaCost, manaCost) ||
                 other.manaCost == manaCost) &&
             (identical(other.imageUri, imageUri) ||
-                other.imageUri == imageUri));
+                other.imageUri == imageUri) &&
+            (identical(other.inCollection, inCollection) ||
+                other.inCollection == inCollection) &&
+            (identical(other.availableCount, availableCount) ||
+                other.availableCount == availableCount) &&
+            const DeepCollectionEquality()
+                .equals(other._otherDecks, _otherDecks));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, cardName, catalogItemId, reason,
-      relevanceScore, typeLine, manaCost, imageUri);
+  int get hashCode => Object.hash(
+      runtimeType,
+      cardName,
+      catalogItemId,
+      reason,
+      relevanceScore,
+      typeLine,
+      manaCost,
+      imageUri,
+      inCollection,
+      availableCount,
+      const DeepCollectionEquality().hash(_otherDecks));
 
   /// Create a copy of SuggestedCard
   /// with the given fields replaced by the non-null parameter values.
@@ -278,8 +558,11 @@ abstract class _SuggestedCard implements SuggestedCard {
       @JsonKey(name: 'relevance_score') required final double relevanceScore,
       @JsonKey(name: 'type_line') final String? typeLine,
       @JsonKey(name: 'mana_cost') final String? manaCost,
-      @JsonKey(name: 'image_uri')
-      final String? imageUri}) = _$SuggestedCardImpl;
+      @JsonKey(name: 'image_uri') final String? imageUri,
+      @JsonKey(name: 'in_collection') final bool inCollection,
+      @JsonKey(name: 'available_count') final int availableCount,
+      @JsonKey(name: 'other_decks')
+      final List<DeckReference> otherDecks}) = _$SuggestedCardImpl;
 
   factory _SuggestedCard.fromJson(Map<String, dynamic> json) =
       _$SuggestedCardImpl.fromJson;
@@ -303,7 +586,16 @@ abstract class _SuggestedCard implements SuggestedCard {
   String? get manaCost;
   @override
   @JsonKey(name: 'image_uri')
-  String? get imageUri;
+  String? get imageUri; // Collection availability
+  @override
+  @JsonKey(name: 'in_collection')
+  bool get inCollection;
+  @override
+  @JsonKey(name: 'available_count')
+  int get availableCount;
+  @override
+  @JsonKey(name: 'other_decks')
+  List<DeckReference> get otherDecks;
 
   /// Create a copy of SuggestedCard
   /// with the given fields replaced by the non-null parameter values.

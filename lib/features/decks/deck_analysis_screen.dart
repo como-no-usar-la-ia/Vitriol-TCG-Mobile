@@ -943,6 +943,32 @@ class _SuggestionCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 6),
+                    // Availability chips
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        if (suggestion.availableCount > 0)
+                          _AvailabilityChip(
+                            icon: Icons.check_circle,
+                            label: '${suggestion.availableCount} disp.',
+                            color: Colors.green,
+                          )
+                        else if (suggestion.otherDecks.isNotEmpty)
+                          _AvailabilityChip(
+                            icon: Icons.content_copy,
+                            label: 'En "${suggestion.otherDecks.first.deckName}" (${suggestion.otherDecks.first.quantity})',
+                            color: Colors.orange,
+                          )
+                        else if (!suggestion.inCollection)
+                          const _AvailabilityChip(
+                            icon: Icons.add_shopping_cart,
+                            label: 'No tenés esta carta',
+                            color: Colors.grey,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
                     Text(
                       suggestion.reason,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -966,6 +992,45 @@ class _SuggestionCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AvailabilityChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _AvailabilityChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withAlpha(30),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color.withAlpha(100)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }
