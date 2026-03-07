@@ -6,13 +6,21 @@ import '../../models/deck_analysis.dart';
 import '../../models/deck_suggestions.dart';
 import '../../models/deck_validation.dart';
 import '../../services/deck_service.dart';
+import '../../services/game_service.dart';
 import '../shared/widgets/card_image_viewer.dart';
 import '../shared/widgets/error_snackbar.dart';
 
 class DeckAnalysisScreen extends ConsumerStatefulWidget {
   final String deckId;
+  final String? deckFormatId;
+  final String? deckGameId;
 
-  const DeckAnalysisScreen({super.key, required this.deckId});
+  const DeckAnalysisScreen({
+    super.key,
+    required this.deckId,
+    this.deckFormatId,
+    this.deckGameId,
+  });
 
   @override
   ConsumerState<DeckAnalysisScreen> createState() => _DeckAnalysisScreenState();
@@ -44,11 +52,21 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(_onTabChanged);
     _loadData();
+  }
+
+  void _onTabChanged() {
+    if (!_tabController.indexIsChanging) return;
+    if (_tabController.index == 1 && _validation == null && !_isValidating) {
+      _validateDeck();
+    }
+    if (_tabController.index == 2) _loadSuggestions();
   }
 
   @override
   void dispose() {
+    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     super.dispose();
   }
@@ -60,6 +78,22 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
     });
 
     try {
+      // Resolver formato del mazo si tenemos formatId y gameId
+      if (widget.deckFormatId != null && widget.deckGameId != null) {
+        try {
+          final formats = await ref
+              .read(gameServiceProvider)
+              .getFormats(widget.deckGameId!);
+          final matched =
+              formats.where((f) => f.id == widget.deckFormatId).firstOrNull;
+          if (matched != null && _formats.contains(matched.code)) {
+            _selectedFormat = matched.code;
+          }
+        } catch (_) {
+          // Si falla, se queda en el default 'standard'
+        }
+      }
+
       final deckService = ref.read(deckServiceProvider);
       final analysis = await deckService.analyzeDeck(widget.deckId);
       if (mounted) {
@@ -125,9 +159,6 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
         title: Text(_analysis?.deckName ?? 'Análisis de mazo'),
         bottom: TabBar(
           controller: _tabController,
-          onTap: (index) {
-            if (index == 2) _loadSuggestions();
-          },
           tabs: const [
             Tab(icon: Icon(Icons.bar_chart), text: 'Análisis'),
             Tab(icon: Icon(Icons.checklist), text: 'Validación'),
@@ -153,7 +184,7 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
               : TabBarView(
                   controller: _tabController,
                   children: [
-                    _AnalysisTab(analysis: _analysis!),
+                    _AnalysisTab(analysis: _analysis!, validation: _validation),
                     _ValidationTab(
                       formats: _formats,
                       selectedFormat: _selectedFormat,
@@ -179,8 +210,9 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
 
 class _AnalysisTab extends StatelessWidget {
   final DeckAnalysis analysis;
+  final DeckValidation? validation;
 
-  const _AnalysisTab({required this.analysis});
+  const _AnalysisTab({required this.analysis, this.validation});
 
   @override
   Widget build(BuildContext context) {
@@ -189,6 +221,21 @@ class _AnalysisTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Banner de errores de validación si hay problemas
+          if (validation != null && !validation!.isValid) ...[
+            Card(
+              color: Colors.red.withAlpha(20),
+              child: ListTile(
+                leading: const Icon(Icons.error, color: Colors.red),
+                title: Text(
+                    '${validation!.issues.length} problema(s) en ${validation!.formatName}'),
+                subtitle: const Text('Ver tab Validación'),
+                dense: true,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+
           // Stats summary
           _StatsSummary(analysis: analysis),
           const SizedBox(height: 24),
@@ -607,7 +654,9 @@ class _ValidationTab extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.check_circle_outline),
-              label: Text(isValidating ? 'Validando...' : 'Validar mazo'),
+              label: Text(isValidating
+                  ? 'Validando...'
+                  : (validation != null ? 'Re-validar' : 'Validar mazo')),
             ),
           ),
           const SizedBox(height: 24),

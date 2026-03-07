@@ -185,7 +185,7 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
 
   /// Applies sliding window to keep only max pages in RAM
   List<LibraryItem> _applySlidingWindow(List<LibraryItem> items) {
-    final maxItems = _maxRamPages * _pageSize;
+    const maxItems = _maxRamPages * _pageSize;
     if (items.length <= maxItems) return items;
     // Keep the most recent items
     return items.sublist(items.length - maxItems);

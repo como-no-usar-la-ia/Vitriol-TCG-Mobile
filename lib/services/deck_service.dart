@@ -126,6 +126,26 @@ class DeckService {
     }
   }
 
+  /// GET /rules/{gameCode}/legality/{cardName}
+  /// Retorna Map<formatCode, status> ej: {"commander": "banned", "standard": "legal"}
+  Future<Map<String, String>> getCardLegality(
+      String gameCode, String cardName) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/rules/$gameCode/legality/${Uri.encodeComponent(cardName)}',
+      );
+      final legalities = response.data!['legalities'] as List<dynamic>;
+      return Map.fromEntries(
+        legalities.map((l) => MapEntry(
+              l['format_code'] as String,
+              l['status'] as String,
+            )),
+      );
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
   /// GET /decks/:id/suggestions?limit=X
   Future<DeckSuggestions> getDeckSuggestions(String deckId,
       {int limit = 10}) async {
