@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mtcg_mobile/features/auth/login_screen.dart';
 import 'package:mtcg_mobile/models/auth.dart';
-import 'package:mtcg_mobile/providers/auth_provider.dart';
 import 'package:mtcg_mobile/services/auth_service.dart';
 import 'package:mtcg_mobile/core/api/api_error.dart';
 import '../../helpers/fake_services.dart';

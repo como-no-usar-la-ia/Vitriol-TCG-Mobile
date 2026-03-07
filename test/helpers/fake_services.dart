@@ -8,7 +8,6 @@ import 'package:mtcg_mobile/services/auth_service.dart';
 import 'package:mtcg_mobile/services/library_service.dart';
 import 'package:mtcg_mobile/services/search_service.dart';
 import 'package:mtcg_mobile/services/game_service.dart';
-import 'package:mtcg_mobile/core/api/api_error.dart';
 
 /// Creates a minimal Dio instance for fake services.
 /// All methods are overridden so this Dio is never actually used.

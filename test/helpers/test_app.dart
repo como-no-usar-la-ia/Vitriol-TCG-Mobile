@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mtcg_mobile/core/router/app_router.dart';
 import 'package:mtcg_mobile/providers/auth_provider.dart';
 import 'package:mtcg_mobile/models/auth.dart';

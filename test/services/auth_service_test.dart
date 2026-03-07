@@ -5,7 +5,6 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:mtcg_mobile/services/auth_service.dart';
 import 'package:mtcg_mobile/models/auth.dart';
 import 'package:mtcg_mobile/core/api/api_error.dart';
-import 'package:mtcg_mobile/core/api/client.dart';
 
 void main() {
   late Dio dio;
