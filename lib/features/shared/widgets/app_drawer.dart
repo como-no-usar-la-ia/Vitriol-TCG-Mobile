@@ -90,6 +90,16 @@ class AppDrawer extends ConsumerWidget {
                 context.go('/search');
               },
             ),
+            _DrawerTile(
+              icon: Icons.upload_file_outlined,
+              selectedIcon: Icons.upload_file,
+              label: 'Importar colección',
+              selected: currentPath.startsWith('/import'),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.go('/import');
+              },
+            ),
             const Divider(),
             _DrawerTile(
               icon: Icons.logout,

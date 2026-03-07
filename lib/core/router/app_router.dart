@@ -13,6 +13,7 @@ import '../../features/locations/locations_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/shared/widgets/app_scaffold.dart';
+import '../../features/import/import_screen.dart';
 import '../../features/scan/scan_screen.dart';
 import '../../features/shared/widgets/splash_screen.dart';
 import '../../providers/auth_provider.dart';
@@ -115,9 +116,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: ':id/analysis',
-                builder: (context, state) => DeckAnalysisScreen(
-                  deckId: state.pathParameters['id']!,
-                ),
+                builder: (context, state) {
+                  final extra = state.extra as Map<String, dynamic>?;
+                  return DeckAnalysisScreen(
+                    deckId: state.pathParameters['id']!,
+                    deckFormatId: extra?['formatId'] as String?,
+                    deckGameId: extra?['gameId'] as String?,
+                  );
+                },
               ),
             ],
           ),
@@ -132,6 +138,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile',
             builder: (context, state) => const ProfileScreen(),
+          ),
+          GoRoute(
+            path: '/import',
+            builder: (context, state) => const ImportScreen(),
           ),
         ],
       ),

@@ -47,6 +47,10 @@ dependencies:
   # Charts
   fl_chart: ^0.69.0
 
+  # Importación de colecciones
+  file_picker: ^6.1.1
+  web_socket_channel: ^3.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
