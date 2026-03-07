@@ -39,6 +39,9 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
   bool _isLoadingVersions = false;
   CardVersion? _selectedVersion;
 
+  // Edition picker state (edit mode)
+  bool _showVersionPicker = false;
+
   // Form fields
   int _quantity = 1;
   String? _condition;
@@ -89,6 +92,9 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(deckNotifierProvider.notifier).loadAll();
+      if (widget.mode == ItemFormMode.edit && widget.item != null) {
+        _loadEditVersions(widget.item!.cardName, widget.item!.catalogCardId);
+      }
     });
   }
 
@@ -97,6 +103,24 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     _searchController.dispose();
     _debounce?.cancel();
     super.dispose();
+  }
+
+  Future<void> _loadEditVersions(String cardName, String currentCatalogId) async {
+    setState(() => _isLoadingVersions = true);
+    try {
+      final versions = await ref.read(searchServiceProvider).getCardVersions(cardName);
+      if (mounted) {
+        final current = versions.where((v) => v.id == currentCatalogId).firstOrNull
+            ?? (versions.isNotEmpty ? versions.first : null);
+        setState(() {
+          _versions = versions;
+          _selectedVersion = current;
+          _isLoadingVersions = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoadingVersions = false);
+    }
   }
 
   void _onSearchChanged(String query) {
@@ -178,6 +202,10 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     } else {
       setState(() => _isSaving = true);
       try {
+        final changedEditionId =
+            _selectedVersion != null && _selectedVersion!.id != widget.item!.catalogCardId
+                ? _selectedVersion!.id
+                : null;
         final req = UpdateLibraryItemRequest(
           quantity: _quantity,
           condition: _condition,
@@ -186,6 +214,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           isSideboard: _isSideboard,
           locationId: _locationId,
           deckId: _deckId,
+          catalogCardId: changedEditionId,
         );
         await ref
             .read(libraryNotifierProvider.notifier)
@@ -303,6 +332,48 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                         fontWeight: FontWeight.w600,
                       ),
                 ),
+                const SizedBox(height: 4),
+                if (_isLoadingVersions)
+                  const SizedBox(
+                    height: 16,
+                    width: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else ...[
+                  if (_selectedVersion != null)
+                    Text(
+                      '${_selectedVersion!.setCode.toUpperCase()} · #${_selectedVersion!.collectorNumber}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                    ),
+                  if (_versions.isNotEmpty)
+                    TextButton.icon(
+                      onPressed: () =>
+                          setState(() => _showVersionPicker = !_showVersionPicker),
+                      icon: Icon(
+                        _showVersionPicker ? Icons.close : Icons.swap_horiz,
+                        size: 16,
+                      ),
+                      label: Text(_showVersionPicker ? 'Cancelar' : 'Cambiar edición'),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  if (_showVersionPicker && _versions.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    _VersionSelector(
+                      versions: _versions,
+                      selected: _selectedVersion,
+                      onSelected: (v) => setState(() {
+                        _selectedVersion = v;
+                        _showVersionPicker = false;
+                      }),
+                      cardName: widget.item!.cardName,
+                    ),
+                  ],
+                ],
               ],
 
               const SizedBox(height: 16),

@@ -102,6 +102,7 @@ _$UpdateLibraryItemRequestImpl _$$UpdateLibraryItemRequestImplFromJson(
       isSideboard: json['is_sideboard'] as bool?,
       locationId: json['location_id'] as String?,
       deckId: json['deck_id'] as String?,
+      catalogCardId: json['catalog_card_id'] as String?,
     );
 
 Map<String, dynamic> _$$UpdateLibraryItemRequestImplToJson(
@@ -114,6 +115,7 @@ Map<String, dynamic> _$$UpdateLibraryItemRequestImplToJson(
       'is_sideboard': instance.isSideboard,
       'location_id': instance.locationId,
       'deck_id': instance.deckId,
+      'catalog_card_id': instance.catalogCardId,
     };
 
 _$LocationImpl _$$LocationImplFromJson(Map<String, dynamic> json) =>

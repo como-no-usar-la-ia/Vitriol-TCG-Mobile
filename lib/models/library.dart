@@ -101,6 +101,7 @@ class UpdateLibraryItemRequest with _$UpdateLibraryItemRequest {
     @JsonKey(name: 'is_sideboard') bool? isSideboard,
     @JsonKey(name: 'location_id') String? locationId,
     @JsonKey(name: 'deck_id') String? deckId,
+    @JsonKey(name: 'catalog_card_id') String? catalogCardId,
   }) = _UpdateLibraryItemRequest;
 
   factory UpdateLibraryItemRequest.fromJson(Map<String, dynamic> json) =>
