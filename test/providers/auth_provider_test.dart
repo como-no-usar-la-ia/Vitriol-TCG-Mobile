@@ -7,30 +7,22 @@ void main() {
     test('default values', () {
       const state = AuthState();
       expect(state.user, isNull);
-      expect(state.accessToken, isNull);
-      expect(state.__REDACTADO_REFRESH_TOKEN__, isNull);
       expect(state.isLoading, isTrue);
       expect(state.initialized, isFalse);
     });
 
     test('copyWith preserves values', () {
-      final state = AuthState(
-        accessToken: 'token',
-        __REDACTADO_REFRESH_TOKEN__: 'refresh',
+      const state = AuthState(
         isLoading: false,
         initialized: true,
       );
       final updated = state.copyWith(isLoading: true);
-      expect(updated.accessToken, 'token');
-      expect(updated.__REDACTADO_REFRESH_TOKEN__, 'refresh');
       expect(updated.isLoading, isTrue);
       expect(updated.initialized, isTrue);
     });
 
-    test('copyWith can set values to null', () {
+    test('copyWith can set user to null', () {
       final state = AuthState(
-        accessToken: 'token',
-        __REDACTADO_REFRESH_TOKEN__: 'refresh',
         isLoading: false,
         initialized: true,
         user: UserResponse(
@@ -44,10 +36,8 @@ void main() {
           createdAt: '2026-01-01T00:00:00Z',
         ),
       );
-      final updated = state.copyWith(user: null, accessToken: null);
+      final updated = state.copyWith(user: null);
       expect(updated.user, isNull);
-      expect(updated.accessToken, isNull);
-      expect(updated.__REDACTADO_REFRESH_TOKEN__, 'refresh');
     });
 
     test('initialized login state', () {
@@ -63,8 +53,6 @@ void main() {
       );
       final state = AuthState(
         user: user,
-        accessToken: 'at',
-        __REDACTADO_REFRESH_TOKEN__: 'rt',
         isLoading: false,
         initialized: true,
       );
@@ -76,8 +64,6 @@ void main() {
       expect(state.user!.role, 'user');
       expect(state.user!.isActive, isTrue);
       expect(state.user!.isVerified, isFalse);
-      expect(state.accessToken, 'at');
-      expect(state.__REDACTADO_REFRESH_TOKEN__, 'rt');
       expect(state.isLoading, isFalse);
       expect(state.initialized, isTrue);
     });
@@ -85,8 +71,6 @@ void main() {
     test('logged out state', () {
       const state = AuthState(isLoading: false, initialized: true);
       expect(state.user, isNull);
-      expect(state.accessToken, isNull);
-      expect(state.__REDACTADO_REFRESH_TOKEN__, isNull);
       expect(state.isLoading, isFalse);
       expect(state.initialized, isTrue);
     });

@@ -56,7 +56,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return state.uri.path == '/splash' ? null : '/splash';
       }
 
-      final isAuth = auth.user != null && auth.accessToken != null;
+      final isAuth = auth.user != null;
       final path = state.uri.path;
 
       if (path == '/splash') return isAuth ? '/' : '/login';

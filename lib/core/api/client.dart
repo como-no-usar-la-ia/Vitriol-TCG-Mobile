@@ -5,6 +5,11 @@ import '../config/app_config.dart';
 import 'api_error.dart';
 import 'auth_interceptor.dart';
 
+// TODO(security): Implementar certificate pinning antes de producción.
+// Cuando el dominio de producción esté definido, agregar un IOHttpClientAdapter
+// con validación de fingerprint del certificado.
+// Ver: https://pub.dev/packages/dio  (custom HttpClientAdapter)
+
 /// Provider for the configured Dio instance.
 final dioProvider = Provider<Dio>((ref) {
   final dio = Dio(

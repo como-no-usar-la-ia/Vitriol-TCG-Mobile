@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/cached_library_item.dart';
@@ -8,6 +10,7 @@ import '../models/library.dart';
 class LibraryCacheService {
   static const String _boxName = 'library_cache';
   static const int _maxDiskPages = 50; // ~1000 items max on disk
+  static const String _encryptionKeyName = 'hive_library_cache_key';
 
   Box<CachedLibraryItem>? _box;
   bool _initialized = false;
@@ -18,12 +21,10 @@ class LibraryCacheService {
   Future<void> init({String? customPath}) async {
     if (_initialized) return;
 
-    // Register adapter
     if (!Hive.isAdapterRegistered(0)) {
       Hive.registerAdapter(CachedLibraryItemAdapter());
     }
 
-    // Use custom path or get application documents directory
     if (customPath != null) {
       Hive.init(customPath);
     } else {
@@ -31,9 +32,31 @@ class LibraryCacheService {
       Hive.init(appDocDir.path);
     }
 
-    // Open box
-    _box = await Hive.openBox<CachedLibraryItem>(_boxName);
+    final cipher = await _getOrCreateCipher();
+
+    // Si la box existía sin cifrar, borrarla y empezar de cero (es cache — pérdida aceptable)
+    try {
+      _box = await Hive.openBox<CachedLibraryItem>(_boxName,
+          encryptionCipher: cipher);
+    } catch (_) {
+      await Hive.deleteBoxFromDisk(_boxName);
+      _box = await Hive.openBox<CachedLibraryItem>(_boxName,
+          encryptionCipher: cipher);
+    }
     _initialized = true;
+  }
+
+  Future<HiveAesCipher> _getOrCreateCipher() async {
+    const storage = FlutterSecureStorage(
+      aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    );
+    var keyString = await storage.read(key: _encryptionKeyName);
+    if (keyString == null) {
+      final key = Hive.generateSecureKey();
+      keyString = base64Url.encode(key);
+      await storage.write(key: _encryptionKeyName, value: keyString);
+    }
+    return HiveAesCipher(base64Url.decode(keyString));
   }
 
   /// Ensures the service is initialized.

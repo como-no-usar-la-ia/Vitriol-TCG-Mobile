@@ -1,0 +1,11 @@
+# Copiar como key.properties y completar con los valores reales.
+# NUNCA commitear key.properties — ya está en .gitignore
+#
+# Generar keystore:
+#   keytool -genkey -v -keystore android/release.jks \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+storePassword=<tu-storePassword>
+keyPassword=<tu-keyPassword>
+keyAlias=upload
+storeFile=../release.jks

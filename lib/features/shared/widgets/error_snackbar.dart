@@ -24,7 +24,7 @@ void showSuccessSnackBar(BuildContext context, String message) {
 
 String _errorMessage(Object error) {
   if (error is ApiError) return _translateApiError(error);
-  return error.toString();
+  return 'Ocurrió un error inesperado. Intentá de nuevo.';
 }
 
 /// Maps BFF English error messages to Spanish for display.

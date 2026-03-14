@@ -11,8 +11,6 @@ part 'auth_provider.freezed.dart';
 class AuthState with _$AuthState {
   const factory AuthState({
     UserResponse? user,
-    String? accessToken,
-    String? __REDACTADO_REFRESH_TOKEN__,
     @Default(true) bool isLoading,
     @Default(false) bool initialized,
   }) = _AuthState;
@@ -42,8 +40,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
 
       state = state.copyWith(
-        accessToken: access,
-        __REDACTADO_REFRESH_TOKEN__: refresh,
         isLoading: true,
         initialized: false,
       );
@@ -56,8 +52,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
             .timeout(const Duration(seconds: 5));
         state = AuthState(
           user: user,
-          accessToken: access,
-          __REDACTADO_REFRESH_TOKEN__: refresh,
           isLoading: false,
           initialized: true,
         );
@@ -98,8 +92,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
     state = AuthState(
       user: user,
-      accessToken: tokens.accessToken,
-      __REDACTADO_REFRESH_TOKEN__: tokens.__REDACTADO_REFRESH_TOKEN__,
       isLoading: false,
       initialized: true,
     );
@@ -140,7 +132,7 @@ final authNotifierProvider =
 
 final isAuthenticatedProvider = Provider<bool>((ref) {
   final auth = ref.watch(authNotifierProvider);
-  return auth.user != null && auth.accessToken != null;
+  return auth.user != null;
 });
 
 final currentUserProvider = Provider<UserResponse?>((ref) {

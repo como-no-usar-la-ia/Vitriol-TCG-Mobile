@@ -17,8 +17,6 @@ final _privateConstructorUsedError = UnsupportedError(
 /// @nodoc
 mixin _$AuthState {
   UserResponse? get user => throw _privateConstructorUsedError;
-  String? get accessToken => throw _privateConstructorUsedError;
-  String? get __REDACTADO_REFRESH_TOKEN__ => throw _privateConstructorUsedError;
   bool get isLoading => throw _privateConstructorUsedError;
   bool get initialized => throw _privateConstructorUsedError;
 
@@ -34,12 +32,7 @@ abstract class $AuthStateCopyWith<$Res> {
   factory $AuthStateCopyWith(AuthState value, $Res Function(AuthState) then) =
       _$AuthStateCopyWithImpl<$Res, AuthState>;
   @useResult
-  $Res call(
-      {UserResponse? user,
-      String? accessToken,
-      String? __REDACTADO_REFRESH_TOKEN__,
-      bool isLoading,
-      bool initialized});
+  $Res call({UserResponse? user, bool isLoading, bool initialized});
 
   $UserResponseCopyWith<$Res>? get user;
 }
@@ -60,8 +53,6 @@ class _$AuthStateCopyWithImpl<$Res, $Val extends AuthState>
   @override
   $Res call({
     Object? user = freezed,
-    Object? accessToken = freezed,
-    Object? __REDACTADO_REFRESH_TOKEN__ = freezed,
     Object? isLoading = null,
     Object? initialized = null,
   }) {
@@ -70,14 +61,6 @@ class _$AuthStateCopyWithImpl<$Res, $Val extends AuthState>
           ? _value.user
           : user // ignore: cast_nullable_to_non_nullable
               as UserResponse?,
-      accessToken: freezed == accessToken
-          ? _value.accessToken
-          : accessToken // ignore: cast_nullable_to_non_nullable
-              as String?,
-      __REDACTADO_REFRESH_TOKEN__: freezed == __REDACTADO_REFRESH_TOKEN__
-          ? _value.__REDACTADO_REFRESH_TOKEN__
-          : __REDACTADO_REFRESH_TOKEN__ // ignore: cast_nullable_to_non_nullable
-              as String?,
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
@@ -112,12 +95,7 @@ abstract class _$$AuthStateImplCopyWith<$Res>
       __$$AuthStateImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {UserResponse? user,
-      String? accessToken,
-      String? __REDACTADO_REFRESH_TOKEN__,
-      bool isLoading,
-      bool initialized});
+  $Res call({UserResponse? user, bool isLoading, bool initialized});
 
   @override
   $UserResponseCopyWith<$Res>? get user;
@@ -137,8 +115,6 @@ class __$$AuthStateImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? user = freezed,
-    Object? accessToken = freezed,
-    Object? __REDACTADO_REFRESH_TOKEN__ = freezed,
     Object? isLoading = null,
     Object? initialized = null,
   }) {
@@ -147,14 +123,6 @@ class __$$AuthStateImplCopyWithImpl<$Res>
           ? _value.user
           : user // ignore: cast_nullable_to_non_nullable
               as UserResponse?,
-      accessToken: freezed == accessToken
-          ? _value.accessToken
-          : accessToken // ignore: cast_nullable_to_non_nullable
-              as String?,
-      __REDACTADO_REFRESH_TOKEN__: freezed == __REDACTADO_REFRESH_TOKEN__
-          ? _value.__REDACTADO_REFRESH_TOKEN__
-          : __REDACTADO_REFRESH_TOKEN__ // ignore: cast_nullable_to_non_nullable
-              as String?,
       isLoading: null == isLoading
           ? _value.isLoading
           : isLoading // ignore: cast_nullable_to_non_nullable
@@ -171,18 +139,10 @@ class __$$AuthStateImplCopyWithImpl<$Res>
 
 class _$AuthStateImpl implements _AuthState {
   const _$AuthStateImpl(
-      {this.user,
-      this.accessToken,
-      this.__REDACTADO_REFRESH_TOKEN__,
-      this.isLoading = true,
-      this.initialized = false});
+      {this.user, this.isLoading = true, this.initialized = false});
 
   @override
   final UserResponse? user;
-  @override
-  final String? accessToken;
-  @override
-  final String? __REDACTADO_REFRESH_TOKEN__;
   @override
   @JsonKey()
   final bool isLoading;
@@ -192,7 +152,7 @@ class _$AuthStateImpl implements _AuthState {
 
   @override
   String toString() {
-    return 'AuthState(user: $user, accessToken: $accessToken, __REDACTADO_REFRESH_TOKEN__: $__REDACTADO_REFRESH_TOKEN__, isLoading: $isLoading, initialized: $initialized)';
+    return 'AuthState(user: $user, isLoading: $isLoading, initialized: $initialized)';
   }
 
   @override
@@ -201,10 +161,6 @@ class _$AuthStateImpl implements _AuthState {
         (other.runtimeType == runtimeType &&
             other is _$AuthStateImpl &&
             (identical(other.user, user) || other.user == user) &&
-            (identical(other.accessToken, accessToken) ||
-                other.accessToken == accessToken) &&
-            (identical(other.__REDACTADO_REFRESH_TOKEN__, __REDACTADO_REFRESH_TOKEN__) ||
-                other.__REDACTADO_REFRESH_TOKEN__ == __REDACTADO_REFRESH_TOKEN__) &&
             (identical(other.isLoading, isLoading) ||
                 other.isLoading == isLoading) &&
             (identical(other.initialized, initialized) ||
@@ -212,8 +168,7 @@ class _$AuthStateImpl implements _AuthState {
   }
 
   @override
-  int get hashCode => Object.hash(
-      runtimeType, user, accessToken, __REDACTADO_REFRESH_TOKEN__, isLoading, initialized);
+  int get hashCode => Object.hash(runtimeType, user, isLoading, initialized);
 
   /// Create a copy of AuthState
   /// with the given fields replaced by the non-null parameter values.
@@ -227,17 +182,11 @@ class _$AuthStateImpl implements _AuthState {
 abstract class _AuthState implements AuthState {
   const factory _AuthState(
       {final UserResponse? user,
-      final String? accessToken,
-      final String? __REDACTADO_REFRESH_TOKEN__,
       final bool isLoading,
       final bool initialized}) = _$AuthStateImpl;
 
   @override
   UserResponse? get user;
-  @override
-  String? get accessToken;
-  @override
-  String? get __REDACTADO_REFRESH_TOKEN__;
   @override
   bool get isLoading;
   @override

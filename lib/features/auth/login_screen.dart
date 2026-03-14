@@ -83,8 +83,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     prefixIcon: Icon(Icons.email_outlined),
                     border: OutlineInputBorder(),
                   ),
-                  validator: (v) =>
-                      (v == null || !v.contains('@')) ? 'Email inválido' : null,
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return 'Email __REDACTADO_AUTH__';
+                    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+                    return emailRegex.hasMatch(v) ? null : 'Email inválido';
+                  },
                 ),
                 const SizedBox(height: 16),
                 TextFormField(

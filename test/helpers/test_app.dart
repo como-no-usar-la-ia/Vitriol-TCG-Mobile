@@ -56,8 +56,6 @@ AuthState authenticatedState({
       isVerified: true,
       createdAt: DateTime.now().toIso8601String(),
     ),
-    accessToken: 'test-access-token',
-    __REDACTADO_REFRESH_TOKEN__: 'test-refresh-token',
     isLoading: false,
     initialized: true,
   );
