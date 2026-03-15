@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api/client.dart';
 import '../models/deck.dart';
 import '../models/deck_analysis.dart';
+import '../models/deck_card.dart';
 import '../models/deck_suggestions.dart';
 import '../models/deck_validation.dart';
 import '../models/library.dart';
@@ -141,6 +142,64 @@ class DeckService {
               l['status'] as String,
             )),
       );
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  // ========== DeckCard Methods — lista abstracta del mazo ==========
+
+  Future<DeckCardListResponse> getDeckCards(
+    String deckId, {
+    int page = 1,
+    int limit = 200,
+    bool? isSideboard,
+    bool onlyProxies = false,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/decks/$deckId/cards',
+        queryParameters: {
+          'page': page,
+          'limit': limit,
+          if (isSideboard != null) 'is_sideboard': isSideboard,
+          if (onlyProxies) 'only_proxies': true,
+        },
+      );
+      return DeckCardListResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<DeckCard> addDeckCard(String deckId, DeckCardCreateRequest req) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/decks/$deckId/cards',
+        data: req.toJson(),
+      );
+      return DeckCard.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<DeckCard> updateDeckCard(
+      String deckId, String cardId, DeckCardUpdateRequest req) async {
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/decks/$deckId/cards/$cardId',
+        data: req.toJson(),
+      );
+      return DeckCard.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<void> deleteDeckCard(String deckId, String cardId) async {
+    try {
+      await _dio.delete('/decks/$deckId/cards/$cardId');
     } on DioException catch (e) {
       throw parseDioError(e);
     }

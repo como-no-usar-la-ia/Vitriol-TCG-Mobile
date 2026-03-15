@@ -4,6 +4,7 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import 'package:mtcg_mobile/services/deck_service.dart';
 import 'package:mtcg_mobile/models/deck.dart';
+import 'package:mtcg_mobile/models/deck_card.dart';
 import 'package:mtcg_mobile/models/library.dart';
 
 void main() {
@@ -206,6 +207,138 @@ void main() {
         expect(result.page, 5);
         expect(result.limit, 10);
         expect(result.total, 100);
+      });
+    });
+
+    group('getDeckCards', () {
+      final sampleDeckCardJson = {
+        'id': 'dc1',
+        'deck_id': 'd1',
+        'catalog_item_id': 'ci1',
+        'preferred_print_id': null,
+        'quantity': 4,
+        'is_sideboard': false,
+        'card_name': 'Lightning Bolt',
+        'owned_count': 4,
+        'proxy_count': 0,
+        'image_uri': 'https://img.example.com/bolt.jpg',
+        'proxy_image_uri': null,
+      };
+
+      test('retorna lista de DeckCards', () async {
+        dioAdapter.onGet(
+          '/decks/d1/cards',
+          (server) => server.reply(200, {
+            'items': [sampleDeckCardJson],
+            'total': 1,
+            'page': 1,
+            'limit': 200,
+          }),
+          queryParameters: {'page': 1, 'limit': 200},
+        );
+
+        final result = await deckService.getDeckCards('d1');
+
+        expect(result, isA<DeckCardListResponse>());
+        expect(result.items.length, 1);
+        expect(result.items.first.cardName, 'Lightning Bolt');
+        expect(result.items.first.quantity, 4);
+        expect(result.items.first.ownedCount, 4);
+        expect(result.items.first.proxyCount, 0);
+        expect(result.items.first.isSideboard, false);
+      });
+
+      test('filtra por is_sideboard cuando se especifica', () async {
+        dioAdapter.onGet(
+          '/decks/d1/cards',
+          (server) => server.reply(200, {
+            'items': [],
+            'total': 0,
+            'page': 1,
+            'limit': 200,
+          }),
+          queryParameters: {'page': 1, 'limit': 200, 'is_sideboard': true},
+        );
+
+        final result =
+            await deckService.getDeckCards('d1', isSideboard: true);
+
+        expect(result.items, isEmpty);
+      });
+    });
+
+    group('addDeckCard', () {
+      test('retorna DeckCard creada', () async {
+        final deckCardJson = {
+          'id': 'dc1',
+          'deck_id': 'd1',
+          'catalog_item_id': 'ci1',
+          'preferred_print_id': null,
+          'quantity': 2,
+          'is_sideboard': false,
+          'card_name': 'Counterspell',
+          'owned_count': 2,
+          'proxy_count': 0,
+          'image_uri': null,
+          'proxy_image_uri': null,
+        };
+
+        dioAdapter.onPost(
+          '/decks/d1/cards',
+          (server) => server.reply(201, deckCardJson),
+          data: Matchers.any,
+        );
+
+        final req = const DeckCardCreateRequest(
+          catalogItemId: 'ci1',
+          quantity: 2,
+        );
+        final result = await deckService.addDeckCard('d1', req);
+
+        expect(result, isA<DeckCard>());
+        expect(result.cardName, 'Counterspell');
+        expect(result.quantity, 2);
+      });
+    });
+
+    group('updateDeckCard', () {
+      test('actualiza cantidad y retorna DeckCard', () async {
+        final updatedJson = {
+          'id': 'dc1',
+          'deck_id': 'd1',
+          'catalog_item_id': 'ci1',
+          'preferred_print_id': null,
+          'quantity': 3,
+          'is_sideboard': false,
+          'card_name': 'Counterspell',
+          'owned_count': 2,
+          'proxy_count': 1,
+          'image_uri': null,
+          'proxy_image_uri': null,
+        };
+
+        dioAdapter.onPatch(
+          '/decks/d1/cards/dc1',
+          (server) => server.reply(200, updatedJson),
+          data: Matchers.any,
+        );
+
+        final req = const DeckCardUpdateRequest(quantity: 3);
+        final result = await deckService.updateDeckCard('d1', 'dc1', req);
+
+        expect(result.quantity, 3);
+        expect(result.proxyCount, 1);
+      });
+    });
+
+    group('deleteDeckCard', () {
+      test('completa exitosamente con 204', () async {
+        dioAdapter.onDelete(
+          '/decks/d1/cards/dc1',
+          (server) => server.reply(204, null),
+        );
+
+        await deckService.deleteDeckCard('d1', 'dc1');
       });
     });
 

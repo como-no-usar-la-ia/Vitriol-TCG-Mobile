@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../models/deck.dart';
-import '../../models/library.dart';
+import '../../models/deck_card.dart';
 import '../../providers/deck_provider.dart';
 import '../../services/deck_service.dart';
 import '../../services/game_service.dart';
-import '../../services/library_service.dart';
 import '../../services/search_service.dart';
 import '../shared/widgets/error_snackbar.dart';
 import '../shared/widgets/card_image_viewer.dart';
@@ -85,7 +84,7 @@ class DeckDetailScreen extends ConsumerWidget {
       body: Column(
         children: [
           _DeckStatsHeader(deckId: id, deck: deck),
-          Expanded(child: _DeckItemsList(deckId: id)),
+          Expanded(child: _DeckCardsList(deckId: id)),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -281,54 +280,36 @@ class _StatChip extends StatelessWidget {
   }
 }
 
-class _DeckItemsList extends ConsumerStatefulWidget {
+class _DeckCardsList extends ConsumerStatefulWidget {
   final String deckId;
 
-  const _DeckItemsList({required this.deckId});
+  const _DeckCardsList({required this.deckId});
 
   @override
-  ConsumerState<_DeckItemsList> createState() => _DeckItemsListState();
+  ConsumerState<_DeckCardsList> createState() => _DeckCardsListState();
 }
 
-class _DeckItemsListState extends ConsumerState<_DeckItemsList> {
-  LibraryItemListResponse? _data;
+class _DeckCardsListState extends ConsumerState<_DeckCardsList> {
+  List<DeckCard> _cards = [];
   bool _loading = true;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _loadItems();
+    _loadCards();
   }
 
-  Future<void> _loadItems() async {
+  Future<void> _loadCards() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      // Carga todas las páginas para mostrar el mazo completo
-      final allItems = <LibraryItem>[];
-      var page = 1;
-      const limit = 100;
-      while (true) {
-        final data = await ref.read(deckServiceProvider).getDeckItems(
-          widget.deckId,
-          page: page,
-          limit: limit,
-        );
-        allItems.addAll(data.items);
-        if (allItems.length >= data.total || data.items.length < limit) break;
-        page++;
-      }
-      if (mounted) {
-        setState(() => _data = LibraryItemListResponse(
-              items: allItems,
-              total: allItems.length,
-              page: 1,
-              limit: allItems.length,
-            ));
-      }
+      final data = await ref
+          .read(deckServiceProvider)
+          .getDeckCards(widget.deckId, limit: 200);
+      if (mounted) setState(() => _cards = data.items);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
@@ -345,14 +326,16 @@ class _DeckItemsListState extends ConsumerState<_DeckItemsList> {
   }
 
   Future<void> _selectCommander() async {
-    final items = _data?.items ?? [];
     final deck = _deck;
-    if (items.isEmpty || deck == null) {
+    if (_cards.isEmpty || deck == null) {
       showErrorSnackBar(context, Exception('No hay cartas en el mazo'));
       return;
     }
 
-    final selected = await showDialog<LibraryItem>(
+    // Sentinel con catalogItemId vacío para señalizar "quitar comandante"
+    const removeSignal = '';
+
+    final selectedId = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Seleccionar Comandante'),
@@ -360,33 +343,37 @@ class _DeckItemsListState extends ConsumerState<_DeckItemsList> {
           width: double.maxFinite,
           height: 400,
           child: ListView.builder(
-            itemCount: items.length,
+            itemCount: _cards.length,
             itemBuilder: (context, i) {
-              final item = items[i];
-              final isCurrentCommander = deck.commanderId == item.catalogCardId;
+              final card = _cards[i];
+              final isCurrentCommander = deck.commanderId == card.catalogItemId;
               return ListTile(
-                leading: item.imageUri != null
+                leading: card.imageUri != null
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(4),
                         child: CachedNetworkImage(
-                          imageUrl: item.imageUri!,
+                          imageUrl: card.imageUri!,
                           width: 40,
                           fit: BoxFit.cover,
                           placeholder: (_, __) => Container(
                             width: 40,
-                            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerHighest,
                           ),
-                          errorWidget: (_, __, ___) => const Icon(Icons.image_not_supported),
+                          errorWidget: (_, __, ___) =>
+                              const Icon(Icons.image_not_supported),
                         ),
                       )
                     : null,
-                title: Text(item.cardName),
-                subtitle: Text('×${item.quantity}'),
+                title: Text(card.cardName),
+                subtitle: Text('×${card.quantity}'),
                 trailing: isCurrentCommander
-                    ? Icon(Icons.star, color: Theme.of(context).colorScheme.primary)
+                    ? Icon(Icons.star,
+                        color: Theme.of(context).colorScheme.primary)
                     : null,
                 selected: isCurrentCommander,
-                onTap: () => Navigator.of(ctx).pop(item),
+                onTap: () => Navigator.of(ctx).pop(card.catalogItemId),
               );
             },
           ),
@@ -398,36 +385,68 @@ class _DeckItemsListState extends ConsumerState<_DeckItemsList> {
           ),
           if (deck.commanderId != null)
             TextButton(
-              onPressed: () => Navigator.of(ctx).pop(const LibraryItem(
-                id: '',
-                catalogCardId: '',
-                cardName: '',
-                quantity: 0,
-                isFoil: false,
-                createdAt: '',
-                updatedAt: '',
-              )), // Empty item signals "remove commander"
+              onPressed: () => Navigator.of(ctx).pop(removeSignal),
               child: const Text('Quitar comandante'),
             ),
         ],
       ),
     );
 
-    if (selected != null && mounted) {
+    if (selectedId != null && mounted) {
       try {
-        // Empty cardName means remove commander
-        final newCommanderId = selected.cardName.isEmpty ? null : selected.catalogCardId;
+        final newCommanderId = selectedId.isEmpty ? null : selectedId;
+        final commanderCard = newCommanderId != null
+            ? _cards
+                .where((c) => c.catalogItemId == newCommanderId)
+                .firstOrNull
+            : null;
         await ref.read(deckNotifierProvider.notifier).update(
-          widget.deckId,
-          UpdateDeckRequest(commanderId: newCommanderId),
-        );
+              widget.deckId,
+              UpdateDeckRequest(commanderId: newCommanderId),
+            );
         if (mounted) {
           showSuccessSnackBar(
             context,
             newCommanderId == null
                 ? '✓ Comandante removido'
-                : '✓ ${selected.cardName} es tu comandante',
+                : '✓ ${commanderCard?.cardName ?? ''} es tu comandante',
           );
+        }
+      } catch (e) {
+        if (mounted) showErrorSnackBar(context, e);
+      }
+    }
+  }
+
+  Future<void> _deleteDeckCard(DeckCard card) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Quitar carta'),
+        content:
+            Text('¿Quitar "${card.cardName}" del mazo?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(ctx).colorScheme.error),
+            child: const Text('Quitar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      try {
+        await ref
+            .read(deckServiceProvider)
+            .deleteDeckCard(widget.deckId, card.id);
+        if (mounted) {
+          setState(() => _cards.removeWhere((c) => c.id == card.id));
+          showSuccessSnackBar(context, '✓ ${card.cardName} quitada del mazo');
         }
       } catch (e) {
         if (mounted) showErrorSnackBar(context, e);
@@ -446,37 +465,36 @@ class _DeckItemsListState extends ConsumerState<_DeckItemsList> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(_error!),
-            TextButton(onPressed: _loadItems, child: const Text('Reintentar')),
+            TextButton(
+                onPressed: _loadCards, child: const Text('Reintentar')),
           ],
         ),
       );
     }
-    final items = _data?.items ?? [];
+
     final deck = _deck;
-
-    // Separar main deck de sideboard
-    final mainDeckItems = items.where((i) => !i.isSideboard).toList();
-    final sideboardItems = items.where((i) => i.isSideboard).toList();
-
-    // Find commander item
-    final commanderItem = deck != null
-        ? items.where((i) => i.catalogCardId == deck.commanderId).firstOrNull
+    final mainDeck = _cards.where((c) => !c.isSideboard).toList();
+    final sideboard = _cards.where((c) => c.isSideboard).toList();
+    final commanderCard = deck != null
+        ? _cards
+            .where((c) => c.catalogItemId == deck.commanderId)
+            .firstOrNull
         : null;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
       children: [
-        // Commander section
+        // Sección Comandante
         if (deck?.formatId != null) ...[
           _CommanderSection(
-            commanderItem: commanderItem,
+            commanderCard: commanderCard,
             commanderId: deck?.commanderId,
             onSelect: _selectCommander,
           ),
         ],
 
         // Empty state
-        if (items.isEmpty)
+        if (_cards.isEmpty)
           Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
@@ -489,60 +507,72 @@ class _DeckItemsListState extends ConsumerState<_DeckItemsList> {
             ),
           ),
 
-        // Main deck section
-        if (mainDeckItems.isNotEmpty) ...[
+        // Main deck
+        if (mainDeck.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
             child: Text(
-              'Main Deck (${mainDeckItems.fold<int>(0, (sum, i) => sum + i.quantity)})',
+              'Main Deck (${mainDeck.fold<int>(0, (s, c) => s + c.quantity)})',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.primary,
                   ),
             ),
           ),
-          ...mainDeckItems.map((item) => _buildItemTile(context, item, isCommander: deck != null && item.catalogCardId == deck.commanderId)),
+          ...mainDeck.map(
+            (card) => _buildDeckCardTile(
+              context,
+              card,
+              isCommander:
+                  deck != null && card.catalogItemId == deck.commanderId,
+            ),
+          ),
         ],
 
-        // Sideboard section
-        if (sideboardItems.isNotEmpty) ...[
+        // Sideboard
+        if (sideboard.isNotEmpty) ...[
           const Divider(height: 32),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
             child: Text(
-              '📋 Sideboard (${sideboardItems.fold<int>(0, (sum, i) => sum + i.quantity)})',
+              '📋 Sideboard (${sideboard.fold<int>(0, (s, c) => s + c.quantity)})',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.secondary,
                   ),
             ),
           ),
-          ...sideboardItems.map((item) => _buildItemTile(context, item)),
+          ...sideboard.map((card) => _buildDeckCardTile(context, card)),
         ],
       ],
     );
   }
 
-  Widget _buildItemTile(BuildContext context, LibraryItem item, {bool isCommander = false}) {
-    final subtitleParts = [
-      if (item.condition != null) item.condition,
-      if (item.isFoil) 'Foil',
-      if (item.isSideboard) 'Sideboard',
-      if (isCommander) 'Comandante',
-    ];
+  Widget _buildDeckCardTile(BuildContext context, DeckCard card,
+      {bool isCommander = false}) {
+    final missingCount = card.quantity - card.ownedCount;
+    final subtitleParts = <String>[];
+    if (card.ownedCount < card.quantity) {
+      subtitleParts.add('Tenés ${card.ownedCount}/${card.quantity}');
+    }
+    if (card.proxyCount > 0) {
+      subtitleParts.add('${card.proxyCount} proxy');
+    }
+    if (isCommander) subtitleParts.add('Comandante');
 
     Widget thumbnail;
-    if (item.imageUri != null) {
+    final imageUrl = card.proxyImageUri ?? card.imageUri;
+    if (imageUrl != null) {
       thumbnail = GestureDetector(
         onTap: () => CardImageViewer.show(
           context,
-          imageUri: item.imageUri!,
-          cardName: item.cardName,
+          imageUri: imageUrl,
+          cardName: card.cardName,
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: CachedNetworkImage(
-            imageUrl: item.imageUri!,
+            imageUrl: imageUrl,
             width: 40,
             height: 56,
             fit: BoxFit.cover,
@@ -581,16 +611,50 @@ class _DeckItemsListState extends ConsumerState<_DeckItemsList> {
             Positioned(
               top: -4,
               right: -4,
-              child: Icon(Icons.star, size: 16, color: Theme.of(context).colorScheme.primary),
+              child: Icon(Icons.star,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.primary),
+            ),
+          if (missingCount > 0)
+            Positioned(
+              bottom: -4,
+              right: -4,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  '-$missingCount',
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onErrorContainer,
+                  ),
+                ),
+              ),
             ),
         ],
       ),
-      title: Text(item.cardName),
+      title: Text(card.cardName),
       subtitle: subtitleParts.isNotEmpty
           ? Text(subtitleParts.join(' · '))
           : null,
-      trailing: Text('×${item.quantity}'),
-      onTap: () => context.push('/collection/${item.id}'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('×${card.quantity}',
+              style: Theme.of(context).textTheme.bodyMedium),
+          IconButton(
+            icon: const Icon(Icons.remove_circle_outline, size: 20),
+            onPressed: () => _deleteDeckCard(card),
+            tooltip: 'Quitar carta',
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -687,14 +751,17 @@ class _AddCardSheetState extends ConsumerState<_AddCardSheet> {
   Future<void> _addVersion(dynamic version, int qty) async {
     setState(() => _adding = true);
     try {
-      await ref.read(libraryServiceProvider).addItem(AddLibraryItemRequest(
-        catalogCardId: version.id as String,
-        quantity: qty,
-        deckId: widget.deck.id,
-      ));
+      await ref.read(deckServiceProvider).addDeckCard(
+            widget.deck.id,
+            DeckCardCreateRequest(
+              catalogItemId: version.id as String,
+              quantity: qty,
+            ),
+          );
       if (!mounted) return;
       Navigator.of(context).pop();
-      showSuccessSnackBar(context, '✓ ${_selectedName ?? ''} ×$qty agregada al mazo');
+      showSuccessSnackBar(
+          context, '✓ ${_selectedName ?? ''} ×$qty agregada al mazo');
     } catch (e) {
       if (mounted) {
         setState(() => _adding = false);
@@ -958,25 +1025,15 @@ class _BasicLandsSheetState extends ConsumerState<_BasicLandsSheet> {
 
   Future<void> _loadExisting() async {
     try {
-      final allItems = <LibraryItem>[];
-      var page = 1;
-      const limit = 100;
-      while (true) {
-        final data = await ref.read(deckServiceProvider).getDeckItems(
-              widget.deckId,
-              page: page,
-              limit: limit,
-            );
-        allItems.addAll(data.items);
-        if (allItems.length >= data.total || data.items.length < limit) break;
-        page++;
-      }
+      final data = await ref
+          .read(deckServiceProvider)
+          .getDeckCards(widget.deckId, limit: 200);
       if (!mounted) return;
       for (var i = 0; i < _basicLands.length; i++) {
         final name = _basicLands[i].$1;
-        _existing[i] = allItems
-            .where((item) => item.cardName == name)
-            .fold(0, (sum, item) => sum + item.quantity);
+        _existing[i] = data.items
+            .where((card) => card.cardName == name)
+            .fold(0, (sum, card) => sum + card.quantity);
       }
     } catch (_) {
       // Si falla la carga, los contadores arrancan en 0
@@ -995,7 +1052,7 @@ class _BasicLandsSheetState extends ConsumerState<_BasicLandsSheet> {
     setState(() => _saving = true);
 
     final searchService = ref.read(searchServiceProvider);
-    final libraryService = ref.read(libraryServiceProvider);
+    final deckService = ref.read(deckServiceProvider);
     var added = 0;
     final errors = <String>[];
 
@@ -1006,11 +1063,13 @@ class _BasicLandsSheetState extends ConsumerState<_BasicLandsSheet> {
           errors.add(name);
           continue;
         }
-        await libraryService.addItem(AddLibraryItemRequest(
-          catalogCardId: versions.first.id,
-          quantity: qty,
-          deckId: widget.deckId,
-        ));
+        await deckService.addDeckCard(
+          widget.deckId,
+          DeckCardCreateRequest(
+            catalogItemId: versions.first.id as String? ?? '',
+            quantity: qty,
+          ),
+        );
         added += qty;
       } catch (_) {
         errors.add(name);
@@ -1155,19 +1214,19 @@ class _LandCounter extends StatelessWidget {
 }
 
 class _CommanderSection extends StatelessWidget {
-  final LibraryItem? commanderItem;
+  final DeckCard? commanderCard;
   final String? commanderId;
   final VoidCallback onSelect;
 
   const _CommanderSection({
-    required this.commanderItem,
+    required this.commanderCard,
     required this.commanderId,
     required this.onSelect,
   });
 
   @override
   Widget build(BuildContext context) {
-    final hasCommander = commanderId != null && commanderItem != null;
+    final hasCommander = commanderId != null && commanderCard != null;
 
     return Card(
       margin: const EdgeInsets.fromLTRB(8, 8, 8, 0),
@@ -1181,15 +1240,15 @@ class _CommanderSection extends StatelessWidget {
               // Commander image or placeholder
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: commanderItem?.imageUri != null
+                child: commanderCard?.imageUri != null
                     ? GestureDetector(
                         onLongPress: () => CardImageViewer.show(
                           context,
-                          imageUri: commanderItem!.imageUri!,
-                          cardName: commanderItem!.cardName,
+                          imageUri: commanderCard!.imageUri!,
+                          cardName: commanderCard!.cardName,
                         ),
                         child: CachedNetworkImage(
-                          imageUrl: commanderItem!.imageUri!,
+                          imageUrl: commanderCard!.imageUri!,
                           width: 60,
                           height: 84,
                           fit: BoxFit.cover,
@@ -1234,7 +1293,7 @@ class _CommanderSection extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       hasCommander
-                          ? commanderItem!.cardName
+                          ? commanderCard!.cardName
                           : 'Tocá para seleccionar',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
