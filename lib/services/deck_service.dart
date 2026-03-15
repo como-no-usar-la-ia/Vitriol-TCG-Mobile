@@ -205,6 +205,25 @@ class DeckService {
     }
   }
 
+  /// Descarga el PDF de proxies del mazo y retorna los bytes.
+  Future<List<int>> downloadProxyPdf(
+    String deckId, {
+    bool includeSideboard = false,
+  }) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        '/decks/$deckId/proxy-pdf',
+        queryParameters: {
+          if (includeSideboard) 'include_sideboard': true,
+        },
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return response.data!;
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
   /// GET /decks/:id/suggestions?limit=X
   Future<DeckSuggestions> getDeckSuggestions(String deckId,
       {int limit = 10}) async {

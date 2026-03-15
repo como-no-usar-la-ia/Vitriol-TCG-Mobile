@@ -342,6 +342,51 @@ void main() {
       });
     });
 
+    group('downloadProxyPdf', () {
+      test('retorna List<int> al recibir 200', () async {
+        // http_mock_adapter serializa el body como JSON, así que los bytes
+        // recibidos son la representación JSON del string "ok" — solo
+        // verificamos el tipo de retorno, no el contenido exacto.
+        dioAdapter.onGet(
+          '/decks/d1/proxy-pdf',
+          (server) => server.reply(200, 'ok'),
+          queryParameters: {},
+        );
+
+        final result = await deckService.downloadProxyPdf('d1');
+
+        expect(result, isA<List<int>>());
+      });
+
+      test('pasa include_sideboard=true cuando se solicita', () async {
+        dioAdapter.onGet(
+          '/decks/d1/proxy-pdf',
+          (server) => server.reply(200, 'ok'),
+          queryParameters: {'include_sideboard': true},
+        );
+
+        final result = await deckService.downloadProxyPdf(
+          'd1',
+          includeSideboard: true,
+        );
+
+        expect(result, isA<List<int>>());
+      });
+
+      test('lanza excepción cuando el servidor responde 404', () async {
+        dioAdapter.onGet(
+          '/decks/d1/proxy-pdf',
+          (server) => server.reply(404, {'detail': 'Not found'}),
+          queryParameters: {},
+        );
+
+        expect(
+          () => deckService.downloadProxyPdf('d1'),
+          throwsException,
+        );
+      });
+    });
+
     group('getDeckStats', () {
       test('returns DeckStats', () async {
         dioAdapter.onGet(

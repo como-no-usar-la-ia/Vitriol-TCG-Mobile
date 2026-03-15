@@ -11,6 +11,7 @@ import '../../services/search_service.dart';
 import '../shared/widgets/error_snackbar.dart';
 import '../shared/widgets/card_image_viewer.dart';
 import 'widgets/deck_form_sheet.dart';
+import 'widgets/proxy_pdf_sheet.dart';
 
 class DeckDetailScreen extends ConsumerWidget {
   final String id;
@@ -36,6 +37,15 @@ class DeckDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(deck.name),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            tooltip: 'Generar proxies PDF',
+            onPressed: () => showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => ProxyPdfSheet(deck: deck),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.add_circle_outline),
             tooltip: 'Agregar carta',
