@@ -153,10 +153,12 @@ class ImportNotifier extends StateNotifier<ImportState> {
         .replaceFirst('http://', 'ws://')
         .replaceFirst('/api/v1', '');
 
-    final uri = Uri.parse('$wsBase/api/v1/ws?token=$token');
+    final uri = Uri.parse('$wsBase/api/v1/ws');
 
     try {
       _wsChannel = WebSocketChannel.connect(uri);
+      // Autenticar via primer mensaje (el token NO va en la URL)
+      _wsChannel!.sink.add(jsonEncode({'type': 'auth', 'token': token}));
       _wsSub = _wsChannel!.stream.listen(
         _onWsMessage,
         onError: (_) => _disconnectWebSocket(),
