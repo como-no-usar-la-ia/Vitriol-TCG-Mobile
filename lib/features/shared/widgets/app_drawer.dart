@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/profile_stats_provider.dart';
+import '../../profile/alchemical_avatar.dart';
+import '../../profile/alchemical_title.dart';
 
 class AppDrawer extends ConsumerWidget {
   const AppDrawer({super.key});
@@ -16,35 +19,50 @@ class AppDrawer extends ConsumerWidget {
         child: Column(
           children: [
             // Header
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
-              color: Theme.of(context).colorScheme.primaryContainer,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    child: Text(
-                      (user?.email ?? '?').substring(0, 1).toUpperCase(),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+            InkWell(
+              onTap: () {
+                Navigator.of(context).pop();
+                context.go('/profile');
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
+                color: Theme.of(context).colorScheme.primaryContainer,
+                child: Row(
+                  children: [
+                    AlchemicalAvatar(
+                      avatarId: user?.avatarId ?? 'mercury',
+                      radius: 26,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            ref.watch(profileStatsProvider).maybeWhen(
+                                  data: (s) => getTituloAlquimico(s.totalItems).titulo,
+                                  orElse: () => 'El Adepto',
+                                ),
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onPrimaryContainer.withAlpha(180),
+                                  letterSpacing: 0.8,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            user?.email ?? '',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    user?.email ?? '',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -93,7 +111,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.upload_file_outlined,
               selectedIcon: Icons.upload_file,
-              label: 'Importar colección',
+              label: 'El Grimorio',
               selected: currentPath.startsWith('/import'),
               onTap: () {
                 Navigator.of(context).pop();

@@ -25,6 +25,7 @@ class UserResponse with _$UserResponse {
     required String email,
     @JsonKey(name: 'full_name') String? fullName,
     required String role,
+    @JsonKey(name: 'avatar_id') @Default('mercury') String avatarId,
     @JsonKey(name: 'is_active') required bool isActive,
     @JsonKey(name: 'is_verified') required bool isVerified,
     @JsonKey(name: 'created_at') required String createdAt,
@@ -33,6 +34,17 @@ class UserResponse with _$UserResponse {
 
   factory UserResponse.fromJson(Map<String, dynamic> json) =>
       _$UserResponseFromJson(json);
+}
+
+@freezed
+class UserStatsResponse with _$UserStatsResponse {
+  const factory UserStatsResponse({
+    @JsonKey(name: 'total_items') required int totalItems,
+    @JsonKey(name: 'total_cards') required int totalCards,
+  }) = _UserStatsResponse;
+
+  factory UserStatsResponse.fromJson(Map<String, dynamic> json) =>
+      _$UserStatsResponseFromJson(json);
 }
 
 @freezed

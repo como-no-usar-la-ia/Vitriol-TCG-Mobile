@@ -19,7 +19,7 @@ class ImportScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Importar colección'),
+        title: const Text('El Grimorio'),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () {

@@ -30,6 +30,7 @@ _$UserResponseImpl _$$UserResponseImplFromJson(Map<String, dynamic> json) =>
       email: json['email'] as String,
       fullName: json['full_name'] as String?,
       role: json['role'] as String,
+      avatarId: json['avatar_id'] as String? ?? 'mercury',
       isActive: json['is_active'] as bool,
       isVerified: json['is_verified'] as bool,
       createdAt: json['created_at'] as String,
@@ -44,10 +45,25 @@ Map<String, dynamic> _$$UserResponseImplToJson(_$UserResponseImpl instance) =>
       'email': instance.email,
       'full_name': instance.fullName,
       'role': instance.role,
+      'avatar_id': instance.avatarId,
       'is_active': instance.isActive,
       'is_verified': instance.isVerified,
       'created_at': instance.createdAt,
       'last_login_at': instance.lastLoginAt,
+    };
+
+_$UserStatsResponseImpl _$$UserStatsResponseImplFromJson(
+        Map<String, dynamic> json) =>
+    _$UserStatsResponseImpl(
+      totalItems: (json['total_items'] as num).toInt(),
+      totalCards: (json['total_cards'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$$UserStatsResponseImplToJson(
+        _$UserStatsResponseImpl instance) =>
+    <String, dynamic>{
+      'total_items': instance.totalItems,
+      'total_cards': instance.totalCards,
     };
 
 _$LoginRequestImpl _$$LoginRequestImplFromJson(Map<String, dynamic> json) =>

@@ -84,6 +84,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         tenantId: '',
         email: email,
         role: 'user',
+        avatarId: 'mercury',
         isActive: true,
         isVerified: false,
         createdAt: DateTime.now().toIso8601String(),
@@ -110,6 +111,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     await _authService.logout();
     await _storage.clearTokens();
     state = const AuthState(isLoading: false, initialized: true);
+  }
+
+  /// Actualiza el usuario en el estado (después de editar el perfil)
+  void updateUser(UserResponse user) {
+    state = state.copyWith(user: user);
   }
 
   /// Called by the auth interceptor when refresh fails

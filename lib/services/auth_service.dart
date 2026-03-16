@@ -60,6 +60,33 @@ class AuthService {
       throw parseDioError(e);
     }
   }
+
+  Future<UserResponse> updateProfile({
+    String? fullName,
+    String? avatarId,
+  }) async {
+    try {
+      final body = <String, dynamic>{};
+      if (fullName != null) body['full_name'] = fullName;
+      if (avatarId != null) body['avatar_id'] = avatarId;
+      final response = await _dio.put<Map<String, dynamic>>(
+        '/auth/profile',
+        data: body,
+      );
+      return UserResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<UserStatsResponse> getStats() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/auth/stats');
+      return UserStatsResponse.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
 }
 
 final authServiceProvider = Provider<AuthService>((ref) {

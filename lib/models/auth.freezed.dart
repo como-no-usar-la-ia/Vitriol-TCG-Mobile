@@ -260,6 +260,8 @@ mixin _$UserResponse {
   @JsonKey(name: 'full_name')
   String? get fullName => throw _privateConstructorUsedError;
   String get role => throw _privateConstructorUsedError;
+  @JsonKey(name: 'avatar_id')
+  String get avatarId => throw _privateConstructorUsedError;
   @JsonKey(name: 'is_active')
   bool get isActive => throw _privateConstructorUsedError;
   @JsonKey(name: 'is_verified')
@@ -292,6 +294,7 @@ abstract class $UserResponseCopyWith<$Res> {
       String email,
       @JsonKey(name: 'full_name') String? fullName,
       String role,
+      @JsonKey(name: 'avatar_id') String avatarId,
       @JsonKey(name: 'is_active') bool isActive,
       @JsonKey(name: 'is_verified') bool isVerified,
       @JsonKey(name: 'created_at') String createdAt,
@@ -319,6 +322,7 @@ class _$UserResponseCopyWithImpl<$Res, $Val extends UserResponse>
     Object? email = null,
     Object? fullName = freezed,
     Object? role = null,
+    Object? avatarId = null,
     Object? isActive = null,
     Object? isVerified = null,
     Object? createdAt = null,
@@ -348,6 +352,10 @@ class _$UserResponseCopyWithImpl<$Res, $Val extends UserResponse>
       role: null == role
           ? _value.role
           : role // ignore: cast_nullable_to_non_nullable
+              as String,
+      avatarId: null == avatarId
+          ? _value.avatarId
+          : avatarId // ignore: cast_nullable_to_non_nullable
               as String,
       isActive: null == isActive
           ? _value.isActive
@@ -384,6 +392,7 @@ abstract class _$$UserResponseImplCopyWith<$Res>
       String email,
       @JsonKey(name: 'full_name') String? fullName,
       String role,
+      @JsonKey(name: 'avatar_id') String avatarId,
       @JsonKey(name: 'is_active') bool isActive,
       @JsonKey(name: 'is_verified') bool isVerified,
       @JsonKey(name: 'created_at') String createdAt,
@@ -409,6 +418,7 @@ class __$$UserResponseImplCopyWithImpl<$Res>
     Object? email = null,
     Object? fullName = freezed,
     Object? role = null,
+    Object? avatarId = null,
     Object? isActive = null,
     Object? isVerified = null,
     Object? createdAt = null,
@@ -438,6 +448,10 @@ class __$$UserResponseImplCopyWithImpl<$Res>
       role: null == role
           ? _value.role
           : role // ignore: cast_nullable_to_non_nullable
+              as String,
+      avatarId: null == avatarId
+          ? _value.avatarId
+          : avatarId // ignore: cast_nullable_to_non_nullable
               as String,
       isActive: null == isActive
           ? _value.isActive
@@ -469,6 +483,7 @@ class _$UserResponseImpl implements _UserResponse {
       required this.email,
       @JsonKey(name: 'full_name') this.fullName,
       required this.role,
+      @JsonKey(name: 'avatar_id') this.avatarId = 'mercury',
       @JsonKey(name: 'is_active') required this.isActive,
       @JsonKey(name: 'is_verified') required this.isVerified,
       @JsonKey(name: 'created_at') required this.createdAt,
@@ -493,6 +508,9 @@ class _$UserResponseImpl implements _UserResponse {
   @override
   final String role;
   @override
+  @JsonKey(name: 'avatar_id')
+  final String avatarId;
+  @override
   @JsonKey(name: 'is_active')
   final bool isActive;
   @override
@@ -507,7 +525,7 @@ class _$UserResponseImpl implements _UserResponse {
 
   @override
   String toString() {
-    return 'UserResponse(id: $id, userId: $userId, tenantId: $tenantId, email: $email, fullName: $fullName, role: $role, isActive: $isActive, isVerified: $isVerified, createdAt: $createdAt, lastLoginAt: $lastLoginAt)';
+    return 'UserResponse(id: $id, userId: $userId, tenantId: $tenantId, email: $email, fullName: $fullName, role: $role, avatarId: $avatarId, isActive: $isActive, isVerified: $isVerified, createdAt: $createdAt, lastLoginAt: $lastLoginAt)';
   }
 
   @override
@@ -523,6 +541,8 @@ class _$UserResponseImpl implements _UserResponse {
             (identical(other.fullName, fullName) ||
                 other.fullName == fullName) &&
             (identical(other.role, role) || other.role == role) &&
+            (identical(other.avatarId, avatarId) ||
+                other.avatarId == avatarId) &&
             (identical(other.isActive, isActive) ||
                 other.isActive == isActive) &&
             (identical(other.isVerified, isVerified) ||
@@ -536,7 +556,7 @@ class _$UserResponseImpl implements _UserResponse {
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, userId, tenantId, email,
-      fullName, role, isActive, isVerified, createdAt, lastLoginAt);
+      fullName, role, avatarId, isActive, isVerified, createdAt, lastLoginAt);
 
   /// Create a copy of UserResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -562,6 +582,7 @@ abstract class _UserResponse implements UserResponse {
           required final String email,
           @JsonKey(name: 'full_name') final String? fullName,
           required final String role,
+          @JsonKey(name: 'avatar_id') final String avatarId,
           @JsonKey(name: 'is_active') required final bool isActive,
           @JsonKey(name: 'is_verified') required final bool isVerified,
           @JsonKey(name: 'created_at') required final String createdAt,
@@ -587,6 +608,9 @@ abstract class _UserResponse implements UserResponse {
   @override
   String get role;
   @override
+  @JsonKey(name: 'avatar_id')
+  String get avatarId;
+  @override
   @JsonKey(name: 'is_active')
   bool get isActive;
   @override
@@ -604,6 +628,189 @@ abstract class _UserResponse implements UserResponse {
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
   _$$UserResponseImplCopyWith<_$UserResponseImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+UserStatsResponse _$UserStatsResponseFromJson(Map<String, dynamic> json) {
+  return _UserStatsResponse.fromJson(json);
+}
+
+/// @nodoc
+mixin _$UserStatsResponse {
+  @JsonKey(name: 'total_items')
+  int get totalItems => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_cards')
+  int get totalCards => throw _privateConstructorUsedError;
+
+  /// Serializes this UserStatsResponse to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of UserStatsResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $UserStatsResponseCopyWith<UserStatsResponse> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $UserStatsResponseCopyWith<$Res> {
+  factory $UserStatsResponseCopyWith(
+          UserStatsResponse value, $Res Function(UserStatsResponse) then) =
+      _$UserStatsResponseCopyWithImpl<$Res, UserStatsResponse>;
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'total_items') int totalItems,
+      @JsonKey(name: 'total_cards') int totalCards});
+}
+
+/// @nodoc
+class _$UserStatsResponseCopyWithImpl<$Res, $Val extends UserStatsResponse>
+    implements $UserStatsResponseCopyWith<$Res> {
+  _$UserStatsResponseCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of UserStatsResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? totalItems = null,
+    Object? totalCards = null,
+  }) {
+    return _then(_value.copyWith(
+      totalItems: null == totalItems
+          ? _value.totalItems
+          : totalItems // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalCards: null == totalCards
+          ? _value.totalCards
+          : totalCards // ignore: cast_nullable_to_non_nullable
+              as int,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$UserStatsResponseImplCopyWith<$Res>
+    implements $UserStatsResponseCopyWith<$Res> {
+  factory _$$UserStatsResponseImplCopyWith(_$UserStatsResponseImpl value,
+          $Res Function(_$UserStatsResponseImpl) then) =
+      __$$UserStatsResponseImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {@JsonKey(name: 'total_items') int totalItems,
+      @JsonKey(name: 'total_cards') int totalCards});
+}
+
+/// @nodoc
+class __$$UserStatsResponseImplCopyWithImpl<$Res>
+    extends _$UserStatsResponseCopyWithImpl<$Res, _$UserStatsResponseImpl>
+    implements _$$UserStatsResponseImplCopyWith<$Res> {
+  __$$UserStatsResponseImplCopyWithImpl(_$UserStatsResponseImpl _value,
+      $Res Function(_$UserStatsResponseImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of UserStatsResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? totalItems = null,
+    Object? totalCards = null,
+  }) {
+    return _then(_$UserStatsResponseImpl(
+      totalItems: null == totalItems
+          ? _value.totalItems
+          : totalItems // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalCards: null == totalCards
+          ? _value.totalCards
+          : totalCards // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$UserStatsResponseImpl implements _UserStatsResponse {
+  const _$UserStatsResponseImpl(
+      {@JsonKey(name: 'total_items') required this.totalItems,
+      @JsonKey(name: 'total_cards') required this.totalCards});
+
+  factory _$UserStatsResponseImpl.fromJson(Map<String, dynamic> json) =>
+      _$$UserStatsResponseImplFromJson(json);
+
+  @override
+  @JsonKey(name: 'total_items')
+  final int totalItems;
+  @override
+  @JsonKey(name: 'total_cards')
+  final int totalCards;
+
+  @override
+  String toString() {
+    return 'UserStatsResponse(totalItems: $totalItems, totalCards: $totalCards)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$UserStatsResponseImpl &&
+            (identical(other.totalItems, totalItems) ||
+                other.totalItems == totalItems) &&
+            (identical(other.totalCards, totalCards) ||
+                other.totalCards == totalCards));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, totalItems, totalCards);
+
+  /// Create a copy of UserStatsResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$UserStatsResponseImplCopyWith<_$UserStatsResponseImpl> get copyWith =>
+      __$$UserStatsResponseImplCopyWithImpl<_$UserStatsResponseImpl>(
+          this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$UserStatsResponseImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _UserStatsResponse implements UserStatsResponse {
+  const factory _UserStatsResponse(
+          {@JsonKey(name: 'total_items') required final int totalItems,
+          @JsonKey(name: 'total_cards') required final int totalCards}) =
+      _$UserStatsResponseImpl;
+
+  factory _UserStatsResponse.fromJson(Map<String, dynamic> json) =
+      _$UserStatsResponseImpl.fromJson;
+
+  @override
+  @JsonKey(name: 'total_items')
+  int get totalItems;
+  @override
+  @JsonKey(name: 'total_cards')
+  int get totalCards;
+
+  /// Create a copy of UserStatsResponse
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$UserStatsResponseImplCopyWith<_$UserStatsResponseImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
 
