@@ -428,13 +428,33 @@ class _DeckCardsListState extends ConsumerState<_DeckCardsList> {
     }
   }
 
-  Future<void> _deleteDeckCard(DeckCard card) async {
+  Future<void> _decrementOrDelete(DeckCard card) async {
+    if (card.quantity > 1) {
+      // Reducir cantidad en 1 via PATCH
+      try {
+        final updated = await ref.read(deckServiceProvider).updateDeckCard(
+              widget.deckId,
+              card.id,
+              DeckCardUpdateRequest(quantity: card.quantity - 1),
+            );
+        if (mounted) {
+          setState(() {
+            final idx = _cards.indexWhere((c) => c.id == card.id);
+            if (idx != -1) _cards[idx] = updated;
+          });
+        }
+      } catch (e) {
+        if (mounted) showErrorSnackBar(context, e);
+      }
+      return;
+    }
+
+    // quantity == 1 → confirmar borrado
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Quitar carta'),
-        content:
-            Text('¿Quitar "${card.cardName}" del mazo?'),
+        content: Text('¿Quitar "${card.cardName}" del mazo?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -659,7 +679,7 @@ class _DeckCardsListState extends ConsumerState<_DeckCardsList> {
               style: Theme.of(context).textTheme.bodyMedium),
           IconButton(
             icon: const Icon(Icons.remove_circle_outline, size: 20),
-            onPressed: () => _deleteDeckCard(card),
+            onPressed: () => _decrementOrDelete(card),
             tooltip: 'Quitar carta',
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
