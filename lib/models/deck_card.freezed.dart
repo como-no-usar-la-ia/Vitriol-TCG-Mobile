@@ -872,9 +872,16 @@ DeckCardListResponse _$DeckCardListResponseFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$DeckCardListResponse {
   List<DeckCard> get items => throw _privateConstructorUsedError;
-  int get total => throw _privateConstructorUsedError;
+  int get total =>
+      throw _privateConstructorUsedError; // La API no retorna page/limit, se usan defaults para compatibilidad
   int get page => throw _privateConstructorUsedError;
   int get limit => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_quantity')
+  int get totalQuantity => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_owned')
+  int get totalOwned => throw _privateConstructorUsedError;
+  @JsonKey(name: 'total_proxies')
+  int get totalProxies => throw _privateConstructorUsedError;
 
   /// Serializes this DeckCardListResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -892,7 +899,14 @@ abstract class $DeckCardListResponseCopyWith<$Res> {
           $Res Function(DeckCardListResponse) then) =
       _$DeckCardListResponseCopyWithImpl<$Res, DeckCardListResponse>;
   @useResult
-  $Res call({List<DeckCard> items, int total, int page, int limit});
+  $Res call(
+      {List<DeckCard> items,
+      int total,
+      int page,
+      int limit,
+      @JsonKey(name: 'total_quantity') int totalQuantity,
+      @JsonKey(name: 'total_owned') int totalOwned,
+      @JsonKey(name: 'total_proxies') int totalProxies});
 }
 
 /// @nodoc
@@ -915,6 +929,9 @@ class _$DeckCardListResponseCopyWithImpl<$Res,
     Object? total = null,
     Object? page = null,
     Object? limit = null,
+    Object? totalQuantity = null,
+    Object? totalOwned = null,
+    Object? totalProxies = null,
   }) {
     return _then(_value.copyWith(
       items: null == items
@@ -933,6 +950,18 @@ class _$DeckCardListResponseCopyWithImpl<$Res,
           ? _value.limit
           : limit // ignore: cast_nullable_to_non_nullable
               as int,
+      totalQuantity: null == totalQuantity
+          ? _value.totalQuantity
+          : totalQuantity // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalOwned: null == totalOwned
+          ? _value.totalOwned
+          : totalOwned // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalProxies: null == totalProxies
+          ? _value.totalProxies
+          : totalProxies // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -945,7 +974,14 @@ abstract class _$$DeckCardListResponseImplCopyWith<$Res>
       __$$DeckCardListResponseImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({List<DeckCard> items, int total, int page, int limit});
+  $Res call(
+      {List<DeckCard> items,
+      int total,
+      int page,
+      int limit,
+      @JsonKey(name: 'total_quantity') int totalQuantity,
+      @JsonKey(name: 'total_owned') int totalOwned,
+      @JsonKey(name: 'total_proxies') int totalProxies});
 }
 
 /// @nodoc
@@ -965,6 +1001,9 @@ class __$$DeckCardListResponseImplCopyWithImpl<$Res>
     Object? total = null,
     Object? page = null,
     Object? limit = null,
+    Object? totalQuantity = null,
+    Object? totalOwned = null,
+    Object? totalProxies = null,
   }) {
     return _then(_$DeckCardListResponseImpl(
       items: null == items
@@ -983,6 +1022,18 @@ class __$$DeckCardListResponseImplCopyWithImpl<$Res>
           ? _value.limit
           : limit // ignore: cast_nullable_to_non_nullable
               as int,
+      totalQuantity: null == totalQuantity
+          ? _value.totalQuantity
+          : totalQuantity // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalOwned: null == totalOwned
+          ? _value.totalOwned
+          : totalOwned // ignore: cast_nullable_to_non_nullable
+              as int,
+      totalProxies: null == totalProxies
+          ? _value.totalProxies
+          : totalProxies // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -993,8 +1044,11 @@ class _$DeckCardListResponseImpl implements _DeckCardListResponse {
   const _$DeckCardListResponseImpl(
       {required final List<DeckCard> items,
       required this.total,
-      required this.page,
-      required this.limit})
+      this.page = 1,
+      this.limit = 100,
+      @JsonKey(name: 'total_quantity') this.totalQuantity = 0,
+      @JsonKey(name: 'total_owned') this.totalOwned = 0,
+      @JsonKey(name: 'total_proxies') this.totalProxies = 0})
       : _items = items;
 
   factory _$DeckCardListResponseImpl.fromJson(Map<String, dynamic> json) =>
@@ -1010,14 +1064,26 @@ class _$DeckCardListResponseImpl implements _DeckCardListResponse {
 
   @override
   final int total;
+// La API no retorna page/limit, se usan defaults para compatibilidad
   @override
+  @JsonKey()
   final int page;
   @override
+  @JsonKey()
   final int limit;
+  @override
+  @JsonKey(name: 'total_quantity')
+  final int totalQuantity;
+  @override
+  @JsonKey(name: 'total_owned')
+  final int totalOwned;
+  @override
+  @JsonKey(name: 'total_proxies')
+  final int totalProxies;
 
   @override
   String toString() {
-    return 'DeckCardListResponse(items: $items, total: $total, page: $page, limit: $limit)';
+    return 'DeckCardListResponse(items: $items, total: $total, page: $page, limit: $limit, totalQuantity: $totalQuantity, totalOwned: $totalOwned, totalProxies: $totalProxies)';
   }
 
   @override
@@ -1028,13 +1094,26 @@ class _$DeckCardListResponseImpl implements _DeckCardListResponse {
             const DeepCollectionEquality().equals(other._items, _items) &&
             (identical(other.total, total) || other.total == total) &&
             (identical(other.page, page) || other.page == page) &&
-            (identical(other.limit, limit) || other.limit == limit));
+            (identical(other.limit, limit) || other.limit == limit) &&
+            (identical(other.totalQuantity, totalQuantity) ||
+                other.totalQuantity == totalQuantity) &&
+            (identical(other.totalOwned, totalOwned) ||
+                other.totalOwned == totalOwned) &&
+            (identical(other.totalProxies, totalProxies) ||
+                other.totalProxies == totalProxies));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType,
-      const DeepCollectionEquality().hash(_items), total, page, limit);
+  int get hashCode => Object.hash(
+      runtimeType,
+      const DeepCollectionEquality().hash(_items),
+      total,
+      page,
+      limit,
+      totalQuantity,
+      totalOwned,
+      totalProxies);
 
   /// Create a copy of DeckCardListResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -1056,10 +1135,14 @@ class _$DeckCardListResponseImpl implements _DeckCardListResponse {
 
 abstract class _DeckCardListResponse implements DeckCardListResponse {
   const factory _DeckCardListResponse(
-      {required final List<DeckCard> items,
-      required final int total,
-      required final int page,
-      required final int limit}) = _$DeckCardListResponseImpl;
+          {required final List<DeckCard> items,
+          required final int total,
+          final int page,
+          final int limit,
+          @JsonKey(name: 'total_quantity') final int totalQuantity,
+          @JsonKey(name: 'total_owned') final int totalOwned,
+          @JsonKey(name: 'total_proxies') final int totalProxies}) =
+      _$DeckCardListResponseImpl;
 
   factory _DeckCardListResponse.fromJson(Map<String, dynamic> json) =
       _$DeckCardListResponseImpl.fromJson;
@@ -1067,11 +1150,20 @@ abstract class _DeckCardListResponse implements DeckCardListResponse {
   @override
   List<DeckCard> get items;
   @override
-  int get total;
+  int get total; // La API no retorna page/limit, se usan defaults para compatibilidad
   @override
   int get page;
   @override
   int get limit;
+  @override
+  @JsonKey(name: 'total_quantity')
+  int get totalQuantity;
+  @override
+  @JsonKey(name: 'total_owned')
+  int get totalOwned;
+  @override
+  @JsonKey(name: 'total_proxies')
+  int get totalProxies;
 
   /// Create a copy of DeckCardListResponse
   /// with the given fields replaced by the non-null parameter values.

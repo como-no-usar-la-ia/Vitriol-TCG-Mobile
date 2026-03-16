@@ -59,8 +59,12 @@ class DeckCardListResponse with _$DeckCardListResponse {
   const factory DeckCardListResponse({
     required List<DeckCard> items,
     required int total,
-    required int page,
-    required int limit,
+    // La API no retorna page/limit, se usan defaults para compatibilidad
+    @Default(1) int page,
+    @Default(100) int limit,
+    @JsonKey(name: 'total_quantity') @Default(0) int totalQuantity,
+    @JsonKey(name: 'total_owned') @Default(0) int totalOwned,
+    @JsonKey(name: 'total_proxies') @Default(0) int totalProxies,
   }) = _DeckCardListResponse;
 
   factory DeckCardListResponse.fromJson(Map<String, dynamic> json) =>

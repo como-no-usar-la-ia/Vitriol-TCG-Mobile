@@ -78,8 +78,11 @@ _$DeckCardListResponseImpl _$$DeckCardListResponseImplFromJson(
           .map((e) => DeckCard.fromJson(e as Map<String, dynamic>))
           .toList(),
       total: (json['total'] as num).toInt(),
-      page: (json['page'] as num).toInt(),
-      limit: (json['limit'] as num).toInt(),
+      page: (json['page'] as num?)?.toInt() ?? 1,
+      limit: (json['limit'] as num?)?.toInt() ?? 100,
+      totalQuantity: (json['total_quantity'] as num?)?.toInt() ?? 0,
+      totalOwned: (json['total_owned'] as num?)?.toInt() ?? 0,
+      totalProxies: (json['total_proxies'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$$DeckCardListResponseImplToJson(
@@ -89,4 +92,7 @@ Map<String, dynamic> _$$DeckCardListResponseImplToJson(
       'total': instance.total,
       'page': instance.page,
       'limit': instance.limit,
+      'total_quantity': instance.totalQuantity,
+      'total_owned': instance.totalOwned,
+      'total_proxies': instance.totalProxies,
     };
