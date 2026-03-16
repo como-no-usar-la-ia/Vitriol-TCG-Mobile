@@ -1,8 +1,8 @@
 name: mtcg_mobile
-description: "Multi-TCG Card Collection Management - Flutter mobile app"
+description: "Vitriol TCG - Multi-TCG Card Collection Management"
 publish_to: 'none'
 
-version: 0.1.0+1
+version: 0.8.0+1
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
