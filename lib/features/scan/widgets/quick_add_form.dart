@@ -15,6 +15,7 @@ class QuickAddForm extends ConsumerStatefulWidget {
   final String cardName;
   final Uint8List? capturedImage;
   final BatchConfig? batchConfig;
+  final String? detectedLanguage;
   final VoidCallback onChangeCard;
   final VoidCallback onAdded;
 
@@ -24,6 +25,7 @@ class QuickAddForm extends ConsumerStatefulWidget {
     required this.cardName,
     this.capturedImage,
     this.batchConfig,
+    this.detectedLanguage,
     required this.onChangeCard,
     required this.onAdded,
   });
@@ -38,6 +40,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
   bool _isFoil = false;
   String? _locationId;
   String? _deckId;
+  late String _language;
   bool _isSaving = false;
 
   static const _conditions = [
@@ -53,6 +56,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
   @override
   void initState() {
     super.initState();
+    _language = widget.detectedLanguage ?? 'en';
     // Aplicar defaults del batch config si está activo
     final batch = widget.batchConfig;
     if (batch != null) {
@@ -73,6 +77,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
         quantity: _quantity,
         condition: _condition,
         isFoil: _isFoil,
+        language: _language,
         locationId: _locationId,
         deckId: _deckId,
       );

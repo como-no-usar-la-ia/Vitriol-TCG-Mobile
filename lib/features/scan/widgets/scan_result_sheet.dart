@@ -418,6 +418,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
       cardName: cardName,
       capturedImage: widget.capturedImage,
       batchConfig: widget.batchConfig,
+      detectedLanguage: widget.ocrResult.detectedLanguage,
       onChangeCard: () => setState(() => _view = _SheetView.search),
       onAdded: _onAdded,
     );
