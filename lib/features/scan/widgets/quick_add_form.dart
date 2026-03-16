@@ -53,6 +53,20 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
     ('damaged', 'Damaged'),
   ];
 
+  static const _languages = [
+    ('en', 'Inglés'),
+    ('es', 'Español'),
+    ('fr', 'Francés'),
+    ('de', 'Alemán'),
+    ('it', 'Italiano'),
+    ('pt', 'Portugués'),
+    ('ja', 'Japonés'),
+    ('ko', 'Coreano'),
+    ('ru', 'Ruso'),
+    ('zhs', 'Chino Simplificado'),
+    ('zht', 'Chino Tradicional'),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -250,6 +264,24 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
             value: _isFoil,
             onChanged: (v) => setState(() => _isFoil = v),
           ),
+
+          // Idioma
+          Text('Idioma', style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: _language,
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            ),
+            items: [
+              for (final (value, label) in _languages)
+                DropdownMenuItem(value: value, child: Text(label)),
+            ],
+            onChanged: (v) => setState(() => _language = v ?? 'en'),
+          ),
+          const SizedBox(height: 16),
 
           // Ubicación
           if (locations.isNotEmpty) ...[
