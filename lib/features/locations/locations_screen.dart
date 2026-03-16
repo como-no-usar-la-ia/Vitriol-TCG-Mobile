@@ -40,7 +40,7 @@ class _LocationsScreenState extends ConsumerState<LocationsScreen> {
     final state = ref.watch(locationNotifierProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Contenedores')),
+      appBar: AppBar(title: const Text('Los Matraces')),
       drawer: const AppDrawer(),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddSheet,

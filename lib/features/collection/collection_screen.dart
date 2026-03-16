@@ -104,7 +104,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Mi Colección'),
+            const Text('Materia Prima'),
             if (libraryState.total > 0)
               Text(
                 '${libraryState.total} cartas',

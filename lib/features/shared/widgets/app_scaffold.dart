@@ -19,12 +19,12 @@ class AppScaffold extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.style_outlined),
             selectedIcon: Icon(Icons.style),
-            label: 'Colección',
+            label: 'Materia Prima',
           ),
           NavigationDestination(
             icon: Icon(Icons.camera_alt_outlined),
             selectedIcon: Icon(Icons.camera_alt),
-            label: 'Escanear',
+            label: 'Destilación',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),

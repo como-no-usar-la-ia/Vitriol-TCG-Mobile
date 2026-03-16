@@ -52,7 +52,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.style_outlined,
               selectedIcon: Icons.style,
-              label: 'Colección',
+              label: 'Materia Prima',
               selected: currentPath == '/' ||
                   currentPath.startsWith('/collection'),
               onTap: () {
@@ -63,7 +63,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.inventory_2_outlined,
               selectedIcon: Icons.inventory_2,
-              label: 'Contenedores',
+              label: 'Los Matraces',
               selected: currentPath.startsWith('/locations'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -73,7 +73,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.layers_outlined,
               selectedIcon: Icons.layers,
-              label: 'Mazos',
+              label: 'El Crisol',
               selected: currentPath.startsWith('/decks'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -83,7 +83,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.search_outlined,
               selectedIcon: Icons.search,
-              label: 'Buscar',
+              label: 'El Ojo de Vitriol',
               selected: currentPath.startsWith('/search'),
               onTap: () {
                 Navigator.of(context).pop();

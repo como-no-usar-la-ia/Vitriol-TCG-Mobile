@@ -46,7 +46,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final notifier = ref.read(searchNotifierProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Buscar')),
+      appBar: AppBar(title: const Text('El Ojo de Vitriol')),
       drawer: const AppDrawer(),
       body: Column(
         children: [

@@ -284,7 +284,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Escanear'),
+        title: const Text('Destilación'),
         actions: [
           // Selector de juego
           PopupMenuButton<String?>(

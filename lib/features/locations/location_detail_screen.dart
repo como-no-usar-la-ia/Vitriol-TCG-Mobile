@@ -231,7 +231,7 @@ class _LocationItemsListState extends ConsumerState<_LocationItemsList> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'Mazos (${_decks.length})',
+              'El Crisol (${_decks.length})',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                   ),

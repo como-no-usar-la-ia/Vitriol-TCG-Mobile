@@ -51,7 +51,7 @@ class _ProxyPdfSheetState extends ConsumerState<ProxyPdfSheet> {
       // Compartir con el sistema (viewer de PDF, impresora, etc.)
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'application/pdf')],
-        subject: 'Proxies — ${widget.deck.name}',
+        subject: 'Transmutación — ${widget.deck.name}',
       );
 
       if (mounted) Navigator.of(context).pop();

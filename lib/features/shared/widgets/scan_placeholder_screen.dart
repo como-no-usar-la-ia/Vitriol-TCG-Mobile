@@ -7,7 +7,7 @@ class ScanPlaceholderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Escanear')),
+      appBar: AppBar(title: const Text('Destilación')),
       drawer: const AppDrawer(),
       body: Center(
         child: Column(

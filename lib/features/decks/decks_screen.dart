@@ -43,7 +43,7 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mazos'),
+        title: const Text('El Crisol'),
         actions: [
           IconButton(
             icon: Icon(
