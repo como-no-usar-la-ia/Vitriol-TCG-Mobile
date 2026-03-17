@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../core/auth/token_storage.dart';
@@ -39,30 +42,49 @@ class AuthNotifier extends StateNotifier<AuthState> {
         return;
       }
 
-      state = state.copyWith(
-        isLoading: true,
-        initialized: false,
-      );
+      state = state.copyWith(isLoading: true, initialized: false);
 
       try {
-        // 5s timeout for startup check — avoids hanging on splash if server
-        // is unreachable. A DioException (network/timeout) is treated the same
-        // as an expired token: clear local state and send user to login.
         final user = await _authService.me()
             .timeout(const Duration(seconds: 5));
+        // Persistir para poder restaurar offline en la próxima apertura
+        await _storage.saveUserJson(jsonEncode(user.toJson()));
+        state = AuthState(user: user, isLoading: false, initialized: true);
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 401) {
+          // Token genuinamente inválido o expirado → limpiar y pedir login
+          await _storage.clearTokens();
+          state = const AuthState(isLoading: false, initialized: true);
+        } else {
+          // Error de red / servidor no disponible → restaurar sesión desde cache
+          state = AuthState(
+            user: await _loadCachedUser(),
+            isLoading: false,
+            initialized: true,
+          );
+        }
+      } catch (_) {
+        // TimeoutException u otro error no-Dio → misma lógica que error de red
         state = AuthState(
-          user: user,
+          user: await _loadCachedUser(),
           isLoading: false,
           initialized: true,
         );
-      } catch (_) {
-        // Token expired/invalid OR server unreachable at startup
-        await _storage.clearTokens();
-        state = const AuthState(isLoading: false, initialized: true);
       }
     } catch (_) {
-      // Secure storage or unexpected failure — boot to login
+      // Fallo de secure storage u otro inesperado → boot a login
       state = const AuthState(isLoading: false, initialized: true);
+    }
+  }
+
+  Future<UserResponse?> _loadCachedUser() async {
+    try {
+      final userJson = await _storage.getUserJson();
+      if (userJson == null) return null;
+      return UserResponse.fromJson(
+          jsonDecode(userJson) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -91,11 +113,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
     }
 
-    state = AuthState(
-      user: user,
-      isLoading: false,
-      initialized: true,
-    );
+    // Persistir usuario para restaurar sesión si el servidor no está disponible
+    try {
+      await _storage.saveUserJson(jsonEncode(user.toJson()));
+    } catch (_) {}
+
+    state = AuthState(user: user, isLoading: false, initialized: true);
   }
 
   Future<void> register(

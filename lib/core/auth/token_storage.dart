@@ -7,6 +7,8 @@ class TokenStorage {
 
   static const _keyAccess = 'mtcg_access_token';
   static const _keyRefresh = 'mtcg_refresh_token';
+  // JSON del último UserResponse conocido, para restaurar sesión offline
+  static const _keyUser = 'mtcg_user_data';
 
   Future<String?> getAccessToken() async {
     try {
@@ -19,6 +21,14 @@ class TokenStorage {
   Future<String?> getRefreshToken() async {
     try {
       return await _storage.read(key: _keyRefresh);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> getUserJson() async {
+    try {
+      return await _storage.read(key: _keyUser);
     } catch (_) {
       return null;
     }
@@ -38,11 +48,18 @@ class TokenStorage {
     }
   }
 
+  Future<void> saveUserJson(String userJson) async {
+    try {
+      await _storage.write(key: _keyUser, value: userJson);
+    } catch (_) {}
+  }
+
   Future<void> clearTokens() async {
     try {
       await Future.wait([
         _storage.delete(key: _keyAccess),
         _storage.delete(key: _keyRefresh),
+        _storage.delete(key: _keyUser),
       ]);
     } catch (_) {
       // Ignore delete failures
