@@ -292,5 +292,39 @@ void main() {
         );
       });
     });
+
+    group('forgotPassword', () {
+      test('completes successfully on 202', () async {
+        dioAdapter.onPost(
+          '/auth/forgot-password',
+          (server) => server.reply(202, {
+            'message': 'Si el email existe, recibirás un link.',
+          }),
+          data: Matchers.any,
+        );
+
+        await expectLater(
+          authService.forgotPassword('user@example.com'),
+          completes,
+        );
+      });
+
+      test('throws ApiError on network failure', () async {
+        dioAdapter.onPost(
+          '/auth/forgot-password',
+          (server) => server.reply(500, {'detail': 'Internal Server Error'}),
+          data: Matchers.any,
+        );
+
+        expect(
+          () => authService.forgotPassword('user@example.com'),
+          throwsA(isA<ApiError>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            500,
+          )),
+        );
+      });
+    });
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/forgot_password_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
 import '../../features/collection/collection_screen.dart';
@@ -20,7 +21,7 @@ import '../../features/scan/scan_screen.dart';
 import '../../features/shared/widgets/splash_screen.dart';
 import '../../providers/auth_provider.dart';
 
-final _publicRoutes = {'/login', '/register', '/splash'};
+final _publicRoutes = {'/login', '/register', '/splash', '/forgot-password'};
 
 /// Stores the latest AuthState and notifies GoRouter when it changes.
 /// This lets the redirect closure read auth state without using ref,
@@ -78,6 +79,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) => AppScaffold(child: child),

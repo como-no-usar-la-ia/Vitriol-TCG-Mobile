@@ -112,6 +112,14 @@ class AuthService {
     }
   }
 
+  Future<void> forgotPassword(String email) async {
+    try {
+      await _dio.post('/auth/forgot-password', data: {'email': email});
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
   Future<UserStatsResponse> getStats() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/auth/stats');
