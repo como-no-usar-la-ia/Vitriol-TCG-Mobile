@@ -9,6 +9,7 @@ class ImportPreview with _$ImportPreview {
     required List<String> columns,
     @JsonKey(name: 'detected_mapping') required Map<String, String?> detectedMapping,
     @JsonKey(name: 'sample_rows') required List<Map<String, dynamic>> sampleRows,
+    @JsonKey(name: 'all_rows') required List<Map<String, dynamic>> allRows,
     @JsonKey(name: 'total_rows') required int totalRows,
   }) = _ImportPreview;
 

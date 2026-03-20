@@ -15,6 +15,9 @@ _$ImportPreviewImpl _$$ImportPreviewImplFromJson(Map<String, dynamic> json) =>
       sampleRows: (json['sample_rows'] as List<dynamic>)
           .map((e) => e as Map<String, dynamic>)
           .toList(),
+      allRows: (json['all_rows'] as List<dynamic>)
+          .map((e) => e as Map<String, dynamic>)
+          .toList(),
       totalRows: (json['total_rows'] as num).toInt(),
     );
 
@@ -23,6 +26,7 @@ Map<String, dynamic> _$$ImportPreviewImplToJson(_$ImportPreviewImpl instance) =>
       'columns': instance.columns,
       'detected_mapping': instance.detectedMapping,
       'sample_rows': instance.sampleRows,
+      'all_rows': instance.allRows,
       'total_rows': instance.totalRows,
     };
 

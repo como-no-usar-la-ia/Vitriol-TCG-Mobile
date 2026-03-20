@@ -27,6 +27,8 @@ mixin _$ImportPreview {
   @JsonKey(name: 'sample_rows')
   List<Map<String, dynamic>> get sampleRows =>
       throw _privateConstructorUsedError;
+  @JsonKey(name: 'all_rows')
+  List<Map<String, dynamic>> get allRows => throw _privateConstructorUsedError;
   @JsonKey(name: 'total_rows')
   int get totalRows => throw _privateConstructorUsedError;
 
@@ -50,6 +52,7 @@ abstract class $ImportPreviewCopyWith<$Res> {
       {List<String> columns,
       @JsonKey(name: 'detected_mapping') Map<String, String?> detectedMapping,
       @JsonKey(name: 'sample_rows') List<Map<String, dynamic>> sampleRows,
+      @JsonKey(name: 'all_rows') List<Map<String, dynamic>> allRows,
       @JsonKey(name: 'total_rows') int totalRows});
 }
 
@@ -71,6 +74,7 @@ class _$ImportPreviewCopyWithImpl<$Res, $Val extends ImportPreview>
     Object? columns = null,
     Object? detectedMapping = null,
     Object? sampleRows = null,
+    Object? allRows = null,
     Object? totalRows = null,
   }) {
     return _then(_value.copyWith(
@@ -85,6 +89,10 @@ class _$ImportPreviewCopyWithImpl<$Res, $Val extends ImportPreview>
       sampleRows: null == sampleRows
           ? _value.sampleRows
           : sampleRows // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, dynamic>>,
+      allRows: null == allRows
+          ? _value.allRows
+          : allRows // ignore: cast_nullable_to_non_nullable
               as List<Map<String, dynamic>>,
       totalRows: null == totalRows
           ? _value.totalRows
@@ -106,6 +114,7 @@ abstract class _$$ImportPreviewImplCopyWith<$Res>
       {List<String> columns,
       @JsonKey(name: 'detected_mapping') Map<String, String?> detectedMapping,
       @JsonKey(name: 'sample_rows') List<Map<String, dynamic>> sampleRows,
+      @JsonKey(name: 'all_rows') List<Map<String, dynamic>> allRows,
       @JsonKey(name: 'total_rows') int totalRows});
 }
 
@@ -125,6 +134,7 @@ class __$$ImportPreviewImplCopyWithImpl<$Res>
     Object? columns = null,
     Object? detectedMapping = null,
     Object? sampleRows = null,
+    Object? allRows = null,
     Object? totalRows = null,
   }) {
     return _then(_$ImportPreviewImpl(
@@ -139,6 +149,10 @@ class __$$ImportPreviewImplCopyWithImpl<$Res>
       sampleRows: null == sampleRows
           ? _value._sampleRows
           : sampleRows // ignore: cast_nullable_to_non_nullable
+              as List<Map<String, dynamic>>,
+      allRows: null == allRows
+          ? _value._allRows
+          : allRows // ignore: cast_nullable_to_non_nullable
               as List<Map<String, dynamic>>,
       totalRows: null == totalRows
           ? _value.totalRows
@@ -157,10 +171,13 @@ class _$ImportPreviewImpl implements _ImportPreview {
       required final Map<String, String?> detectedMapping,
       @JsonKey(name: 'sample_rows')
       required final List<Map<String, dynamic>> sampleRows,
+      @JsonKey(name: 'all_rows')
+      required final List<Map<String, dynamic>> allRows,
       @JsonKey(name: 'total_rows') required this.totalRows})
       : _columns = columns,
         _detectedMapping = detectedMapping,
-        _sampleRows = sampleRows;
+        _sampleRows = sampleRows,
+        _allRows = allRows;
 
   factory _$ImportPreviewImpl.fromJson(Map<String, dynamic> json) =>
       _$$ImportPreviewImplFromJson(json);
@@ -191,13 +208,22 @@ class _$ImportPreviewImpl implements _ImportPreview {
     return EqualUnmodifiableListView(_sampleRows);
   }
 
+  final List<Map<String, dynamic>> _allRows;
+  @override
+  @JsonKey(name: 'all_rows')
+  List<Map<String, dynamic>> get allRows {
+    if (_allRows is EqualUnmodifiableListView) return _allRows;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_allRows);
+  }
+
   @override
   @JsonKey(name: 'total_rows')
   final int totalRows;
 
   @override
   String toString() {
-    return 'ImportPreview(columns: $columns, detectedMapping: $detectedMapping, sampleRows: $sampleRows, totalRows: $totalRows)';
+    return 'ImportPreview(columns: $columns, detectedMapping: $detectedMapping, sampleRows: $sampleRows, allRows: $allRows, totalRows: $totalRows)';
   }
 
   @override
@@ -210,6 +236,7 @@ class _$ImportPreviewImpl implements _ImportPreview {
                 .equals(other._detectedMapping, _detectedMapping) &&
             const DeepCollectionEquality()
                 .equals(other._sampleRows, _sampleRows) &&
+            const DeepCollectionEquality().equals(other._allRows, _allRows) &&
             (identical(other.totalRows, totalRows) ||
                 other.totalRows == totalRows));
   }
@@ -221,6 +248,7 @@ class _$ImportPreviewImpl implements _ImportPreview {
       const DeepCollectionEquality().hash(_columns),
       const DeepCollectionEquality().hash(_detectedMapping),
       const DeepCollectionEquality().hash(_sampleRows),
+      const DeepCollectionEquality().hash(_allRows),
       totalRows);
 
   /// Create a copy of ImportPreview
@@ -246,6 +274,8 @@ abstract class _ImportPreview implements ImportPreview {
           required final Map<String, String?> detectedMapping,
           @JsonKey(name: 'sample_rows')
           required final List<Map<String, dynamic>> sampleRows,
+          @JsonKey(name: 'all_rows')
+          required final List<Map<String, dynamic>> allRows,
           @JsonKey(name: 'total_rows') required final int totalRows}) =
       _$ImportPreviewImpl;
 
@@ -260,6 +290,9 @@ abstract class _ImportPreview implements ImportPreview {
   @override
   @JsonKey(name: 'sample_rows')
   List<Map<String, dynamic>> get sampleRows;
+  @override
+  @JsonKey(name: 'all_rows')
+  List<Map<String, dynamic>> get allRows;
   @override
   @JsonKey(name: 'total_rows')
   int get totalRows;

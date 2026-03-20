@@ -104,9 +104,7 @@ class ImportNotifier extends StateNotifier<ImportState> {
       await _connectWebSocket();
 
       final response = await _importService.startImport(
-        rows: List<Map<String, dynamic>>.from(preview.sampleRows.isEmpty
-            ? []
-            : _allRows(preview)),
+        rows: List<Map<String, dynamic>>.from(preview.allRows),
         columnMapping: state.columnMapping,
         locationId: state.locationId,
         deckId: state.deckId,
@@ -133,11 +131,6 @@ class ImportNotifier extends StateNotifier<ImportState> {
         step: ImportStep.error,
       );
     }
-  }
-
-  // Las filas completas vienen del preview (el backend usa solo las filas enviadas)
-  List<Map<String, dynamic>> _allRows(ImportPreview preview) {
-    return preview.sampleRows;
   }
 
   // ── WebSocket ────────────────────────────────────────────────────────────

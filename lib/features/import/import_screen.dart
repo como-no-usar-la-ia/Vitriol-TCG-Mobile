@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/deck_provider.dart';
 import '../../providers/import_provider.dart';
 import '../../providers/location_provider.dart';
+import '../shared/widgets/app_drawer.dart';
 
 /// Wizard de importación de colección en 3 pasos + pantalla de progreso.
 class ImportScreen extends ConsumerWidget {
@@ -18,15 +19,9 @@ class ImportScreen extends ConsumerWidget {
     final state = ref.watch(importNotifierProvider);
 
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(
         title: const Text('El Grimorio'),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () {
-            ref.read(importNotifierProvider.notifier).reset();
-            context.pop();
-          },
-        ),
       ),
       body: switch (state.step) {
         ImportStep.file => _StepFile(state: state),
