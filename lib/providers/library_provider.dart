@@ -334,10 +334,11 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
     loadFirstPage();
   }
 
-  /// Limpia el searchQuery sin disparar una nueva carga.
+  /// Limpia el searchQuery y marca isLoading=true para que el próximo
+  /// render muestre el spinner en vez del empty state.
   /// Llamar desde dispose() de pantallas que usan búsqueda local.
   void clearSearch() {
-    state = state.copyWith(searchQuery: '');
+    state = state.copyWith(searchQuery: '', items: [], isLoading: true);
   }
 
   bool get hasActiveFilters =>
