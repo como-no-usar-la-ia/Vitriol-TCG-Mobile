@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../models/library.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/library_provider.dart';
 import '../shared/widgets/app_drawer.dart';
@@ -20,6 +23,38 @@ class CollectionScreen extends ConsumerStatefulWidget {
 
 class _CollectionScreenState extends ConsumerState<CollectionScreen> {
   final _scrollController = ScrollController();
+  final _searchController = TextEditingController();
+  Timer? _searchDebounce;
+  bool _isOfflineSearch = false;
+  String _lastQuery = '';
+
+  // Fuzzy match: primero substring, luego subsecuencia de caracteres
+  static bool _fuzzyMatch(String target, String query) {
+    if (query.isEmpty) return true;
+    final t = _normalize(target);
+    final q = _normalize(query);
+    if (t.contains(q)) return true;
+    int qi = 0;
+    for (int i = 0; i < t.length && qi < q.length; i++) {
+      if (t[i] == q[qi]) qi++;
+    }
+    return qi == q.length;
+  }
+
+  static String _normalize(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp(r'[áàä]'), 'a')
+      .replaceAll(RegExp(r'[éèë]'), 'e')
+      .replaceAll(RegExp(r'[íìï]'), 'i')
+      .replaceAll(RegExp(r'[óòö]'), 'o')
+      .replaceAll(RegExp(r'[úùü]'), 'u')
+      .replaceAll('ñ', 'n');
+
+  List<LibraryItem> get _displayItems {
+    final items = ref.read(libraryNotifierProvider).items;
+    if (!_isOfflineSearch || _lastQuery.isEmpty) return items;
+    return items.where((item) => _fuzzyMatch(item.cardName, _lastQuery)).toList();
+  }
 
   @override
   void initState() {
@@ -37,7 +72,24 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _searchController.dispose();
+    _searchDebounce?.cancel();
     super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), () async {
+      if (!mounted) return;
+      _lastQuery = query.trim();
+      setState(() => _isOfflineSearch = false);
+      final notifier = ref.read(libraryNotifierProvider.notifier);
+      await notifier.loadFirstPage(
+          search: _lastQuery.isEmpty ? null : _lastQuery);
+      if (!mounted) return;
+      final error = ref.read(libraryNotifierProvider).error;
+      if (error != null) setState(() => _isOfflineSearch = true);
+    });
   }
 
   void _onScroll() {
@@ -224,48 +276,124 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
         final columnCount = _getColumnCount(constraints.maxWidth);
         final horizontalPadding = columnCount > 1 ? 8.0 : 4.0;
         final crossAxisSpacing = columnCount > 1 ? 8.0 : 4.0;
+        final displayItems = _displayItems;
 
         return RefreshIndicator(
           onRefresh: _onRefresh,
           child: CustomScrollView(
             controller: _scrollController,
             slivers: [
+              // Buscador
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: _onSearchChanged,
+                    decoration: InputDecoration(
+                      hintText: 'Buscar carta...',
+                      prefixIcon: const Icon(Icons.search, size: 20),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                _onSearchChanged('');
+                              },
+                            )
+                          : null,
+                      contentPadding: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      filled: true,
+                    ),
+                  ),
+                ),
+              ),
+
+              // Banner offline
+              if (_isOfflineSearch && _lastQuery.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 2),
+                    child: Row(
+                      children: [
+                        Icon(Icons.wifi_off,
+                            size: 14,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Sin conexión — resultados locales',
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
               // Stats bar
               SliverToBoxAdapter(
                 child: CollectionStatsBar(stats: state.stats),
               ),
 
-              // Grid of cards
-              SliverPadding(
-                padding: EdgeInsets.only(
-                  left: horizontalPadding,
-                  right: horizontalPadding,
-                  bottom: 80, // Space for FAB
-                ),
-                sliver: SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columnCount,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: crossAxisSpacing,
-                    mainAxisExtent: ItemCard.cardHeight, // Fixed height
+              // Grid de cartas (vacío local)
+              if (_isOfflineSearch &&
+                  _lastQuery.isNotEmpty &&
+                  displayItems.isEmpty)
+                SliverFillRemaining(
+                  child: Center(
+                    child: Text(
+                      'Sin resultados para "$_lastQuery"',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
+                          ),
+                    ),
                   ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final item = state.items[index];
-
-                      return ItemCard(
-                        item: item,
-                        onDelete: () => _deleteItem(item.id),
-                        onTap: () => context.push('/collection/${item.id}'),
-                      );
-                    },
-                    childCount: state.items.length,
+                )
+              else
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    left: horizontalPadding,
+                    right: horizontalPadding,
+                    bottom: 80,
+                  ),
+                  sliver: SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columnCount,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: crossAxisSpacing,
+                      mainAxisExtent: ItemCard.cardHeight,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final item = displayItems[index];
+                        return ItemCard(
+                          item: item,
+                          onDelete: () => _deleteItem(item.id),
+                          onTap: () => context.push('/collection/${item.id}'),
+                        );
+                      },
+                      childCount: displayItems.length,
+                    ),
                   ),
                 ),
-              ),
 
-              // Loading indicator at bottom
-              if (state.hasMore)
+              // Loading indicator al fondo
+              if (state.hasMore && !_isOfflineSearch)
                 const SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(16),
