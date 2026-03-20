@@ -74,6 +74,8 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     _scrollController.dispose();
     _searchController.dispose();
     _searchDebounce?.cancel();
+    // Limpiar searchQuery del provider para que no afecte otras pantallas
+    ref.read(libraryNotifierProvider.notifier).clearSearch();
     super.dispose();
   }
 
@@ -247,25 +249,32 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     }
 
     if (state.items.isEmpty) {
+      final isSearching = _lastQuery.isNotEmpty;
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.style_outlined,
-                size: 64,
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
+            Icon(
+              isSearching ? Icons.search_off : Icons.style_outlined,
+              size: 64,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
             Text(
-              'Tu colección está vacía',
+              isSearching
+                  ? 'Sin resultados para "$_lastQuery"'
+                  : 'Tu colección está vacía',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Tocá "Agregar" para empezar',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
+            if (!isSearching) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Tocá "Agregar" para empezar',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ],
           ],
         ),
       );

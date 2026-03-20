@@ -334,6 +334,12 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
     loadFirstPage();
   }
 
+  /// Limpia el searchQuery sin disparar una nueva carga.
+  /// Llamar desde dispose() de pantallas que usan búsqueda local.
+  void clearSearch() {
+    state = state.copyWith(searchQuery: '');
+  }
+
   bool get hasActiveFilters =>
       state.filterCondition != null ||
       state.filterFoil != null ||
