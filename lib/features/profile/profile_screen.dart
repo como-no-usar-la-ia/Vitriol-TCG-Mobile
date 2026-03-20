@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../models/auth.dart';
 import '../../providers/auth_provider.dart';
@@ -54,8 +55,23 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 20),
-            _InfoCard(user: user),
-            const SizedBox(height: 20),
+            _InfoCard(
+              user: user,
+              onEditName: () => _mostrarEditorNombre(context, ref, user),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.lock_reset_outlined),
+                label: const Text('Cambiar contraseña'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: () => context.go('/profile/change-password'),
+              ),
+            ),
+            const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -131,6 +147,77 @@ class ProfileScreen extends ConsumerWidget {
 
     if (confirmado == true && seleccionado != user.avatarId) {
       await _guardarAvatar(messenger, ref, seleccionado);
+    }
+  }
+
+  Future<void> _mostrarEditorNombre(BuildContext context, WidgetRef ref, UserResponse? user) async {
+    if (user == null) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final controller = TextEditingController(text: user.fullName ?? '');
+
+    final confirmado = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          24,
+          24,
+          MediaQuery.of(ctx).viewInsets.bottom + 40,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Editar nombre', style: Theme.of(ctx).textTheme.titleLarge),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Nombre completo',
+                prefixIcon: Icon(Icons.person_outline),
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: const Text('Cancelar'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop(true),
+                  child: const Text('Guardar'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final nuevoNombre = controller.text.trim();
+    controller.dispose();
+
+    if (confirmado == true) {
+      await _guardarNombre(messenger, ref, nuevoNombre.isEmpty ? null : nuevoNombre);
+    }
+  }
+
+  Future<void> _guardarNombre(ScaffoldMessengerState messenger, WidgetRef ref, String? nombre) async {
+    try {
+      final updated = await ref.read(authServiceProvider).updateProfile(fullName: nombre);
+      ref.read(authNotifierProvider.notifier).updateUser(updated);
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('No se pudo actualizar el nombre: $e')),
+      );
     }
   }
 
@@ -357,11 +444,16 @@ class _StatItem extends StatelessWidget {
 
 class _InfoCard extends StatelessWidget {
   final UserResponse? user;
+  final VoidCallback onEditName;
 
-  const _InfoCard({required this.user});
+  const _InfoCard({required this.user, required this.onEditName});
 
   @override
   Widget build(BuildContext context) {
+    final nombreMostrado = (user?.fullName != null && user!.fullName!.isNotEmpty)
+        ? user!.fullName!
+        : 'Sin nombre';
+
     return Card(
       child: Column(
         children: [
@@ -370,12 +462,16 @@ class _InfoCard extends StatelessWidget {
             title: const Text('Correo'),
             subtitle: Text(user?.email ?? ''),
           ),
-          if (user?.fullName != null && user!.fullName!.isNotEmpty)
-            ListTile(
-              leading: const Icon(Icons.person_outline),
-              title: const Text('Nombre'),
-              subtitle: Text(user!.fullName!),
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: const Text('Nombre'),
+            subtitle: Text(nombreMostrado),
+            trailing: IconButton(
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              tooltip: 'Editar nombre',
+              onPressed: onEditName,
             ),
+          ),
           ListTile(
             leading: const Icon(Icons.shield_outlined),
             title: const Text('Rol'),

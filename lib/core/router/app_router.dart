@@ -10,6 +10,7 @@ import '../../features/decks/deck_detail_screen.dart';
 import '../../features/decks/decks_screen.dart';
 import '../../features/locations/location_detail_screen.dart';
 import '../../features/locations/locations_screen.dart';
+import '../../features/profile/change_password_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/shared/widgets/app_scaffold.dart';
@@ -138,6 +139,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/profile',
             builder: (context, state) => const ProfileScreen(),
+            routes: [
+              GoRoute(
+                path: 'change-password',
+                builder: (context, state) => const ChangePasswordScreen(),
+              ),
+            ],
           ),
           GoRoute(
             path: '/import',
