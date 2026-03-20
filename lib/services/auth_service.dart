@@ -79,6 +79,25 @@ class AuthService {
     }
   }
 
+  Future<List<DeviceSession>> getDevices() async {
+    try {
+      final response = await _dio.get<List<dynamic>>('/auth/devices');
+      return response.data!
+          .map((e) => DeviceSession.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
+  Future<void> revokeDevice(String deviceId) async {
+    try {
+      await _dio.delete('/auth/devices/$deviceId');
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
   Future<void> changePassword(String currentPassword, String newPassword) async {
     try {
       await _dio.post(

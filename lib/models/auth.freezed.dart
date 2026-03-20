@@ -814,6 +814,281 @@ abstract class _UserStatsResponse implements UserStatsResponse {
       throw _privateConstructorUsedError;
 }
 
+DeviceSession _$DeviceSessionFromJson(Map<String, dynamic> json) {
+  return _DeviceSession.fromJson(json);
+}
+
+/// @nodoc
+mixin _$DeviceSession {
+  String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'device_info')
+  String? get deviceInfo => throw _privateConstructorUsedError;
+  @JsonKey(name: 'last_used_at')
+  String? get lastUsedAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'last_used_ip')
+  String? get lastUsedIp => throw _privateConstructorUsedError;
+  @JsonKey(name: 'last_used_user_agent')
+  String? get lastUsedUserAgent => throw _privateConstructorUsedError;
+  @JsonKey(name: 'created_at')
+  String get createdAt => throw _privateConstructorUsedError;
+
+  /// Serializes this DeviceSession to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of DeviceSession
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $DeviceSessionCopyWith<DeviceSession> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $DeviceSessionCopyWith<$Res> {
+  factory $DeviceSessionCopyWith(
+          DeviceSession value, $Res Function(DeviceSession) then) =
+      _$DeviceSessionCopyWithImpl<$Res, DeviceSession>;
+  @useResult
+  $Res call(
+      {String id,
+      @JsonKey(name: 'device_info') String? deviceInfo,
+      @JsonKey(name: 'last_used_at') String? lastUsedAt,
+      @JsonKey(name: 'last_used_ip') String? lastUsedIp,
+      @JsonKey(name: 'last_used_user_agent') String? lastUsedUserAgent,
+      @JsonKey(name: 'created_at') String createdAt});
+}
+
+/// @nodoc
+class _$DeviceSessionCopyWithImpl<$Res, $Val extends DeviceSession>
+    implements $DeviceSessionCopyWith<$Res> {
+  _$DeviceSessionCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of DeviceSession
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? deviceInfo = freezed,
+    Object? lastUsedAt = freezed,
+    Object? lastUsedIp = freezed,
+    Object? lastUsedUserAgent = freezed,
+    Object? createdAt = null,
+  }) {
+    return _then(_value.copyWith(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      deviceInfo: freezed == deviceInfo
+          ? _value.deviceInfo
+          : deviceInfo // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lastUsedAt: freezed == lastUsedAt
+          ? _value.lastUsedAt
+          : lastUsedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lastUsedIp: freezed == lastUsedIp
+          ? _value.lastUsedIp
+          : lastUsedIp // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lastUsedUserAgent: freezed == lastUsedUserAgent
+          ? _value.lastUsedUserAgent
+          : lastUsedUserAgent // ignore: cast_nullable_to_non_nullable
+              as String?,
+      createdAt: null == createdAt
+          ? _value.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$DeviceSessionImplCopyWith<$Res>
+    implements $DeviceSessionCopyWith<$Res> {
+  factory _$$DeviceSessionImplCopyWith(
+          _$DeviceSessionImpl value, $Res Function(_$DeviceSessionImpl) then) =
+      __$$DeviceSessionImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call(
+      {String id,
+      @JsonKey(name: 'device_info') String? deviceInfo,
+      @JsonKey(name: 'last_used_at') String? lastUsedAt,
+      @JsonKey(name: 'last_used_ip') String? lastUsedIp,
+      @JsonKey(name: 'last_used_user_agent') String? lastUsedUserAgent,
+      @JsonKey(name: 'created_at') String createdAt});
+}
+
+/// @nodoc
+class __$$DeviceSessionImplCopyWithImpl<$Res>
+    extends _$DeviceSessionCopyWithImpl<$Res, _$DeviceSessionImpl>
+    implements _$$DeviceSessionImplCopyWith<$Res> {
+  __$$DeviceSessionImplCopyWithImpl(
+      _$DeviceSessionImpl _value, $Res Function(_$DeviceSessionImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of DeviceSession
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? deviceInfo = freezed,
+    Object? lastUsedAt = freezed,
+    Object? lastUsedIp = freezed,
+    Object? lastUsedUserAgent = freezed,
+    Object? createdAt = null,
+  }) {
+    return _then(_$DeviceSessionImpl(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      deviceInfo: freezed == deviceInfo
+          ? _value.deviceInfo
+          : deviceInfo // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lastUsedAt: freezed == lastUsedAt
+          ? _value.lastUsedAt
+          : lastUsedAt // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lastUsedIp: freezed == lastUsedIp
+          ? _value.lastUsedIp
+          : lastUsedIp // ignore: cast_nullable_to_non_nullable
+              as String?,
+      lastUsedUserAgent: freezed == lastUsedUserAgent
+          ? _value.lastUsedUserAgent
+          : lastUsedUserAgent // ignore: cast_nullable_to_non_nullable
+              as String?,
+      createdAt: null == createdAt
+          ? _value.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$DeviceSessionImpl implements _DeviceSession {
+  const _$DeviceSessionImpl(
+      {required this.id,
+      @JsonKey(name: 'device_info') this.deviceInfo,
+      @JsonKey(name: 'last_used_at') this.lastUsedAt,
+      @JsonKey(name: 'last_used_ip') this.lastUsedIp,
+      @JsonKey(name: 'last_used_user_agent') this.lastUsedUserAgent,
+      @JsonKey(name: 'created_at') required this.createdAt});
+
+  factory _$DeviceSessionImpl.fromJson(Map<String, dynamic> json) =>
+      _$$DeviceSessionImplFromJson(json);
+
+  @override
+  final String id;
+  @override
+  @JsonKey(name: 'device_info')
+  final String? deviceInfo;
+  @override
+  @JsonKey(name: 'last_used_at')
+  final String? lastUsedAt;
+  @override
+  @JsonKey(name: 'last_used_ip')
+  final String? lastUsedIp;
+  @override
+  @JsonKey(name: 'last_used_user_agent')
+  final String? lastUsedUserAgent;
+  @override
+  @JsonKey(name: 'created_at')
+  final String createdAt;
+
+  @override
+  String toString() {
+    return 'DeviceSession(id: $id, deviceInfo: $deviceInfo, lastUsedAt: $lastUsedAt, lastUsedIp: $lastUsedIp, lastUsedUserAgent: $lastUsedUserAgent, createdAt: $createdAt)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$DeviceSessionImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.deviceInfo, deviceInfo) ||
+                other.deviceInfo == deviceInfo) &&
+            (identical(other.lastUsedAt, lastUsedAt) ||
+                other.lastUsedAt == lastUsedAt) &&
+            (identical(other.lastUsedIp, lastUsedIp) ||
+                other.lastUsedIp == lastUsedIp) &&
+            (identical(other.lastUsedUserAgent, lastUsedUserAgent) ||
+                other.lastUsedUserAgent == lastUsedUserAgent) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, id, deviceInfo, lastUsedAt,
+      lastUsedIp, lastUsedUserAgent, createdAt);
+
+  /// Create a copy of DeviceSession
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$DeviceSessionImplCopyWith<_$DeviceSessionImpl> get copyWith =>
+      __$$DeviceSessionImplCopyWithImpl<_$DeviceSessionImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$DeviceSessionImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _DeviceSession implements DeviceSession {
+  const factory _DeviceSession(
+      {required final String id,
+      @JsonKey(name: 'device_info') final String? deviceInfo,
+      @JsonKey(name: 'last_used_at') final String? lastUsedAt,
+      @JsonKey(name: 'last_used_ip') final String? lastUsedIp,
+      @JsonKey(name: 'last_used_user_agent') final String? lastUsedUserAgent,
+      @JsonKey(name: 'created_at')
+      required final String createdAt}) = _$DeviceSessionImpl;
+
+  factory _DeviceSession.fromJson(Map<String, dynamic> json) =
+      _$DeviceSessionImpl.fromJson;
+
+  @override
+  String get id;
+  @override
+  @JsonKey(name: 'device_info')
+  String? get deviceInfo;
+  @override
+  @JsonKey(name: 'last_used_at')
+  String? get lastUsedAt;
+  @override
+  @JsonKey(name: 'last_used_ip')
+  String? get lastUsedIp;
+  @override
+  @JsonKey(name: 'last_used_user_agent')
+  String? get lastUsedUserAgent;
+  @override
+  @JsonKey(name: 'created_at')
+  String get createdAt;
+
+  /// Create a copy of DeviceSession
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$DeviceSessionImplCopyWith<_$DeviceSessionImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
 LoginRequest _$LoginRequestFromJson(Map<String, dynamic> json) {
   return _LoginRequest.fromJson(json);
 }

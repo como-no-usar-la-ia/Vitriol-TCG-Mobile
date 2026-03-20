@@ -66,6 +66,26 @@ Map<String, dynamic> _$$UserStatsResponseImplToJson(
       'total_cards': instance.totalCards,
     };
 
+_$DeviceSessionImpl _$$DeviceSessionImplFromJson(Map<String, dynamic> json) =>
+    _$DeviceSessionImpl(
+      id: json['id'] as String,
+      deviceInfo: json['device_info'] as String?,
+      lastUsedAt: json['last_used_at'] as String?,
+      lastUsedIp: json['last_used_ip'] as String?,
+      lastUsedUserAgent: json['last_used_user_agent'] as String?,
+      createdAt: json['created_at'] as String,
+    );
+
+Map<String, dynamic> _$$DeviceSessionImplToJson(_$DeviceSessionImpl instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'device_info': instance.deviceInfo,
+      'last_used_at': instance.lastUsedAt,
+      'last_used_ip': instance.lastUsedIp,
+      'last_used_user_agent': instance.lastUsedUserAgent,
+      'created_at': instance.createdAt,
+    };
+
 _$LoginRequestImpl _$$LoginRequestImplFromJson(Map<String, dynamic> json) =>
     _$LoginRequestImpl(
       email: json['email'] as String,

@@ -48,6 +48,21 @@ class UserStatsResponse with _$UserStatsResponse {
 }
 
 @freezed
+class DeviceSession with _$DeviceSession {
+  const factory DeviceSession({
+    required String id,
+    @JsonKey(name: 'device_info') String? deviceInfo,
+    @JsonKey(name: 'last_used_at') String? lastUsedAt,
+    @JsonKey(name: 'last_used_ip') String? lastUsedIp,
+    @JsonKey(name: 'last_used_user_agent') String? lastUsedUserAgent,
+    @JsonKey(name: 'created_at') required String createdAt,
+  }) = _DeviceSession;
+
+  factory DeviceSession.fromJson(Map<String, dynamic> json) =>
+      _$DeviceSessionFromJson(json);
+}
+
+@freezed
 class LoginRequest with _$LoginRequest {
   const factory LoginRequest({
     required String email,

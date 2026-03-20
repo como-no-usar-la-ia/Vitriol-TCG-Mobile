@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
-import 'package:mtcg_mobile/services/auth_service.dart';
-import 'package:mtcg_mobile/models/auth.dart';
 import 'package:mtcg_mobile/core/api/api_error.dart';
+import 'package:mtcg_mobile/models/auth.dart';
+import 'package:mtcg_mobile/services/auth_service.dart';
 
 void main() {
   late Dio dio;
@@ -163,6 +163,77 @@ void main() {
 
         // Should not throw
         await authService.logout();
+      });
+    });
+
+    group('getDevices', () {
+      test('returns list of DeviceSession on success', () async {
+        dioAdapter.onGet(
+          '/auth/devices',
+          (server) => server.reply(200, [
+            {
+              'id': 'dev-uuid-1',
+              'device_info': 'Mozilla/5.0 (Android)',
+              'last_used_at': '2026-03-19T10:00:00Z',
+              'last_used_ip': '192.0.2.18',
+              'last_used_user_agent': 'Mozilla/5.0 (Android)',
+              'created_at': '2026-03-01T00:00:00Z',
+            },
+          ]),
+        );
+
+        final result = await authService.getDevices();
+
+        expect(result, isA<List<DeviceSession>>());
+        expect(result.length, 1);
+        expect(result.first.id, 'dev-uuid-1');
+        expect(result.first.deviceInfo, 'Mozilla/5.0 (Android)');
+        expect(result.first.lastUsedIp, '192.0.2.18');
+      });
+
+      test('returns empty list when no active sessions', () async {
+        dioAdapter.onGet(
+          '/auth/devices',
+          (server) => server.reply(200, []),
+        );
+
+        final result = await authService.getDevices();
+
+        expect(result, isEmpty);
+      });
+    });
+
+    group('revokeDevice', () {
+      test('completes successfully on 204', () async {
+        const deviceId = 'dev-uuid-1';
+        dioAdapter.onDelete(
+          '/auth/devices/$deviceId',
+          (server) => server.reply(204, null),
+        );
+
+        await authService.revokeDevice(deviceId);
+      });
+
+      test('throws ApiError on 404 when device not found', () async {
+        const deviceId = 'non-existent-uuid';
+        dioAdapter.onDelete(
+          '/auth/devices/$deviceId',
+          (server) => server.reply(404, {
+            'detail': {
+              'error': 'Session not found',
+              'code': 'session_not_found',
+            },
+          }),
+        );
+
+        expect(
+          () => authService.revokeDevice(deviceId),
+          throwsA(isA<ApiError>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            404,
+          )),
+        );
       });
     });
 
