@@ -165,5 +165,61 @@ void main() {
         await authService.logout();
       });
     });
+
+    group('changePassword', () {
+      test('completes successfully on 204', () async {
+        dioAdapter.onPost(
+          '/auth/change-password',
+          (server) => server.reply(204, null),
+          data: Matchers.any,
+        );
+
+        await authService.changePassword('__REDACTADO_PASSWORD__', '__REDACTADO_OLDPASS1__!');
+      });
+
+      test('throws ApiError on 401 when current password is wrong', () async {
+        dioAdapter.onPost(
+          '/auth/change-password',
+          (server) => server.reply(401, {
+            'detail': {
+              'error': 'Invalid current password',
+              'code': 'AUTH_INVALID_CREDENTIALS',
+            },
+          }),
+          data: Matchers.any,
+        );
+
+        expect(
+          () => authService.changePassword('__REDACTADO_PASSWORD__', '__REDACTADO_OLDPASS1__!'),
+          throwsA(isA<ApiError>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            401,
+          )),
+        );
+      });
+
+      test('throws ApiError on 422 when new password is too __REDACTADO_PASSWORD__', () async {
+        dioAdapter.onPost(
+          '/auth/change-password',
+          (server) => server.reply(422, {
+            'detail': {
+              'error': 'Password too __REDACTADO_PASSWORD__',
+              'code': 'AUTH_WEAK_PASSWORD',
+            },
+          }),
+          data: Matchers.any,
+        );
+
+        expect(
+          () => authService.changePassword('__REDACTADO_PASSWORD__', '__REDACTADO_PASSWORD__'),
+          throwsA(isA<ApiError>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            422,
+          )),
+        );
+      });
+    });
   });
 }

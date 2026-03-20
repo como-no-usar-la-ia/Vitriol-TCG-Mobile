@@ -79,6 +79,20 @@ class AuthService {
     }
   }
 
+  Future<void> changePassword(String currentPassword, String newPassword) async {
+    try {
+      await _dio.post(
+        '/auth/change-password',
+        data: {
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        },
+      );
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
+
   Future<UserStatsResponse> getStats() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/auth/stats');
