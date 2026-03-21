@@ -207,14 +207,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     ref.read(scanNotifierProvider.notifier).startCapture();
 
     try {
-      // Re-enfocar en la barra del nombre antes de capturar y esperar que el AF se asiente
-      try {
-        await controller.setFocusPoint(const Offset(0.5, 0.5));
-        await Future.delayed(const Duration(milliseconds: 300));
-      } catch (_) {
-        // Algunos dispositivos no permiten cambiar el punto de foco durante captura
-      }
-
       final file = await controller.takePicture();
       final raw = await file.readAsBytes();
 
