@@ -181,11 +181,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
       // Configurar auto-focus enfocado en la barra del nombre de la carta (~20% superior)
       await controller.setFocusMode(FocusMode.auto);
-      await controller.setFocusPoint(const Offset(0.5, 0.2));
+      await controller.setFocusPoint(const Offset(0.5, 0.5));
 
       // Exposición automática sin compensación (el +0.5 EV lavaba el texto blanco)
       await controller.setExposureMode(ExposureMode.auto);
-      await controller.setExposurePoint(const Offset(0.5, 0.2));
+      await controller.setExposurePoint(const Offset(0.5, 0.5));
 
       setState(() {
         _cameraController = controller;
@@ -209,7 +209,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     try {
       // Re-enfocar en la barra del nombre antes de capturar y esperar que el AF se asiente
       try {
-        await controller.setFocusPoint(const Offset(0.5, 0.2));
+        await controller.setFocusPoint(const Offset(0.5, 0.5));
         await Future.delayed(const Duration(milliseconds: 300));
       } catch (_) {
         // Algunos dispositivos no permiten cambiar el punto de foco durante captura
@@ -614,8 +614,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     if (controller == null || !controller.value.isInitialized) return;
 
     try {
-      await controller.setFocusPoint(const Offset(0.5, 0.2));
-      await controller.setExposurePoint(const Offset(0.5, 0.2));
+      await controller.setFocusPoint(const Offset(0.5, 0.5));
+      await controller.setExposurePoint(const Offset(0.5, 0.5));
     } catch (_) {
       // Ignorar errores de focus
     }
