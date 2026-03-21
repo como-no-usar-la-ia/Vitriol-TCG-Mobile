@@ -162,7 +162,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
       final controller = CameraController(
         backCamera,
-        ResolutionPreset.veryHigh, // 1080p: preview más nítido al escalar menos
+        ResolutionPreset.ultraHigh, // 4K si el dispositivo lo soporta, fallback automático
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
@@ -179,22 +179,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         name: 'ScanScreen',
       );
 
-      // Configurar auto-focus para texto cercano
+      // Configurar auto-focus enfocado en la barra del nombre de la carta (~20% superior)
       await controller.setFocusMode(FocusMode.auto);
-      await controller.setFocusPoint(const Offset(0.5, 0.5)); // Centro del frame
+      await controller.setFocusPoint(const Offset(0.5, 0.2));
 
-      // Bloquear exposición para evitar cambios bruscos
+      // Exposición automática sin compensación (el +0.5 EV lavaba el texto blanco)
       await controller.setExposureMode(ExposureMode.auto);
-
-      // Compensar exposición para preview más brillante (+0.5 EV)
-      try {
-        final minExposure = await controller.getMinExposureOffset();
-        final maxExposure = await controller.getMaxExposureOffset();
-        final targetOffset = 0.5.clamp(minExposure, maxExposure);
-        await controller.setExposureOffset(targetOffset);
-      } catch (_) {
-        // No todos los dispositivos soportan exposure offset
-      }
+      await controller.setExposurePoint(const Offset(0.5, 0.2));
 
       setState(() {
         _cameraController = controller;
@@ -216,6 +207,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     ref.read(scanNotifierProvider.notifier).startCapture();
 
     try {
+      // Re-enfocar en la barra del nombre antes de capturar y esperar que el AF se asiente
+      try {
+        await controller.setFocusPoint(const Offset(0.5, 0.2));
+        await Future.delayed(const Duration(milliseconds: 300));
+      } catch (_) {
+        // Algunos dispositivos no permiten cambiar el punto de foco durante captura
+      }
+
       final file = await controller.takePicture();
       final raw = await file.readAsBytes();
 
@@ -615,8 +614,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     if (controller == null || !controller.value.isInitialized) return;
 
     try {
-      await controller.setFocusPoint(const Offset(0.5, 0.5));
-      await controller.setExposurePoint(const Offset(0.5, 0.5));
+      await controller.setFocusPoint(const Offset(0.5, 0.2));
+      await controller.setExposurePoint(const Offset(0.5, 0.2));
     } catch (_) {
       // Ignorar errores de focus
     }
