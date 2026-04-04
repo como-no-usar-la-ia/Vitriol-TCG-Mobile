@@ -135,12 +135,29 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
           .getCardVersions(card.name);
       if (mounted) {
         final collectorNum = widget.ocrResult.setInfo?.collectorNumber;
+        final setCode = widget.ocrResult.setInfo?.setCode;
         CardVersion? autoVersion;
+
+        // 1. Filtrar por número de colección (más específico)
         if (collectorNum != null && versions.isNotEmpty) {
           final matches =
               versions.where((v) => v.collectorNumber == collectorNum).toList();
           if (matches.length == 1) autoVersion = matches.first;
         }
+
+        // 2. Si no matcheó por número, filtrar por set
+        if (autoVersion == null && setCode != null && versions.isNotEmpty) {
+          final matches = versions
+              .where((v) => v.setCode.toLowerCase() == setCode.toLowerCase())
+              .toList();
+          if (matches.length == 1) autoVersion = matches.first;
+        }
+
+        // 3. Si solo hay una versión disponible, seleccionarla directamente
+        if (autoVersion == null && versions.length == 1) {
+          autoVersion = versions.first;
+        }
+
         setState(() {
           _versions = versions;
           _selectedVersion =

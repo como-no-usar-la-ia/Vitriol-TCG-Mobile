@@ -57,7 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Icon(Icons.style, size: 64, color: colorScheme.primary),
                 const SizedBox(height: 16),
                 Text(
-                  'Magic TCG',
+                  'Vitriol TCG',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,

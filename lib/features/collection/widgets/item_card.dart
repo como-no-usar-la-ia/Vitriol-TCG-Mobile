@@ -6,72 +6,80 @@ import '../../../models/library.dart';
 import 'condition_badge.dart';
 
 class ItemCard extends StatelessWidget {
-  final LibraryItem item;
+  final List<LibraryItem> items;
   final VoidCallback? onDelete;
   final VoidCallback? onTap;
 
   const ItemCard({
     super.key,
-    required this.item,
+    required this.items,
     this.onDelete,
     this.onTap,
   });
 
-  /// Fixed height for the card (image + info section)
   static const double cardHeight = 230.0;
+
+  LibraryItem get _first => items.first;
+  bool get _hasFoil => items.any((i) => i.isFoil);
 
   @override
   Widget build(BuildContext context) {
-    return Dismissible(
-      key: ValueKey(item.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.error,
-          borderRadius: BorderRadius.circular(12),
+    final card = Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: Theme.of(context).colorScheme.outlineVariant,
+          width: 1,
         ),
-        child: const Icon(Icons.delete, color: Colors.white),
       ),
-      confirmDismiss: (_) => _confirmDelete(context),
-      onDismissed: (_) => onDelete?.call(),
-      child: Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant,
-            width: 1,
-          ),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            height: cardHeight,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Image section - fixed height (like h-44 in Svelte)
-                SizedBox(
-                  height: 150,
-                  child: _CardImage(
-                    imageUri: item.imageUri,
-                    isFoil: item.isFoil,
-                  ),
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: cardHeight,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 150,
+                child: _CardImage(
+                  imageUri: _first.imageUri,
+                  isFoil: _hasFoil,
+                  copiesCount: items.length,
                 ),
-                // Info section - translucent with backdrop blur
-                Expanded(
-                  child: _CardInfo(item: item),
-                ),
-              ],
-            ),
+              ),
+              Expanded(
+                child: _CardInfo(items: items),
+              ),
+            ],
           ),
         ),
       ),
     );
+
+    // Solo habilitar swipe-to-delete para ítems únicos (sin variantes)
+    if (items.length == 1 && onDelete != null) {
+      return Dismissible(
+        key: ValueKey(_first.id),
+        direction: DismissDirection.endToStart,
+        background: Container(
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: 16),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.error,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.delete, color: Colors.white),
+        ),
+        confirmDismiss: (_) => _confirmDelete(context),
+        onDismissed: (_) => onDelete?.call(),
+        child: card,
+      );
+    }
+
+    return card;
   }
 
   Future<bool?> _confirmDelete(BuildContext context) {
@@ -80,7 +88,7 @@ class ItemCard extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Eliminar carta'),
-        content: Text('¿Eliminar "${item.cardName}" de tu colección?'),
+        content: Text('¿Eliminar "${_first.cardName}" de tu colección?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -102,10 +110,12 @@ class ItemCard extends StatelessWidget {
 class _CardImage extends StatelessWidget {
   final String? imageUri;
   final bool isFoil;
+  final int copiesCount;
 
   const _CardImage({
     required this.imageUri,
     required this.isFoil,
+    required this.copiesCount,
   });
 
   @override
@@ -115,12 +125,11 @@ class _CardImage extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Image
         imageUri != null && imageUri!.isNotEmpty
             ? CachedNetworkImage(
                 imageUrl: imageUri!,
                 fit: BoxFit.cover,
-                alignment: const Alignment(0, -0.5), // Show top part (artwork)
+                alignment: const Alignment(0, -0.5),
                 placeholder: (_, __) => Container(
                   color: scheme.surfaceContainerHighest,
                   child: const Center(
@@ -144,7 +153,7 @@ class _CardImage extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-        // Gradient fade at bottom (like bg-gradient-to-t from-surface-800)
+        // Gradient fade al fondo
         Positioned(
           bottom: 0,
           left: 0,
@@ -163,7 +172,28 @@ class _CardImage extends StatelessWidget {
             ),
           ),
         ),
-        // Foil badge (like bg-yellow-500/20)
+        // Badge de variantes (si hay más de 1)
+        if (copiesCount > 1)
+          Positioned(
+            top: 8,
+            left: 8,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              decoration: BoxDecoration(
+                color: scheme.primary.withOpacity(0.85),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                '$copiesCount',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: scheme.onPrimary,
+                ),
+              ),
+            ),
+          ),
+        // Foil badge
         if (isFoil)
           Positioned(
             top: 8,
@@ -197,16 +227,39 @@ class _CardImage extends StatelessWidget {
 }
 
 class _CardInfo extends StatelessWidget {
-  final LibraryItem item;
+  final List<LibraryItem> items;
 
-  const _CardInfo({required this.item});
+  const _CardInfo({required this.items});
+
+  LibraryItem get _first => items.first;
+  int get _totalQuantity => items.fold(0, (sum, i) => sum + i.quantity);
+
+  Set<String> get _languages => {
+        for (final i in items) (i.language?.toUpperCase() ?? 'EN'),
+      };
+
+  String? get _locationLabel {
+    final locations = items
+        .map((i) => i.deckName ?? i.locationName)
+        .where((l) => l != null)
+        .toSet();
+    if (locations.isEmpty) return null;
+    if (locations.length == 1) return locations.first;
+    return '${locations.length} ubicaciones';
+  }
+
+  IconData get _locationIcon {
+    if (items.length == 1 && _first.deckName != null) {
+      return Icons.layers_outlined;
+    }
+    return Icons.folder_outlined;
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    // backdrop-blur effect
     return ClipRRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
@@ -219,9 +272,8 @@ class _CardInfo extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Card name
               Text(
-                item.cardName,
+                _first.cardName,
                 style: textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                   fontSize: 12,
@@ -229,43 +281,49 @@ class _CardInfo extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-
-              // Info row: quantity + condition
               Row(
                 children: [
                   Text(
-                    'x${item.quantity}',
+                    'x$_totalQuantity',
                     style: textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.w500,
                       fontSize: 11,
                     ),
                   ),
-                  if (item.condition != null) ...[
+                  if (items.length == 1) ...[
+                    if (_first.condition != null) ...[
+                      const SizedBox(width: 6),
+                      ConditionBadge(condition: _first.condition!),
+                    ],
+                    if (_first.isFoil) ...[
+                      const SizedBox(width: 4),
+                      const Icon(Icons.auto_awesome,
+                          size: 10, color: Colors.amber),
+                    ],
+                  ] else ...[
                     const SizedBox(width: 6),
-                    ConditionBadge(condition: item.condition!),
-                  ],
-                  if (item.isFoil) ...[
-                    const SizedBox(width: 4),
-                    const Icon(Icons.auto_awesome, size: 10, color: Colors.amber),
+                    Text(
+                      _languages.join(' · '),
+                      style: textTheme.labelSmall?.copyWith(
+                        fontSize: 10,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ],
               ),
-
-              // Location / deck row
-              if (item.deckName != null || item.locationName != null)
+              if (_locationLabel != null)
                 Row(
                   children: [
                     Icon(
-                      item.deckName != null
-                          ? Icons.layers_outlined
-                          : Icons.folder_outlined,
+                      _locationIcon,
                       size: 11,
                       color: scheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 3),
                     Expanded(
                       child: Text(
-                        item.deckName ?? item.locationName!,
+                        _locationLabel!,
                         style: textTheme.labelSmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                           fontSize: 10,
@@ -282,5 +340,4 @@ class _CardInfo extends StatelessWidget {
       ),
     );
   }
-
 }

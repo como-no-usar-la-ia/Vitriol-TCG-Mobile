@@ -100,11 +100,16 @@ class FakeAuthService extends AuthService {
 class FakeLibraryService extends LibraryService {
   LibraryItemListResponse? _stubGetItemsResponse;
   Object? _stubGetItemsError;
+  // Error lanzado solo cuando search != null (simula fallo de red en búsqueda)
+  Object? _stubSearchError;
   Completer<void>? _getItemsCompleter;
 
   LibraryStats? _stubStats;
   List<Location>? _stubLocations;
   Object? _stubDeleteError;
+
+  /// Registra todos los valores de `search` pasados a getItems().
+  final List<String?> searchCalls = [];
 
   FakeLibraryService() : super(_createMockDio());
 
@@ -120,6 +125,11 @@ class FakeLibraryService extends LibraryService {
   void stubGetItemsError(Object error) {
     _stubGetItemsError = error;
     _stubGetItemsResponse = null;
+  }
+
+  /// Stub que solo falla cuando se pasa un search query (simula offline durante búsqueda).
+  void stubSearchError(Object error) {
+    _stubSearchError = error;
   }
 
   void stubGetItemsPending() {
@@ -145,10 +155,12 @@ class FakeLibraryService extends LibraryService {
   void reset() {
     _stubGetItemsResponse = null;
     _stubGetItemsError = null;
+    _stubSearchError = null;
     _getItemsCompleter = null;
     _stubStats = null;
     _stubLocations = null;
     _stubDeleteError = null;
+    searchCalls.clear();
   }
 
   @override
@@ -160,10 +172,14 @@ class FakeLibraryService extends LibraryService {
     bool? isFoil,
     String? locationId,
   }) async {
+    searchCalls.add(search);
     if (_getItemsCompleter != null && !_getItemsCompleter!.isCompleted) {
       await _getItemsCompleter!.future;
     }
     if (_stubGetItemsError != null) throw _stubGetItemsError!;
+    if (search != null && search.isNotEmpty && _stubSearchError != null) {
+      throw _stubSearchError!;
+    }
     if (_stubGetItemsResponse != null) return _stubGetItemsResponse!;
     // Default empty response
     return const LibraryItemListResponse(items: [], total: 0, page: 1, limit: 20);

@@ -10,6 +10,7 @@ class StubLibraryService extends Fake implements LibraryService {
   Exception? _itemsError;
   LibraryStats? _statsResult;
   List<Location>? _locationsResult;
+  final List<String?> searchCalls = [];
 
   void stubGetItems(LibraryItemListResponse r) => _itemsResult = r;
   void stubGetItemsError(Exception e) => _itemsError = e;
@@ -25,6 +26,7 @@ class StubLibraryService extends Fake implements LibraryService {
     bool? isFoil,
     String? locationId,
   }) async {
+    searchCalls.add(search);
     if (_itemsError != null) throw _itemsError!;
     return _itemsResult!;
   }
@@ -328,6 +330,54 @@ void main() {
         await notifier.loadStats();
 
         expect(notifier.state.stats, isNull);
+      });
+    });
+
+    group('clearSearch', () {
+      test('resets searchQuery a string vacío', () async {
+        stubService.stubGetItems(LibraryItemListResponse(
+          items: [item1],
+          total: 1,
+          page: 1,
+          limit: 20,
+        ));
+        await notifier.loadFirstPage(search: 'bolt');
+        expect(notifier.state.searchQuery, 'bolt');
+
+        notifier.clearSearch();
+
+        expect(notifier.state.searchQuery, '');
+      });
+
+      test('setea items vacíos e isLoading true', () async {
+        stubService.stubGetItems(LibraryItemListResponse(
+          items: [item1, item2],
+          total: 2,
+          page: 1,
+          limit: 20,
+        ));
+        await notifier.loadFirstPage();
+        expect(notifier.state.items, isNotEmpty);
+
+        notifier.clearSearch();
+
+        expect(notifier.state.items, isEmpty);
+        expect(notifier.state.isLoading, isTrue);
+      });
+
+      test('no dispara una nueva carga al API', () async {
+        stubService.stubGetItems(LibraryItemListResponse(
+          items: [item1],
+          total: 1,
+          page: 1,
+          limit: 20,
+        ));
+        await notifier.loadFirstPage();
+        final callsBefore = stubService.searchCalls.length;
+
+        notifier.clearSearch();
+
+        expect(stubService.searchCalls.length, callsBefore); // sin llamada extra
       });
     });
   });
