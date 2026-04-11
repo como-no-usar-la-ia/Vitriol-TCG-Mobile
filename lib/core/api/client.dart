@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/token_storage.dart';
 import '../config/app_config.dart';
@@ -19,7 +20,6 @@ final dioProvider = Provider<Dio>((ref) {
       receiveTimeout: const Duration(seconds: 30),
       headers: {
         'Content-Type': 'application/json',
-        'ngrok-skip-browser-warning': 'true',
       },
     ),
   );
@@ -70,7 +70,8 @@ ApiError parseDioError(DioException err) {
       errorMessage = response.statusMessage ?? 'Error desconocido';
       errorCode = 'UNKNOWN_ERROR';
     }
-  } catch (_) {
+  } catch (e) {
+    debugPrint('[ApiError] Error parseando respuesta de error: $e');
     errorMessage = response.statusMessage ?? 'Error desconocido';
     errorCode = 'UNKNOWN_ERROR';
   }

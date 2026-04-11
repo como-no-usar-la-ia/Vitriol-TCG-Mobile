@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/api_error.dart';
 import '../core/api/client.dart';
 import '../models/search.dart';
 
@@ -14,7 +15,8 @@ class SearchService {
         '/search/names',
         queryParameters: {'q': query, 'limit': limit},
       );
-      final items = response.data!['items'] as List<dynamic>;
+      final data = response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0));
+      final items = data['items'] as List<dynamic>;
       return items
           .map((e) => CardSearchResult.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -29,7 +31,8 @@ class SearchService {
         '/search/versions',
         queryParameters: {'name': name},
       );
-      final items = response.data!['versions'] as List<dynamic>;
+      final data = response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0));
+      final items = data['versions'] as List<dynamic>;
       return items
           .map((e) => CardVersion.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -50,7 +53,9 @@ class SearchService {
         '/search/semantic',
         queryParameters: params,
       );
-      return SemanticSearchResponse.fromJson(response.data!);
+      return SemanticSearchResponse.fromJson(
+        response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -73,7 +78,9 @@ class SearchService {
           'min_similarity': minSimilarity,
         },
       );
-      return HybridSearchResponse.fromJson(response.data!);
+      return HybridSearchResponse.fromJson(
+        response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -93,7 +100,9 @@ class SearchService {
           'collector_number': collectorNumber,
         },
       );
-      return CardVersion.fromJson(response.data!);
+      return CardVersion.fromJson(
+        response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) return null;
       throw parseDioError(e);
@@ -112,7 +121,9 @@ class SearchService {
         '/search/my-collection',
         queryParameters: params,
       );
-      return CollectionSearchResponse.fromJson(response.data!);
+      return CollectionSearchResponse.fromJson(
+        response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }

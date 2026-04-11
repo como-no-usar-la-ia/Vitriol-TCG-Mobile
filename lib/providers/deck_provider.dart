@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../models/deck.dart';
+import '../models/deck_analysis.dart';
+import '../models/deck_card.dart';
+import '../models/deck_suggestions.dart';
+import '../models/deck_validation.dart';
 import '../services/deck_service.dart';
 
 part 'deck_provider.freezed.dart';
@@ -50,6 +54,64 @@ class DeckNotifier extends StateNotifier<DeckState> {
   Future<void> toggleShowArchived() async {
     state = state.copyWith(showArchived: !state.showArchived);
     await loadAll();
+  }
+
+  // ========== Card-level ==========
+
+  Future<DeckCardListResponse> loadDeckCards(String deckId, {int limit = 200}) {
+    return _service.getDeckCards(deckId, limit: limit);
+  }
+
+  Future<DeckCard> addDeckCard(String deckId, DeckCardCreateRequest req) {
+    return _service.addDeckCard(deckId, req);
+  }
+
+  Future<DeckCard> updateDeckCard(
+    String deckId,
+    String cardId,
+    DeckCardUpdateRequest req,
+  ) {
+    return _service.updateDeckCard(deckId, cardId, req);
+  }
+
+  Future<void> deleteDeckCard(String deckId, String cardId) {
+    return _service.deleteDeckCard(deckId, cardId);
+  }
+
+  // ========== Analysis ==========
+
+  Future<DeckStats> getDeckStats(String deckId) {
+    return _service.getDeckStats(deckId);
+  }
+
+  Future<DeckAnalysis> analyzeDeck(String deckId) {
+    return _service.analyzeDeck(deckId);
+  }
+
+  Future<DeckValidation> validateDeck(String deckId, String format) {
+    return _service.validateDeck(deckId, format);
+  }
+
+  Future<DeckSuggestions> getDeckSuggestions(String deckId) {
+    return _service.getDeckSuggestions(deckId);
+  }
+
+  // ========== Proxy PDF ==========
+
+  Future<List<int>> downloadProxyPdf(String deckId, {bool includeSideboard = false}) {
+    return _service.downloadProxyPdf(deckId, includeSideboard: includeSideboard);
+  }
+
+  // ========== Legality ==========
+
+  Future<Map<String, String>> getCardLegality(String gameCode, String cardName) {
+    return _service.getCardLegality(gameCode, cardName);
+  }
+
+  // ========== Location-filtered ==========
+
+  Future<List<Deck>> getDecksForLocation(String locationId) {
+    return _service.getDecks(locationId: locationId);
   }
 }
 

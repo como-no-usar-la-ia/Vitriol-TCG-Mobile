@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -157,8 +158,8 @@ class ImportNotifier extends StateNotifier<ImportState> {
         onError: (_) => _disconnectWebSocket(),
         onDone: () => _disconnectWebSocket(),
       );
-    } catch (_) {
-      // WebSocket opcional — el usuario puede refrescar manualmente
+    } catch (e) {
+      debugPrint('[ImportProvider] Error en WebSocket: $e');
     }
   }
 
@@ -175,8 +176,8 @@ class ImportNotifier extends StateNotifier<ImportState> {
         _disconnectWebSocket();
         state = state.copyWith(step: ImportStep.done);
       }
-    } catch (_) {
-      // Ignorar mensajes no parseables
+    } catch (e) {
+      debugPrint('[ImportProvider] Error parseando mensaje WS: $e');
     }
   }
 
@@ -199,8 +200,8 @@ class ImportNotifier extends StateNotifier<ImportState> {
       if (status.status == 'done' || status.status == 'failed') {
         state = state.copyWith(step: ImportStep.done);
       }
-    } catch (_) {
-      // Ignorar errores de polling
+    } catch (e) {
+      debugPrint('[ImportProvider] Error en polling: $e');
     }
   }
 

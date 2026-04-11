@@ -3,9 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../models/deck.dart';
 import '../../models/library.dart';
+import '../../providers/deck_provider.dart';
 import '../../providers/location_provider.dart';
-import '../../services/deck_service.dart';
-import '../../services/location_service.dart';
 import '../shared/widgets/error_snackbar.dart';
 import 'widgets/location_form_sheet.dart';
 
@@ -176,8 +175,8 @@ class _LocationItemsListState extends ConsumerState<_LocationItemsList> {
     });
     try {
       final results = await Future.wait([
-        ref.read(locationServiceProvider).getLocationItems(widget.locationId),
-        ref.read(deckServiceProvider).getDecks(locationId: widget.locationId),
+        ref.read(locationNotifierProvider.notifier).getLocationItems(widget.locationId),
+        ref.read(deckNotifierProvider.notifier).getDecksForLocation(widget.locationId),
       ]);
       if (mounted) {
         setState(() {

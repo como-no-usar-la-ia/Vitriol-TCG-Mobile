@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/api_error.dart';
 import '../core/api/client.dart';
 import '../models/ocr.dart';
 
@@ -28,7 +30,7 @@ class OcrService {
         data: body,
         options: Options(receiveTimeout: const Duration(seconds: 90)),
       );
-      return OcrResponse.fromJson(response.data!);
+      return OcrResponse.fromJson(response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -38,7 +40,8 @@ class OcrService {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/ocr/health');
       return response.statusCode == 200;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[OcrService] Health check falló: $e');
       return false;
     }
   }

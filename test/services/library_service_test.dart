@@ -137,7 +137,7 @@ void main() {
           'condition': 'lightly_played',
         };
 
-        dioAdapter.onPatch(
+        dioAdapter.onPut(
           '/library/items/li1',
           (server) => server.reply(200, updatedJson),
           data: Matchers.any,

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/ocr.dart';
 import '../../../models/search.dart';
 import '../../../providers/scan_provider.dart';
-import '../../../services/search_service.dart';
+import '../../../providers/search_provider.dart';
 import '../../shared/widgets/card_image_viewer.dart';
 import '../../shared/widgets/error_snackbar.dart';
 import 'card_match_list.dart';
@@ -77,7 +77,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
   Future<void> _tryExactMatch(String setCode, String collectorNumber) async {
     try {
       final version = await ref
-          .read(searchServiceProvider)
+          .read(searchNotifierProvider.notifier)
           .getCardBySet(setCode, collectorNumber);
       if (version != null && mounted) {
         setState(() {
@@ -86,8 +86,8 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
         });
         return;
       }
-    } catch (_) {
-      // Si falla, caer al flujo normal de búsqueda
+    } catch (e) {
+      debugPrint('[ScanResult] Error buscando match exacto: $e');
     }
     // Exact match fallido → buscar por nombre
     final query = widget.ocrResult.canonicalName ?? widget.ocrResult.text;
@@ -99,7 +99,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
     setState(() => _isSearching = true);
     try {
       final results = await ref
-          .read(searchServiceProvider)
+          .read(searchNotifierProvider.notifier)
           .getCardNames(query, limit: 10);
       if (mounted) {
         setState(() => _searchResults = results);
@@ -131,7 +131,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
     });
     try {
       final versions = await ref
-          .read(searchServiceProvider)
+          .read(searchNotifierProvider.notifier)
           .getCardVersions(card.name);
       if (mounted) {
         final collectorNum = widget.ocrResult.setInfo?.collectorNumber;
@@ -166,7 +166,8 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
           if (autoVersion != null) _view = _SheetView.quickAdd;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ScanResult] Error obteniendo versiones: $e');
       if (mounted) setState(() => _isLoadingVersions = false);
     }
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../models/library.dart';
@@ -226,8 +227,8 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
           state = state.copyWith(items: newItems, total: result.total);
         }
       }
-    } catch (_) {
-      // Silent fail for background refresh
+    } catch (e) {
+      debugPrint('[LibraryProvider] Error en background refresh: $e');
     }
   }
 
@@ -298,8 +299,8 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
     try {
       final locations = await _service.getLocations();
       state = state.copyWith(locations: locations);
-    } catch (_) {
-      // Non-critical, ignore errors
+    } catch (e) {
+      debugPrint('[LibraryProvider] Error cargando stats: $e');
     }
   }
 
@@ -307,8 +308,8 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
     try {
       final stats = await _service.getStats();
       state = state.copyWith(stats: stats);
-    } catch (_) {
-      // Non-critical, ignore errors
+    } catch (e) {
+      debugPrint('[LibraryProvider] Error cargando stats (sliding window): $e');
     }
   }
 

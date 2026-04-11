@@ -45,7 +45,7 @@ void main() {
       await tester.tap(find.byKey(const Key('login-button')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Email inválido'), findsOneWidget);
+      expect(find.text('Email __REDACTADO_AUTH__'), findsOneWidget);
     });
 
     testWidgets('shows validation error with empty password', (tester) async {

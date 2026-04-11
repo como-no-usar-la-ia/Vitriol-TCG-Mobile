@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../services/auth_service.dart';
+import '../../core/validators/validators.dart';
+import '../../providers/auth_provider.dart';
 import '../shared/widgets/error_snackbar.dart';
+import '../shared/widgets/password_checklist.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -24,12 +26,11 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   bool _obscureConfirm = true;
   bool _isLoading = false;
 
-  bool get _hasMinLength => _newController.text.length >= 8;
-  bool get _hasUppercase => _newController.text.contains(RegExp(r'[A-Z]'));
-  bool get _hasLowercase => _newController.text.contains(RegExp(r'[a-z]'));
-  bool get _hasDigit => _newController.text.contains(RegExp(r'\d'));
-  bool get _newPasswordValid =>
-      _hasMinLength && _hasUppercase && _hasLowercase && _hasDigit;
+  bool get _hasMinLength => PasswordValidator.hasMinLength(_newController.text);
+  bool get _hasUppercase => PasswordValidator.hasUppercase(_newController.text);
+  bool get _hasLowercase => PasswordValidator.hasLowercase(_newController.text);
+  bool get _hasDigit => PasswordValidator.hasDigit(_newController.text);
+  bool get _newPasswordValid => PasswordValidator.isValid(_newController.text);
 
   @override
   void initState() {
@@ -51,7 +52,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
     setState(() => _isLoading = true);
     try {
-      await ref.read(authServiceProvider).changePassword(
+      await ref.read(authNotifierProvider.notifier).changePassword(
             _currentController.text,
             _newController.text,
           );
@@ -126,7 +127,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 ),
                 if (newPasswordTyped) ...[
                   const SizedBox(height: 12),
-                  _PasswordChecklist(
+                  PasswordChecklist(
                     hasMinLength: _hasMinLength,
                     hasUppercase: _hasUppercase,
                     hasLowercase: _hasLowercase,
@@ -175,69 +176,6 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PasswordChecklist extends StatelessWidget {
-  final bool hasMinLength;
-  final bool hasUppercase;
-  final bool hasLowercase;
-  final bool hasDigit;
-
-  const _PasswordChecklist({
-    required this.hasMinLength,
-    required this.hasUppercase,
-    required this.hasLowercase,
-    required this.hasDigit,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _RequirementRow(met: hasMinLength, label: 'Mínimo 8 caracteres'),
-          _RequirementRow(met: hasUppercase, label: 'Una letra mayúscula'),
-          _RequirementRow(met: hasLowercase, label: 'Una letra minúscula'),
-          _RequirementRow(met: hasDigit, label: 'Un número'),
-        ],
-      ),
-    );
-  }
-}
-
-class _RequirementRow extends StatelessWidget {
-  final bool met;
-  final String label;
-
-  const _RequirementRow({required this.met, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = met
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).colorScheme.onSurfaceVariant;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Icon(
-            met ? Icons.check_circle : Icons.radio_button_unchecked,
-            size: 16,
-            color: color,
-          ),
-          const SizedBox(width: 8),
-          Text(label, style: TextStyle(fontSize: 13, color: color)),
-        ],
       ),
     );
   }

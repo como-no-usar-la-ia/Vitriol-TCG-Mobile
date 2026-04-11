@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/api_error.dart';
 import '../core/api/client.dart';
 import '../models/library.dart';
 
@@ -37,7 +38,11 @@ class LocationService {
         '/library/locations',
         data: body,
       );
-      return Location.fromJson(response.data!);
+      return Location.fromJson(
+        response.data ??
+            (throw const ApiError(
+                message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -58,7 +63,11 @@ class LocationService {
         '/library/locations/$id',
         data: body,
       );
-      return Location.fromJson(response.data!);
+      return Location.fromJson(
+        response.data ??
+            (throw const ApiError(
+                message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -82,7 +91,11 @@ class LocationService {
         '/library/locations/$locationId/items',
         queryParameters: {'page': page, 'limit': limit},
       );
-      return LibraryItemListResponse.fromJson(response.data!);
+      return LibraryItemListResponse.fromJson(
+        response.data ??
+            (throw const ApiError(
+                message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }

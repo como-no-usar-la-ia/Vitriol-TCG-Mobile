@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
@@ -18,7 +19,8 @@ class LibraryCacheService {
   /// Initializes the cache service.
   /// Must be called before any other methods.
   /// If [customPath] is provided, uses that instead of app documents dir.
-  Future<void> init({String? customPath}) async {
+  /// If [testCipher] is provided, skips secure storage (para tests).
+  Future<void> init({String? customPath, HiveAesCipher? testCipher}) async {
     if (_initialized) return;
 
     if (!Hive.isAdapterRegistered(0)) {
@@ -32,13 +34,14 @@ class LibraryCacheService {
       Hive.init(appDocDir.path);
     }
 
-    final cipher = await _getOrCreateCipher();
+    final cipher = testCipher ?? await _getOrCreateCipher();
 
     // Si la box existía sin cifrar, borrarla y empezar de cero (es cache — pérdida aceptable)
     try {
       _box = await Hive.openBox<CachedLibraryItem>(_boxName,
           encryptionCipher: cipher);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[LibraryCache] Error abriendo box cifrado, recreando: $e');
       await Hive.deleteBoxFromDisk(_boxName);
       _box = await Hive.openBox<CachedLibraryItem>(_boxName,
           encryptionCipher: cipher);

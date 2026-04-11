@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/validators/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../shared/widgets/error_snackbar.dart';
 
@@ -85,8 +86,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   validator: (v) {
                     if (v == null || v.isEmpty) return 'Email __REDACTADO_AUTH__';
-                    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-                    return emailRegex.hasMatch(v) ? null : 'Email inválido';
+                    return EmailValidator.isValid(v) ? null : 'Email inválido';
                   },
                 ),
                 const SizedBox(height: 16),

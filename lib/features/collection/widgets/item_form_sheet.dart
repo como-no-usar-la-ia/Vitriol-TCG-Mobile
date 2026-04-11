@@ -3,11 +3,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/constants/card_constants.dart';
 import '../../../models/library.dart';
 import '../../../models/search.dart';
 import '../../../providers/deck_provider.dart';
 import '../../../providers/library_provider.dart';
-import '../../../services/search_service.dart';
+import '../../../providers/search_provider.dart';
 import '../../shared/widgets/card_image_viewer.dart';
 import '../../shared/widgets/error_snackbar.dart';
 
@@ -52,30 +53,9 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
   String? _deckId;
   bool _isSaving = false;
 
-  static const _conditions = [
-    (null, 'Sin especificar'),
-    ('mint', 'Mint'),
-    ('near_mint', 'Near Mint'),
-    ('lightly_played', 'Lightly Played'),
-    ('played', 'Mod. Played'),
-    ('heavily_played', 'Heavily Played'),
-    ('damaged', 'Damaged'),
-  ];
+  static const _conditions = cardConditions;
 
-  static const _languages = [
-    (null, 'Sin especificar'),
-    ('en', 'Inglés'),
-    ('es', 'Español'),
-    ('fr', 'Francés'),
-    ('de', 'Alemán'),
-    ('it', 'Italiano'),
-    ('pt', 'Portugués'),
-    ('ja', 'Japonés'),
-    ('ko', 'Coreano'),
-    ('ru', 'Ruso'),
-    ('zhs', 'Chino Simplificado'),
-    ('zht', 'Chino Tradicional'),
-  ];
+  static const _languages = cardLanguages;
 
   @override
   void initState() {
@@ -108,7 +88,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
   Future<void> _loadEditVersions(String cardName, String currentCatalogId) async {
     setState(() => _isLoadingVersions = true);
     try {
-      final versions = await ref.read(searchServiceProvider).getCardVersions(cardName);
+      final versions = await ref.read(searchNotifierProvider.notifier).getCardVersions(cardName);
       if (mounted) {
         final current = versions.where((v) => v.id == currentCatalogId).firstOrNull
             ?? (versions.isNotEmpty ? versions.first : null);
@@ -118,7 +98,8 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           _isLoadingVersions = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ItemForm] Error cargando versión: $e');
       if (mounted) setState(() => _isLoadingVersions = false);
     }
   }
@@ -133,10 +114,11 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
       setState(() => _isSearching = true);
       try {
         final results = await ref
-            .read(searchServiceProvider)
+            .read(searchNotifierProvider.notifier)
             .getCardNames(query, limit: 10);
         if (mounted) setState(() => _searchResults = results);
-      } catch (_) {
+      } catch (e) {
+        debugPrint('[ItemForm] Error buscando cartas: $e');
         if (mounted) setState(() => _searchResults = []);
       } finally {
         if (mounted) setState(() => _isSearching = false);
@@ -155,7 +137,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     });
     try {
       final versions =
-          await ref.read(searchServiceProvider).getCardVersions(card.name);
+          await ref.read(searchNotifierProvider.notifier).getCardVersions(card.name);
       if (mounted) {
         setState(() {
           _versions = versions;
@@ -163,7 +145,8 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
           _isLoadingVersions = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ItemForm] Error obteniendo versiones: $e');
       if (mounted) setState(() => _isLoadingVersions = false);
     }
   }

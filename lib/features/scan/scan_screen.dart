@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -596,8 +597,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     try {
       await controller.setFlashMode(nextMode);
       setState(() => _flashMode = nextMode);
-    } catch (_) {
-      // No todos los dispositivos soportan todos los modos de flash
+    } catch (e) {
+      debugPrint('[Scan] Error procesando OCR: $e');
     }
   }
 
@@ -608,8 +609,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     try {
       await controller.setFocusPoint(const Offset(0.5, 0.5));
       await controller.setExposurePoint(const Offset(0.5, 0.5));
-    } catch (_) {
-      // Ignorar errores de focus
+    } catch (e) {
+      debugPrint('[Scan] Error en procesamiento: $e');
     }
   }
 

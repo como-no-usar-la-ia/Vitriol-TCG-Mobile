@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/constants/card_constants.dart';
 import '../../../providers/library_provider.dart';
 
 class CollectionFiltersSheet extends ConsumerStatefulWidget {
@@ -16,14 +17,8 @@ class _CollectionFiltersSheetState
   bool? _foil;
   String? _locationId;
 
-  static const _conditions = [
-    ('mint', 'Mint'),
-    ('near_mint', 'Near Mint'),
-    ('lightly_played', 'Lightly Played'),
-    ('played', 'Mod. Played'),
-    ('heavily_played', 'Heavily Played'),
-    ('damaged', 'Damaged'),
-  ];
+  // Usa constantes compartidas en vez de lista local
+  static const _conditions = cardConditionsForFilter;
 
   @override
   void initState() {

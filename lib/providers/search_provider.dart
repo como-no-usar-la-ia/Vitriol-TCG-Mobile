@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../models/game.dart';
@@ -35,8 +36,8 @@ class SearchNotifier extends StateNotifier<SearchState> {
     try {
       final games = await _gameService.getGames();
       state = state.copyWith(games: games);
-    } catch (_) {
-      // Non-critical
+    } catch (e) {
+      debugPrint('[SearchProvider] Error cargando juegos: $e');
     }
   }
 
@@ -76,6 +77,20 @@ class SearchNotifier extends StateNotifier<SearchState> {
       hasSearched: false,
       error: null,
     );
+  }
+
+  // ========== Búsquedas puntuales (sin estado) ==========
+
+  Future<List<CardSearchResult>> getCardNames(String query, {int limit = 10}) {
+    return _searchService.getCardNames(query, limit: limit);
+  }
+
+  Future<List<CardVersion>> getCardVersions(String name) {
+    return _searchService.getCardVersions(name);
+  }
+
+  Future<CardVersion?> getCardBySet(String setCode, String collectorNumber) {
+    return _searchService.getCardBySet(setCode, collectorNumber);
   }
 
   Future<void> _doSearch() async {

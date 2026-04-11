@@ -6,6 +6,7 @@ import '../../models/search.dart';
 import '../../providers/search_provider.dart';
 import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/card_image_viewer.dart';
+import '../shared/widgets/similarity_badge.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -199,38 +200,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 }
 
-class _SimilarityBadge extends StatelessWidget {
-  final double similarity;
-
-  const _SimilarityBadge({required this.similarity});
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color;
-    if (similarity >= 0.8) {
-      color = Colors.green.shade600;
-    } else if (similarity >= 0.6) {
-      color = Colors.orange.shade600;
-    } else {
-      color = Theme.of(context).colorScheme.onSurfaceVariant;
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withAlpha(30),
-        border: Border.all(color: color, width: 1),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        '${(similarity * 100).round()}%',
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
-      ),
-    );
-  }
+class _SimilarityBadge extends SimilarityBadge {
+  const _SimilarityBadge({required super.similarity});
 }
 
 class _SourceBadge extends StatelessWidget {

@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mtcg_mobile/models/cached_library_item.dart';
 import 'package:mtcg_mobile/models/library.dart';
 import 'package:mtcg_mobile/services/library_cache_service.dart';
@@ -14,14 +16,17 @@ void main() {
     // Create temp directory for test Hive storage
     tempDir = await Directory.systemTemp.createTemp('hive_test_');
 
+    // Generar cipher de test sin usar FlutterSecureStorage
+    final testKey = base64Url.encode(Hive.generateSecureKey());
+    final testCipher = HiveAesCipher(base64Url.decode(testKey));
+
     cacheService = LibraryCacheService();
-    await cacheService.init(customPath: tempDir.path);
+    await cacheService.init(customPath: tempDir.path, testCipher: testCipher);
   });
 
   tearDown(() async {
     await cacheService.clearAll();
     await cacheService.dispose();
-    // Clean up temp directory
     if (await tempDir.exists()) {
       await tempDir.delete(recursive: true);
     }

@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../models/deck.dart';
-import '../../../services/deck_service.dart';
+import '../../../providers/deck_provider.dart';
 import '../../shared/widgets/error_snackbar.dart';
 
 /// Bottom sheet para generar y compartir el PDF de proxies del mazo.
@@ -31,7 +31,7 @@ class _ProxyPdfSheetState extends ConsumerState<ProxyPdfSheet> {
     });
 
     try {
-      final bytes = await ref.read(deckServiceProvider).downloadProxyPdf(
+      final bytes = await ref.read(deckNotifierProvider.notifier).downloadProxyPdf(
             widget.deck.id,
             includeSideboard: _includeSideboard,
           );

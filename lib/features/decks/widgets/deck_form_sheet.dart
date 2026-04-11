@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/deck.dart';
 import '../../../models/game.dart';
 import '../../../providers/deck_provider.dart';
+import '../../../providers/game_provider.dart';
 import '../../../providers/location_provider.dart';
-import '../../../services/game_service.dart';
 import '../../shared/widgets/error_snackbar.dart';
 
 class DeckFormSheet extends ConsumerStatefulWidget {
@@ -65,15 +65,15 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
   Future<void> _loadGames() async {
     setState(() => _loadingGames = true);
     try {
-      final games = await ref.read(gameServiceProvider).getGames();
+      final games = await ref.read(gameNotifierProvider).loadGames();
       if (mounted) {
         setState(() => _games = games);
         if (_selectedGameId != null) {
           await _loadFormats(_selectedGameId!);
         }
       }
-    } catch (_) {
-      // ignore
+    } catch (e) {
+      debugPrint('[DeckForm] Error cargando juegos: $e');
     } finally {
       if (mounted) setState(() => _loadingGames = false);
     }
@@ -86,10 +86,10 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
     });
     try {
       final formats =
-          await ref.read(gameServiceProvider).getFormats(gameId);
+          await ref.read(gameNotifierProvider).loadFormats(gameId);
       if (mounted) setState(() => _formats = formats);
-    } catch (_) {
-      // ignore
+    } catch (e) {
+      debugPrint('[DeckForm] Error cargando formatos: $e');
     } finally {
       if (mounted) setState(() => _loadingFormats = false);
     }

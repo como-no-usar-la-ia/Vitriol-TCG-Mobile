@@ -53,6 +53,10 @@ class LocationNotifier extends StateNotifier<LocationState> {
     await _service.deleteLocation(id);
     await loadAll();
   }
+
+  Future<LibraryItemListResponse> getLocationItems(String locationId) {
+    return _service.getLocationItems(locationId);
+  }
 }
 
 final locationNotifierProvider =

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/token_storage.dart';
 import '../config/app_config.dart';
@@ -51,7 +52,6 @@ class AuthInterceptor extends QueuedInterceptorsWrapper {
           baseUrl: AppConfig.baseUrl,
           headers: {
             'Content-Type': 'application/json',
-            'ngrok-skip-browser-warning': 'true',
           },
         ),
       );
@@ -74,7 +74,8 @@ class AuthInterceptor extends QueuedInterceptorsWrapper {
       opts.headers['Authorization'] = 'Bearer $newAccess';
       final retried = await Dio().fetch(opts);
       handler.resolve(retried);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[AuthInterceptor] Error refrescando token: $e');
       await _storage.clearTokens();
       _triggerLogout();
       handler.next(err);
@@ -82,11 +83,11 @@ class AuthInterceptor extends QueuedInterceptorsWrapper {
   }
 
   void _triggerLogout() {
-    // Notify auth provider to update state (navigate to /login)
-    // We use a callback registered via the provider container
     try {
       _ref.read(_logoutCallbackProvider)?.call();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[AuthInterceptor] Error ejecutando logout callback: $e');
+    }
   }
 }
 

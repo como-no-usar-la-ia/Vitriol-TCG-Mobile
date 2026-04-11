@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/api/api_error.dart';
 import '../core/api/client.dart';
 import '../models/import.dart';
 
@@ -26,7 +27,11 @@ class ImportService {
         '/library/import/preview',
         data: formData,
       );
-      return ImportPreview.fromJson(response.data!);
+      return ImportPreview.fromJson(
+        response.data ??
+            (throw const ApiError(
+                message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -50,7 +55,11 @@ class ImportService {
         '/library/import/start',
         data: body,
       );
-      return ImportStartResponse.fromJson(response.data!);
+      return ImportStartResponse.fromJson(
+        response.data ??
+            (throw const ApiError(
+                message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -62,7 +71,11 @@ class ImportService {
       final response = await _dio.get<Map<String, dynamic>>(
         '/library/import/$jobId/status',
       );
-      return ImportJobStatus.fromJson(response.data!);
+      return ImportJobStatus.fromJson(
+        response.data ??
+            (throw const ApiError(
+                message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }

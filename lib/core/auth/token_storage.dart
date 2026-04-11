@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TokenStorage {
@@ -13,7 +14,8 @@ class TokenStorage {
   Future<String?> getAccessToken() async {
     try {
       return await _storage.read(key: _keyAccess);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[TokenStorage] Error leyendo access token: $e');
       return null;
     }
   }
@@ -21,7 +23,8 @@ class TokenStorage {
   Future<String?> getRefreshToken() async {
     try {
       return await _storage.read(key: _keyRefresh);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[TokenStorage] Error leyendo refresh token: $e');
       return null;
     }
   }
@@ -29,7 +32,8 @@ class TokenStorage {
   Future<String?> getUserJson() async {
     try {
       return await _storage.read(key: _keyUser);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[TokenStorage] Error leyendo user data: $e');
       return null;
     }
   }
@@ -43,15 +47,17 @@ class TokenStorage {
         _storage.write(key: _keyAccess, value: accessToken),
         _storage.write(key: _keyRefresh, value: __REDACTADO_REFRESH_TOKEN__),
       ]);
-    } catch (_) {
-      // Ignore write failures — user will need to __REDACTADO_TOKEN_EXPIRADO__ next time
+    } catch (e) {
+      debugPrint('[TokenStorage] Error guardando tokens: $e');
     }
   }
 
   Future<void> saveUserJson(String userJson) async {
     try {
       await _storage.write(key: _keyUser, value: userJson);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[TokenStorage] Error guardando user data: $e');
+    }
   }
 
   Future<void> clearTokens() async {
@@ -61,8 +67,8 @@ class TokenStorage {
         _storage.delete(key: _keyRefresh),
         _storage.delete(key: _keyUser),
       ]);
-    } catch (_) {
-      // Ignore delete failures
+    } catch (e) {
+      debugPrint('[TokenStorage] Error limpiando tokens: $e');
     }
   }
 }

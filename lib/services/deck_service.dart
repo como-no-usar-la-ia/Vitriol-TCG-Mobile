@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/api_error.dart';
 import '../core/api/client.dart';
 import '../models/deck.dart';
 import '../models/deck_analysis.dart';
@@ -25,7 +26,10 @@ class DeckService {
           if (locationId != null) 'location_id': locationId,
         },
       );
-      final items = response.data!['items'] as List<dynamic>;
+      final data = response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0));
+      final items = data['items'] as List<dynamic>;
       return items
           .map((e) => Deck.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -40,7 +44,9 @@ class DeckService {
         '/decks',
         data: req.toJson(),
       );
-      return Deck.fromJson(response.data!);
+      return Deck.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -52,7 +58,9 @@ class DeckService {
         '/decks/$id',
         data: req.toJson(),
       );
-      return Deck.fromJson(response.data!);
+      return Deck.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -69,7 +77,9 @@ class DeckService {
   Future<Deck> getDeck(String id) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/decks/$id');
-      return Deck.fromJson(response.data!);
+      return Deck.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -85,7 +95,9 @@ class DeckService {
         '/decks/$deckId/items',
         queryParameters: {'page': page, 'limit': limit},
       );
-      return LibraryItemListResponse.fromJson(response.data!);
+      return LibraryItemListResponse.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -95,7 +107,9 @@ class DeckService {
     try {
       final response =
           await _dio.get<Map<String, dynamic>>('/decks/$deckId/stats');
-      return DeckStats.fromJson(response.data!);
+      return DeckStats.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -110,7 +124,9 @@ class DeckService {
         '/decks/$deckId/validate',
         queryParameters: {'format_name': formatName},
       );
-      return DeckValidation.fromJson(response.data!);
+      return DeckValidation.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -121,7 +137,9 @@ class DeckService {
     try {
       final response =
           await _dio.get<Map<String, dynamic>>('/decks/$deckId/analyze');
-      return DeckAnalysis.fromJson(response.data!);
+      return DeckAnalysis.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -135,7 +153,10 @@ class DeckService {
       final response = await _dio.get<Map<String, dynamic>>(
         '/rules/$gameCode/legality/${Uri.encodeComponent(cardName)}',
       );
-      final legalities = response.data!['legalities'] as List<dynamic>;
+      final data = response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0));
+      final legalities = data['legalities'] as List<dynamic>;
       return Map.fromEntries(
         legalities.map((l) => MapEntry(
               l['format_code'] as String,
@@ -166,7 +187,9 @@ class DeckService {
           if (onlyProxies) 'only_proxies': true,
         },
       );
-      return DeckCardListResponse.fromJson(response.data!);
+      return DeckCardListResponse.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -178,7 +201,9 @@ class DeckService {
         '/decks/$deckId/cards',
         data: req.toJson(),
       );
-      return DeckCard.fromJson(response.data!);
+      return DeckCard.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -191,7 +216,9 @@ class DeckService {
         '/decks/$deckId/cards/$cardId',
         data: req.toJson(),
       );
-      return DeckCard.fromJson(response.data!);
+      return DeckCard.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -218,7 +245,9 @@ class DeckService {
         },
         options: Options(responseType: ResponseType.bytes),
       );
-      return response.data!;
+      return response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -232,7 +261,9 @@ class DeckService {
         '/decks/$deckId/suggestions',
         queryParameters: {'limit': limit},
       );
-      return DeckSuggestions.fromJson(response.data!);
+      return DeckSuggestions.fromJson(response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }

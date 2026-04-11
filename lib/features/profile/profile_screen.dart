@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../models/auth.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_stats_provider.dart';
-import '../../services/auth_service.dart';
 import '../shared/widgets/app_drawer.dart';
 import 'alchemical_avatar.dart';
 import 'alchemical_title.dart';
@@ -224,8 +223,7 @@ class ProfileScreen extends ConsumerWidget {
 
   Future<void> _guardarNombre(ScaffoldMessengerState messenger, WidgetRef ref, String? nombre) async {
     try {
-      final updated = await ref.read(authServiceProvider).updateProfile(fullName: nombre);
-      ref.read(authNotifierProvider.notifier).updateUser(updated);
+      await ref.read(authNotifierProvider.notifier).updateProfile(fullName: nombre);
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text('No se pudo actualizar el nombre: $e')),
@@ -235,8 +233,7 @@ class ProfileScreen extends ConsumerWidget {
 
   Future<void> _guardarAvatar(ScaffoldMessengerState messenger, WidgetRef ref, String avatarId) async {
     try {
-      final updated = await ref.read(authServiceProvider).updateProfile(avatarId: avatarId);
-      ref.read(authNotifierProvider.notifier).updateUser(updated);
+      await ref.read(authNotifierProvider.notifier).updateProfile(avatarId: avatarId);
       ref.invalidate(profileStatsProvider);
     } catch (e) {
       messenger.showSnackBar(

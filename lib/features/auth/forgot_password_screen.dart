@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../services/auth_service.dart';
+import '../../core/validators/validators.dart';
+import '../../providers/auth_provider.dart';
 import '../shared/widgets/error_snackbar.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -30,7 +31,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     setState(() => _isLoading = true);
     try {
       await ref
-          .read(authServiceProvider)
+          .read(authNotifierProvider.notifier)
           .forgotPassword(_emailController.text.trim());
       if (mounted) setState(() => _sent = true);
     } catch (e) {
@@ -117,8 +118,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
             validator: (v) {
               if (v == null || v.isEmpty) return 'Email __REDACTADO_AUTH__';
-              final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-              return emailRegex.hasMatch(v) ? null : 'Email inválido';
+              return EmailValidator.isValid(v) ? null : 'Email inválido';
             },
           ),
           const SizedBox(height: 24),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../core/auth/token_storage.dart';
@@ -63,16 +64,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
             initialized: true,
           );
         }
-      } catch (_) {
+      } catch (e) {
         // TimeoutException u otro error no-Dio → misma lógica que error de red
+        debugPrint('[AuthProvider] Error no-Dio en _restoreSession: $e');
         state = AuthState(
           user: await _loadCachedUser(),
           isLoading: false,
           initialized: true,
         );
       }
-    } catch (_) {
+    } catch (e) {
       // Fallo de secure storage u otro inesperado → boot a login
+      debugPrint('[AuthProvider] Error restaurando sesión: $e');
       state = const AuthState(isLoading: false, initialized: true);
     }
   }
@@ -83,7 +86,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (userJson == null) return null;
       return UserResponse.fromJson(
           jsonDecode(userJson) as Map<String, dynamic>);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[AuthProvider] Error cargando usuario cacheado: $e');
       return null;
     }
   }
@@ -98,8 +102,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     UserResponse? user;
     try {
       user = await _authService.me();
-    } catch (_) {
+    } catch (e) {
       // Minimal fallback user (won't block login)
+      debugPrint('[AuthProvider] Error obteniendo /me post-login, usando fallback: $e');
       user = UserResponse(
         id: '',
         userId: '',
@@ -116,7 +121,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     // Persistir usuario para restaurar sesión si el servidor no está disponible
     try {
       await _storage.saveUserJson(jsonEncode(user.toJson()));
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[AuthProvider] Error persistiendo usuario post-login: $e');
+    }
 
     state = AuthState(user: user, isLoading: false, initialized: true);
   }
@@ -145,6 +152,36 @@ class AuthNotifier extends StateNotifier<AuthState> {
   void _forceLogout() {
     _storage.clearTokens();
     state = const AuthState(isLoading: false, initialized: true);
+  }
+
+  // ========== Perfil ==========
+
+  Future<UserResponse> updateProfile({
+    String? fullName,
+    String? avatarId,
+  }) async {
+    final user = await _authService.updateProfile(
+      fullName: fullName,
+      avatarId: avatarId,
+    );
+    state = state.copyWith(user: user);
+    return user;
+  }
+
+  Future<void> changePassword(String currentPassword, String newPassword) {
+    return _authService.changePassword(currentPassword, newPassword);
+  }
+
+  Future<void> forgotPassword(String email) {
+    return _authService.forgotPassword(email);
+  }
+
+  Future<List<DeviceSession>> getDevices() {
+    return _authService.getDevices();
+  }
+
+  Future<void> revokeDevice(String deviceId) {
+    return _authService.revokeDevice(deviceId);
   }
 }
 

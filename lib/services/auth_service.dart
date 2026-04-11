@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/api_error.dart';
 import '../core/api/client.dart';
 import '../models/auth.dart';
 
@@ -14,7 +15,7 @@ class AuthService {
         '/auth/login',
         data: {'email': email, 'password': password},
       );
-      return TokenResponse.fromJson(response.data!);
+      return TokenResponse.fromJson(response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -35,7 +36,7 @@ class AuthService {
   Future<UserResponse> me() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/auth/me');
-      return UserResponse.fromJson(response.data!);
+      return UserResponse.fromJson(response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -55,7 +56,7 @@ class AuthService {
         '/auth/refresh',
         data: {'refresh_token': __REDACTADO_REFRESH_TOKEN__},
       );
-      return TokenResponse.fromJson(response.data!);
+      return TokenResponse.fromJson(response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -73,7 +74,7 @@ class AuthService {
         '/auth/profile',
         data: body,
       );
-      return UserResponse.fromJson(response.data!);
+      return UserResponse.fromJson(response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -82,7 +83,8 @@ class AuthService {
   Future<List<DeviceSession>> getDevices() async {
     try {
       final response = await _dio.get<List<dynamic>>('/auth/devices');
-      return response.data!
+      final data = response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0));
+      return data
           .map((e) => DeviceSession.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
@@ -123,7 +125,7 @@ class AuthService {
   Future<UserStatsResponse> getStats() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/auth/stats');
-      return UserStatsResponse.fromJson(response.data!);
+      return UserStatsResponse.fromJson(response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);
     }

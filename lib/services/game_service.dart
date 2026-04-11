@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/api_error.dart';
 import '../core/api/client.dart';
 import '../models/game.dart';
 
@@ -11,7 +12,8 @@ class GameService {
   Future<List<Game>> getGames() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/games');
-      final items = response.data!['items'] as List<dynamic>;
+      final data = response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0));
+      final items = data['items'] as List<dynamic>;
       return items
           .map((e) => Game.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -24,7 +26,8 @@ class GameService {
     try {
       final response =
           await _dio.get<Map<String, dynamic>>('/games/$gameId/formats');
-      final items = response.data!['items'] as List<dynamic>;
+      final data = response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0));
+      final items = data['items'] as List<dynamic>;
       return items
           .map((e) => GameFormat.fromJson(e as Map<String, dynamic>))
           .toList();

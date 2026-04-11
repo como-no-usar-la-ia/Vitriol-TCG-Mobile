@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/auth.dart';
-import '../../services/auth_service.dart';
+import '../../providers/auth_provider.dart';
 
 // Provider que carga la lista de sesiones
 final _devicesProvider = FutureProvider.autoDispose<List<DeviceSession>>((ref) {
-  return ref.read(authServiceProvider).getDevices();
+  return ref.read(authNotifierProvider.notifier).getDevices();
 });
 
 class DevicesScreen extends ConsumerWidget {
@@ -112,7 +112,7 @@ class DevicesScreen extends ConsumerWidget {
 
     if (confirmed == true) {
       try {
-        await ref.read(authServiceProvider).revokeDevice(device.id);
+        await ref.read(authNotifierProvider.notifier).revokeDevice(device.id);
         ref.invalidate(_devicesProvider);
         messenger.showSnackBar(
           const SnackBar(
@@ -205,7 +205,8 @@ class _DeviceTile extends StatelessWidget {
       final dt = DateTime.parse(isoDate).toLocal();
       return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} '
           '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[Devices] Error formateando fecha: $e');
       return isoDate;
     }
   }

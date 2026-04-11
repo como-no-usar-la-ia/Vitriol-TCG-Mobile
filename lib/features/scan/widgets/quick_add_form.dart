@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/constants/card_constants.dart';
 import '../../../models/library.dart';
 import '../../../models/search.dart';
 import '../../../providers/deck_provider.dart';
@@ -43,15 +44,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
   late String _language;
   bool _isSaving = false;
 
-  static const _conditions = [
-    (null, 'Sin especificar'),
-    ('mint', 'Mint'),
-    ('near_mint', 'Near Mint'),
-    ('lightly_played', 'Lightly Played'),
-    ('played', 'Mod. Played'),
-    ('heavily_played', 'Heavily Played'),
-    ('damaged', 'Damaged'),
-  ];
+  static const _conditions = cardConditions;
 
   static const _languages = [
     ('en', 'Inglés'),

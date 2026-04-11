@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api/api_error.dart';
 import '../core/api/client.dart';
 import '../models/library.dart';
 
@@ -30,7 +31,9 @@ class LibraryService {
         '/library/items',
         queryParameters: params,
       );
-      return LibraryItemListResponse.fromJson(response.data!);
+      return LibraryItemListResponse.fromJson(
+        response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -42,7 +45,9 @@ class LibraryService {
         '/library/items',
         data: request.toJson(),
       );
-      return LibraryItem.fromJson(response.data!);
+      return LibraryItem.fromJson(
+        response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -57,7 +62,9 @@ class LibraryService {
         '/library/items/$itemId',
         data: request.toJson(),
       );
-      return LibraryItem.fromJson(response.data!);
+      return LibraryItem.fromJson(
+        response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }
@@ -74,7 +81,9 @@ class LibraryService {
   Future<LibraryStats> getStats() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('/library/stats');
-      return LibraryStats.fromJson(response.data!);
+      return LibraryStats.fromJson(
+        response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)),
+      );
     } on DioException catch (e) {
       throw parseDioError(e);
     }

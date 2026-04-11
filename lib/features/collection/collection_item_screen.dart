@@ -271,7 +271,8 @@ class CollectionItemScreen extends ConsumerWidget {
     try {
       final dt = DateTime.parse(isoDate).toLocal();
       return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}';
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[CollectionItem] Error formateando fecha: $e');
       return isoDate;
     }
   }
