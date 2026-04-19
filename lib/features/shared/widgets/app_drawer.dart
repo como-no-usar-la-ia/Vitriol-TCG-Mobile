@@ -71,11 +71,10 @@ class AppDrawer extends ConsumerWidget {
               icon: Icons.style_outlined,
               selectedIcon: Icons.style,
               label: 'Materia Prima',
-              selected: currentPath == '/' ||
-                  currentPath.startsWith('/collection'),
+              selected: currentPath.startsWith('/collection'),
               onTap: () {
                 Navigator.of(context).pop();
-                context.go('/');
+                context.go('/collection');
               },
             ),
             _DrawerTile(

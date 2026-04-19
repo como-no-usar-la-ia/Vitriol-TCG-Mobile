@@ -57,6 +57,15 @@ _$UserStatsResponseImpl _$$UserStatsResponseImplFromJson(
     _$UserStatsResponseImpl(
       totalItems: (json['total_items'] as num).toInt(),
       totalCards: (json['total_cards'] as num).toInt(),
+      foilItems: (json['foil_items'] as num?)?.toInt() ?? 0,
+      colorBreakdown: (json['color_breakdown'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, (e as num).toInt()),
+          ) ??
+          const {},
+      typeBreakdown: (json['type_breakdown'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, (e as num).toInt()),
+          ) ??
+          const {},
     );
 
 Map<String, dynamic> _$$UserStatsResponseImplToJson(
@@ -64,6 +73,9 @@ Map<String, dynamic> _$$UserStatsResponseImplToJson(
     <String, dynamic>{
       'total_items': instance.totalItems,
       'total_cards': instance.totalCards,
+      'foil_items': instance.foilItems,
+      'color_breakdown': instance.colorBreakdown,
+      'type_breakdown': instance.typeBreakdown,
     };
 
 _$DeviceSessionImpl _$$DeviceSessionImplFromJson(Map<String, dynamic> json) =>

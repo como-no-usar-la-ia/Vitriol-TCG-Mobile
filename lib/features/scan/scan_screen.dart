@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../core/theme/vitriol_theme.dart';
 import '../../providers/scan_provider.dart';
 import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/error_snackbar.dart';
@@ -361,12 +362,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(12),
+                    color: VitrioleColors.surfaceElevated.withOpacity(0.85),
+                    borderRadius: BorderRadius.circular(VitrioleRadius.chip),
+                    border: Border.all(color: VitrioleColors.borderDim),
                   ),
                   child: Text(
                     'Escaneadas: ${scanState.sessionScanned}  |  Agregadas: ${scanState.sessionAdded}',
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: const TextStyle(color: VitrioleColors.ash, fontSize: 12),
               ),
             ),
           ),
@@ -379,9 +381,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
           child: FloatingActionButton.small(
             heroTag: 'flash',
             tooltip: _flashTooltip,
-            backgroundColor: Colors.black54,
+            backgroundColor: VitrioleColors.surfaceElevated.withOpacity(0.85),
             onPressed: _cycleFlash,
-            child: Icon(_flashIcon, color: Colors.white),
+            child: Icon(_flashIcon, color: VitrioleColors.textPrimary),
           ),
         ),
 
@@ -392,9 +394,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
           child: FloatingActionButton.small(
             heroTag: 'focus',
             tooltip: 'Enfocar',
-            backgroundColor: Colors.black54,
+            backgroundColor: VitrioleColors.surfaceElevated.withOpacity(0.85),
             onPressed: _refocus,
-            child: const Icon(Icons.center_focus_strong, color: Colors.white),
+            child: const Icon(Icons.center_focus_strong, color: VitrioleColors.textPrimary),
           ),
         ),
 
@@ -409,27 +411,31 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         // Spinner de procesamiento OCR con feedback detallado
         if (scanState.isProcessingOcr)
           Container(
-            color: Colors.black54,
+            color: VitrioleColors.surfaceDeepest.withOpacity(0.75),
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(color: Colors.white),
-                  const SizedBox(height: 16),
-                  const Text(
+                  const CircularProgressIndicator(
+                    color: VitrioleColors.vitriolPrimary,
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
                     '¡Capturado! Podés mover la cámara',
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontFamily: VitrioleFont.display,
+                      color: VitrioleColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
+                  const SizedBox(height: 6),
+                  const Text(
                     'Analizando carta...',
                     style: TextStyle(
-                      color: Colors.white.withAlpha(180),
-                      fontSize: 14,
+                      color: VitrioleColors.ash,
+                      fontSize: 13,
                     ),
                   ),
                 ],
@@ -460,7 +466,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                   tooltip: 'Capturar',
                   onPressed: _isCapturing ? null : _capture,
                   child: _isCapturing
-                      ? const CircularProgressIndicator(color: Colors.white)
+                      ? const CircularProgressIndicator(
+                          color: VitrioleColors.surfaceDeepest,
+                        )
                       : const Icon(Icons.camera_alt, size: 36),
                 ),
                 const SizedBox(width: 24 + 40), // espacio simétrico
@@ -481,24 +489,24 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.black54,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white24),
+            color: VitrioleColors.surfaceElevated.withOpacity(0.85),
+            borderRadius: BorderRadius.circular(VitrioleRadius.chip),
+            border: Border.all(color: VitrioleColors.borderDim),
           ),
-          child: Row(
+          child: const Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.inventory_2_outlined,
-                color: Colors.white.withAlpha(180),
+                color: VitrioleColors.ash,
                 size: 16,
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: 6),
               Text(
                 'Configurar lote',
                 style: TextStyle(
-                  color: Colors.white.withAlpha(180),
+                  color: VitrioleColors.ash,
                   fontSize: 12,
                 ),
               ),
@@ -514,24 +522,25 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer,
-          borderRadius: BorderRadius.circular(20),
+          color: VitrioleColors.vitriolDim.withOpacity(0.20),
+          borderRadius: BorderRadius.circular(VitrioleRadius.chip),
+          border: Border.all(color: VitrioleColors.vitriolPrimary.withOpacity(0.50)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.inventory_2,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+              color: VitrioleColors.vitriolPrimary,
               size: 16,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 batch.displayName,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                style: const TextStyle(
+                  color: VitrioleColors.vitriolPrimary,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -539,9 +548,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
               ),
             ),
             const SizedBox(width: 4),
-            Icon(
+            const Icon(
               Icons.close,
-              color: Theme.of(context).colorScheme.onPrimaryContainer,
+              color: VitrioleColors.vitriolPrimary,
               size: 14,
             ),
           ],

@@ -19,7 +19,9 @@ mixin _$SearchState {
   String get query => throw _privateConstructorUsedError;
   SearchScope get scope => throw _privateConstructorUsedError;
   String? get gameId => throw _privateConstructorUsedError;
+  String? get formatName => throw _privateConstructorUsedError;
   List<Game> get games => throw _privateConstructorUsedError;
+  List<GameFormat> get formats => throw _privateConstructorUsedError;
   List<HybridSearchResult> get catalogResults =>
       throw _privateConstructorUsedError;
   List<CollectionSearchResult> get collectionResults =>
@@ -45,7 +47,9 @@ abstract class $SearchStateCopyWith<$Res> {
       {String query,
       SearchScope scope,
       String? gameId,
+      String? formatName,
       List<Game> games,
+      List<GameFormat> formats,
       List<HybridSearchResult> catalogResults,
       List<CollectionSearchResult> collectionResults,
       bool isLoading,
@@ -71,7 +75,9 @@ class _$SearchStateCopyWithImpl<$Res, $Val extends SearchState>
     Object? query = null,
     Object? scope = null,
     Object? gameId = freezed,
+    Object? formatName = freezed,
     Object? games = null,
+    Object? formats = null,
     Object? catalogResults = null,
     Object? collectionResults = null,
     Object? isLoading = null,
@@ -91,10 +97,18 @@ class _$SearchStateCopyWithImpl<$Res, $Val extends SearchState>
           ? _value.gameId
           : gameId // ignore: cast_nullable_to_non_nullable
               as String?,
+      formatName: freezed == formatName
+          ? _value.formatName
+          : formatName // ignore: cast_nullable_to_non_nullable
+              as String?,
       games: null == games
           ? _value.games
           : games // ignore: cast_nullable_to_non_nullable
               as List<Game>,
+      formats: null == formats
+          ? _value.formats
+          : formats // ignore: cast_nullable_to_non_nullable
+              as List<GameFormat>,
       catalogResults: null == catalogResults
           ? _value.catalogResults
           : catalogResults // ignore: cast_nullable_to_non_nullable
@@ -131,7 +145,9 @@ abstract class _$$SearchStateImplCopyWith<$Res>
       {String query,
       SearchScope scope,
       String? gameId,
+      String? formatName,
       List<Game> games,
+      List<GameFormat> formats,
       List<HybridSearchResult> catalogResults,
       List<CollectionSearchResult> collectionResults,
       bool isLoading,
@@ -155,7 +171,9 @@ class __$$SearchStateImplCopyWithImpl<$Res>
     Object? query = null,
     Object? scope = null,
     Object? gameId = freezed,
+    Object? formatName = freezed,
     Object? games = null,
+    Object? formats = null,
     Object? catalogResults = null,
     Object? collectionResults = null,
     Object? isLoading = null,
@@ -175,10 +193,18 @@ class __$$SearchStateImplCopyWithImpl<$Res>
           ? _value.gameId
           : gameId // ignore: cast_nullable_to_non_nullable
               as String?,
+      formatName: freezed == formatName
+          ? _value.formatName
+          : formatName // ignore: cast_nullable_to_non_nullable
+              as String?,
       games: null == games
           ? _value._games
           : games // ignore: cast_nullable_to_non_nullable
               as List<Game>,
+      formats: null == formats
+          ? _value._formats
+          : formats // ignore: cast_nullable_to_non_nullable
+              as List<GameFormat>,
       catalogResults: null == catalogResults
           ? _value._catalogResults
           : catalogResults // ignore: cast_nullable_to_non_nullable
@@ -205,18 +231,21 @@ class __$$SearchStateImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$SearchStateImpl implements _SearchState {
+class _$SearchStateImpl with DiagnosticableTreeMixin implements _SearchState {
   const _$SearchStateImpl(
       {this.query = '',
       this.scope = SearchScope.catalog,
       this.gameId,
+      this.formatName,
       final List<Game> games = const [],
+      final List<GameFormat> formats = const [],
       final List<HybridSearchResult> catalogResults = const [],
       final List<CollectionSearchResult> collectionResults = const [],
       this.isLoading = false,
       this.hasSearched = false,
       this.error})
       : _games = games,
+        _formats = formats,
         _catalogResults = catalogResults,
         _collectionResults = collectionResults;
 
@@ -228,6 +257,8 @@ class _$SearchStateImpl implements _SearchState {
   final SearchScope scope;
   @override
   final String? gameId;
+  @override
+  final String? formatName;
   final List<Game> _games;
   @override
   @JsonKey()
@@ -235,6 +266,15 @@ class _$SearchStateImpl implements _SearchState {
     if (_games is EqualUnmodifiableListView) return _games;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_games);
+  }
+
+  final List<GameFormat> _formats;
+  @override
+  @JsonKey()
+  List<GameFormat> get formats {
+    if (_formats is EqualUnmodifiableListView) return _formats;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_formats);
   }
 
   final List<HybridSearchResult> _catalogResults;
@@ -266,8 +306,26 @@ class _$SearchStateImpl implements _SearchState {
   final String? error;
 
   @override
-  String toString() {
-    return 'SearchState(query: $query, scope: $scope, gameId: $gameId, games: $games, catalogResults: $catalogResults, collectionResults: $collectionResults, isLoading: $isLoading, hasSearched: $hasSearched, error: $error)';
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
+    return 'SearchState(query: $query, scope: $scope, gameId: $gameId, formatName: $formatName, games: $games, formats: $formats, catalogResults: $catalogResults, collectionResults: $collectionResults, isLoading: $isLoading, hasSearched: $hasSearched, error: $error)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'SearchState'))
+      ..add(DiagnosticsProperty('query', query))
+      ..add(DiagnosticsProperty('scope', scope))
+      ..add(DiagnosticsProperty('gameId', gameId))
+      ..add(DiagnosticsProperty('formatName', formatName))
+      ..add(DiagnosticsProperty('games', games))
+      ..add(DiagnosticsProperty('formats', formats))
+      ..add(DiagnosticsProperty('catalogResults', catalogResults))
+      ..add(DiagnosticsProperty('collectionResults', collectionResults))
+      ..add(DiagnosticsProperty('isLoading', isLoading))
+      ..add(DiagnosticsProperty('hasSearched', hasSearched))
+      ..add(DiagnosticsProperty('error', error));
   }
 
   @override
@@ -278,7 +336,10 @@ class _$SearchStateImpl implements _SearchState {
             (identical(other.query, query) || other.query == query) &&
             (identical(other.scope, scope) || other.scope == scope) &&
             (identical(other.gameId, gameId) || other.gameId == gameId) &&
+            (identical(other.formatName, formatName) ||
+                other.formatName == formatName) &&
             const DeepCollectionEquality().equals(other._games, _games) &&
+            const DeepCollectionEquality().equals(other._formats, _formats) &&
             const DeepCollectionEquality()
                 .equals(other._catalogResults, _catalogResults) &&
             const DeepCollectionEquality()
@@ -296,7 +357,9 @@ class _$SearchStateImpl implements _SearchState {
       query,
       scope,
       gameId,
+      formatName,
       const DeepCollectionEquality().hash(_games),
+      const DeepCollectionEquality().hash(_formats),
       const DeepCollectionEquality().hash(_catalogResults),
       const DeepCollectionEquality().hash(_collectionResults),
       isLoading,
@@ -317,7 +380,9 @@ abstract class _SearchState implements SearchState {
       {final String query,
       final SearchScope scope,
       final String? gameId,
+      final String? formatName,
       final List<Game> games,
+      final List<GameFormat> formats,
       final List<HybridSearchResult> catalogResults,
       final List<CollectionSearchResult> collectionResults,
       final bool isLoading,
@@ -331,7 +396,11 @@ abstract class _SearchState implements SearchState {
   @override
   String? get gameId;
   @override
+  String? get formatName;
+  @override
   List<Game> get games;
+  @override
+  List<GameFormat> get formats;
   @override
   List<HybridSearchResult> get catalogResults;
   @override

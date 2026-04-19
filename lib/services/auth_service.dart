@@ -124,7 +124,7 @@ class AuthService {
 
   Future<UserStatsResponse> getStats() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>('/auth/stats');
+      final response = await _dio.get<Map<String, dynamic>>('/library/stats');
       return UserStatsResponse.fromJson(response.data ?? (throw const ApiError(message: 'Respuesta vacía del servidor', statusCode: 0)));
     } on DioException catch (e) {
       throw parseDioError(e);

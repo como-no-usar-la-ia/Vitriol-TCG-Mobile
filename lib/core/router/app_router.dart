@@ -6,6 +6,7 @@ import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
 import '../../features/collection/collection_screen.dart';
 import '../../features/collection/collection_item_screen.dart';
+import '../../features/home/home_screen.dart';
 import '../../features/decks/deck_analysis_screen.dart';
 import '../../features/decks/deck_detail_screen.dart';
 import '../../features/decks/decks_screen.dart';
@@ -89,10 +90,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/',
+            builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: '/collection',
             builder: (context, state) => const CollectionScreen(),
             routes: [
               GoRoute(
-                path: 'collection/:id',
+                path: ':id',
                 builder: (context, state) => CollectionItemScreen(
                   id: state.pathParameters['id']!,
                 ),

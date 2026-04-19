@@ -37,6 +37,7 @@ class StubSearchService extends Fake implements SearchService {
     required String query,
     int limit = 20,
     String? gameId,
+    String? formatName,
     double minSimilarity = 0.3,
   }) async {
     _lastGameId = gameId;
@@ -79,28 +80,28 @@ void main() {
   late StubGameService stubGame;
   late SearchNotifier notifier;
 
-  final game1 = Game(
+  final game1 = const Game(
     id: 'g1',
     code: 'mtg',
     name: 'Magic: The Gathering',
     isActive: true,
   );
 
-  final catalogResult1 = HybridSearchResult(
+  final catalogResult1 = const HybridSearchResult(
     id: 'c1',
     canonicalName: 'Lightning Bolt',
     hybridScore: 0.95,
     source: 'hybrid',
   );
 
-  final collectionResult1 = CollectionSearchResult(
+  final collectionResult1 = const CollectionSearchResult(
     canonicalName: 'Lightning Bolt',
     similarity: 0.95,
     totalQuantity: 4,
     totalPrintings: 2,
   );
 
-  final catalogMetadata = HybridSearchMetadata(
+  final catalogMetadata = const HybridSearchMetadata(
     searchType: 'hybrid',
     fulltextCount: 1,
     semanticCount: 1,

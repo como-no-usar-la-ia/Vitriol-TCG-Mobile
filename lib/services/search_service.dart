@@ -66,6 +66,7 @@ class SearchService {
     required String query,
     int limit = 20,
     String? gameId,
+    String? formatName,
     double minSimilarity = 0.3,
   }) async {
     try {
@@ -75,6 +76,7 @@ class SearchService {
           'query': query,
           'limit': limit,
           if (gameId != null) 'game_id': gameId,
+          if (formatName != null) 'format_name': formatName,
           'min_similarity': minSimilarity,
         },
       );

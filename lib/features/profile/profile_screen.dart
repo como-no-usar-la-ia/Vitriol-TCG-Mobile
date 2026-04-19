@@ -1,11 +1,14 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/vitriol_theme.dart';
 import '../../models/auth.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_stats_provider.dart';
 import '../shared/widgets/app_drawer.dart';
+import '../shared/widgets/skeleton_box.dart';
 import 'alchemical_avatar.dart';
 import 'alchemical_title.dart';
 
@@ -44,7 +47,7 @@ class ProfileScreen extends ConsumerWidget {
                 progreso: progreso,
                 minSiguiente: minSiguiente,
               ),
-              loading: () => const LinearProgressIndicator(),
+              loading: () => const SkeletonBox(height: 100),
               error: (_, __) => _TituloCard(
                 titulo: titulo,
                 totalItems: 0,
@@ -52,6 +55,12 @@ class ProfileScreen extends ConsumerWidget {
                 progreso: 0,
                 minSiguiente: getMinSiguienteTitulo(0),
               ),
+            ),
+            const SizedBox(height: 20),
+            statsAsync.when(
+              data: (stats) => _StatsChartsCard(stats: stats),
+              loading: () => const SkeletonBox(height: 180),
+              error: (_, __) => const SizedBox.shrink(),
             ),
             const SizedBox(height: 20),
             _InfoCard(
@@ -303,7 +312,7 @@ class _AvatarHeader extends StatelessWidget {
                   color: Theme.of(context).colorScheme.primary,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.edit, size: 14, color: Colors.white),
+                child: const Icon(Icons.edit, size: 14, color: VitrioleColors.surfaceDeepest),
               ),
             ),
           ],
@@ -488,6 +497,197 @@ class _InfoCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ============================================================================
+// _StatsChartsCard — Gráficos de breakdown por color y tipo
+// ============================================================================
+
+/// Colores semánticos por código de identidad de color MTG/Lairen.
+const _kChartColors = <String, Color>{
+  'W': MtgManaColors.white,
+  'U': MtgManaColors.blue,
+  'B': MtgManaColors.black,
+  'R': MtgManaColors.red,
+  'G': MtgManaColors.green,
+  'C': VitrioleColors.ash,
+};
+
+Color _colorForKey(String key, int index) {
+  if (_kChartColors.containsKey(key)) return _kChartColors[key]!;
+  const palette = [
+    VitrioleColors.vitriolPrimary,
+    VitrioleColors.brass,
+    VitrioleColors.rustSoft,
+    VitrioleColors.rustWarning,
+    VitrioleColors.ash,
+  ];
+  return palette[index % palette.length];
+}
+
+class _StatsChartsCard extends StatelessWidget {
+  final UserStatsResponse stats;
+
+  const _StatsChartsCard({required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasColors = stats.colorBreakdown.isNotEmpty;
+    final hasTypes = stats.typeBreakdown.isNotEmpty;
+    if (!hasColors && !hasTypes) return const SizedBox.shrink();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.bar_chart_outlined, size: 16,
+                    color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 8),
+                Text(
+                  'DISTRIBUCIÓN',
+                  style: TextStyle(
+                    fontFamily: VitrioleFont.display,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.6,
+                    color: VitrioleColors.ash,
+                  ),
+                ),
+              ],
+            ),
+            if (hasColors) ...[
+              const SizedBox(height: 16),
+              _ChartSection(
+                title: 'Por color',
+                data: stats.colorBreakdown,
+                colorForKey: _colorForKey,
+              ),
+            ],
+            if (hasTypes) ...[
+              const SizedBox(height: 16),
+              _ChartSection(
+                title: 'Por tipo',
+                data: stats.typeBreakdown,
+                colorForKey: _colorForKey,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ChartSection extends StatelessWidget {
+  final String title;
+  final Map<String, int> data;
+  final Color Function(String key, int index) colorForKey;
+
+  const _ChartSection({
+    required this.title,
+    required this.data,
+    required this.colorForKey,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = data.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final total = entries.fold<int>(0, (s, e) => s + e.value);
+    if (total == 0) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 120,
+          child: Row(
+            children: [
+              // Gráfico de barras horizontales
+              Expanded(
+                child: BarChart(
+                  BarChartData(
+                    alignment: BarChartAlignment.spaceAround,
+                    maxY: entries.first.value.toDouble() * 1.2,
+                    barTouchData: BarTouchData(enabled: false),
+                    titlesData: FlTitlesData(
+                      show: true,
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          getTitlesWidget: (value, meta) {
+                            final i = value.toInt();
+                            if (i < 0 || i >= entries.length) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                entries[i].key,
+                                style: TextStyle(
+                                  fontFamily: VitrioleFont.mono,
+                                  fontSize: 9,
+                                  color: VitrioleColors.ash,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      leftTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                    ),
+                    gridData: FlGridData(
+                      show: true,
+                      drawHorizontalLine: true,
+                      horizontalInterval:
+                          entries.first.value.toDouble() * 0.5,
+                      getDrawingHorizontalLine: (_) => FlLine(
+                        color: VitrioleColors.borderDim,
+                        strokeWidth: 1,
+                      ),
+                      drawVerticalLine: false,
+                    ),
+                    borderData: FlBorderData(show: false),
+                    barGroups: List.generate(entries.length, (i) {
+                      final color = colorForKey(entries[i].key, i);
+                      return BarChartGroupData(
+                        x: i,
+                        barRods: [
+                          BarChartRodData(
+                            toY: entries[i].value.toDouble(),
+                            color: color,
+                            width: 16,
+                            borderRadius:
+                                const BorderRadius.vertical(top: Radius.circular(2)),
+                          ),
+                        ],
+                      );
+                    }),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -41,6 +41,9 @@ class UserStatsResponse with _$UserStatsResponse {
   const factory UserStatsResponse({
     @JsonKey(name: 'total_items') required int totalItems,
     @JsonKey(name: 'total_cards') required int totalCards,
+    @JsonKey(name: 'foil_items') @Default(0) int foilItems,
+    @JsonKey(name: 'color_breakdown') @Default({}) Map<String, int> colorBreakdown,
+    @JsonKey(name: 'type_breakdown') @Default({}) Map<String, int> typeBreakdown,
   }) = _UserStatsResponse;
 
   factory UserStatsResponse.fromJson(Map<String, dynamic> json) =>

@@ -2,11 +2,72 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/theme/vitriol_theme.dart';
+import '../../models/game.dart';
 import '../../models/search.dart';
 import '../../providers/search_provider.dart';
 import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/card_image_viewer.dart';
+import '../shared/widgets/empty_state.dart';
 import '../shared/widgets/similarity_badge.dart';
+
+// ── Datos de filtros avanzados ──────────────────────────────────────────────
+
+/// Tuplas: (clave API, etiqueta visual, color semántico)
+const _kColorEntries = <(String, String, Color)>[
+  ('W', 'W', MtgManaColors.white),
+  ('U', 'U', MtgManaColors.blue),
+  ('B', 'B', MtgManaColors.black),
+  ('R', 'R', MtgManaColors.red),
+  ('G', 'G', MtgManaColors.green),
+  ('C', 'C', VitrioleColors.ash),
+];
+
+const _kRarityEntries = <(String, String, Color)>[
+  ('common',   'C', VitrioleColors.ash),
+  ('uncommon', 'U', VitrioleColors.vitriolPrimary),
+  ('rare',     'R', VitrioleColors.brass),
+  ('mythic',   'M', VitrioleColors.rustWarning),
+];
+
+/// Tuplas: (etiqueta en español, keyword en typeLine de API)
+const _kTypeEntries = <(String, String)>[
+  ('Criatura',      'Creature'),
+  ('Instant',       'Instant'),
+  ('Conjuro',       'Sorcery'),
+  ('Encantamiento', 'Enchantment'),
+  ('Artefacto',     'Artifact'),
+  ('Tierra',        'Land'),
+  ('Planeswalker',  'Planeswalker'),
+];
+
+// ── Cálculo de CMC desde manaCost ────────────────────────────────────────────
+
+/// Suma el coste de maná convertido a partir del string "{2}{R}{G}" → 4.
+/// Variables como {X} se tratan como 0. Símbolos híbridos como {W/U} → 1.
+int _cmcFromManaCost(String? manaCost) {
+  if (manaCost == null || manaCost.isEmpty) return 0;
+  final regex = RegExp(r'\{([^}]+)\}');
+  var total = 0;
+  for (final match in regex.allMatches(manaCost)) {
+    final symbol = match.group(1)!;
+    final numeric = int.tryParse(symbol);
+    if (numeric != null) {
+      total += numeric;
+    } else if (symbol == 'X' || symbol == 'Y' || symbol == 'Z') {
+      // Variables cuentan como 0
+    } else {
+      // W, U, B, R, G, C, S, P y símbolos híbridos (W/U, 2/W) → 1
+      total += 1;
+    }
+  }
+  return total;
+}
+
+/// Pills de CMC disponibles. El valor 7 representa "7 o más".
+const _kCmcValues = [0, 1, 2, 3, 4, 5, 6, 7];
+
+// ── SearchScreen ─────────────────────────────────────────────────────────────
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -18,6 +79,29 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _searchController = TextEditingController();
   Timer? _debounce;
+
+  // Filtros locales — aplicados sobre los resultados ya cargados del provider
+  final Set<String> _selectedColors = {};
+  final Set<String> _selectedRarities = {};
+  final Set<String> _selectedTypes = {};
+  final Set<int> _selectedCmcs = {};
+  bool _filtersExpanded = false;
+
+  bool get _hasActiveFilters =>
+      _selectedColors.isNotEmpty ||
+      _selectedRarities.isNotEmpty ||
+      _selectedTypes.isNotEmpty ||
+      _selectedCmcs.isNotEmpty ||
+      ref.read(searchNotifierProvider).formatName != null;
+
+  int get _activeFilterCount {
+    final formatCount = ref.read(searchNotifierProvider).formatName != null ? 1 : 0;
+    return _selectedColors.length +
+        _selectedRarities.length +
+        _selectedTypes.length +
+        _selectedCmcs.length +
+        formatCount;
+  }
 
   @override
   void initState() {
@@ -41,6 +125,105 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     });
   }
 
+  void _toggleColor(String c) => setState(() {
+        _selectedColors.contains(c)
+            ? _selectedColors.remove(c)
+            : _selectedColors.add(c);
+      });
+
+  void _toggleRarity(String r) => setState(() {
+        _selectedRarities.contains(r)
+            ? _selectedRarities.remove(r)
+            : _selectedRarities.add(r);
+      });
+
+  void _toggleType(String t) => setState(() {
+        _selectedTypes.contains(t)
+            ? _selectedTypes.remove(t)
+            : _selectedTypes.add(t);
+      });
+
+  void _toggleCmc(int cmc) => setState(() {
+        _selectedCmcs.contains(cmc)
+            ? _selectedCmcs.remove(cmc)
+            : _selectedCmcs.add(cmc);
+      });
+
+  void _clearFilters() {
+    setState(() {
+      _selectedColors.clear();
+      _selectedRarities.clear();
+      _selectedTypes.clear();
+      _selectedCmcs.clear();
+    });
+    ref.read(searchNotifierProvider.notifier).setFormatFilter(null);
+  }
+
+  // ── Filtrado local sobre resultados ──────────────────────────────────────
+
+  /// Retorna true si manaCost contiene alguno de los colores seleccionados.
+  /// 'C' (incoloro) coincide cuando no hay ningún símbolo W/U/B/R/G.
+  bool _matchesColors(String? manaCost) {
+    if (_selectedColors.isEmpty) return true;
+    final cardColors = {'W', 'U', 'B', 'R', 'G'}
+        .where((c) => manaCost != null && manaCost.contains('{$c}'))
+        .toSet();
+    for (final sel in _selectedColors) {
+      if (sel == 'C' && cardColors.isEmpty) return true;
+      if (sel != 'C' && cardColors.contains(sel)) return true;
+    }
+    return false;
+  }
+
+  bool _matchesRarities(String? rarity) {
+    if (_selectedRarities.isEmpty) return true;
+    if (rarity == null) return false;
+    final normalized = rarity.toLowerCase().startsWith('mythic')
+        ? 'mythic'
+        : rarity.toLowerCase();
+    return _selectedRarities.contains(normalized);
+  }
+
+  bool _matchesTypes(String? typeLine) {
+    if (_selectedTypes.isEmpty) return true;
+    if (typeLine == null) return false;
+    return _selectedTypes.any((t) => typeLine.contains(t));
+  }
+
+  /// Filtra por CMC calculado desde manaCost.
+  /// El valor 7 en el set representa "7 o más".
+  bool _matchesCmc(String? manaCost) {
+    if (_selectedCmcs.isEmpty) return true;
+    final cmc = _cmcFromManaCost(manaCost);
+    return _selectedCmcs.any((val) => val == 7 ? cmc >= 7 : cmc == val);
+  }
+
+  List<HybridSearchResult> _applyFiltersToCatalog(
+      List<HybridSearchResult> results) {
+    if (!_hasActiveFilters) return results;
+    return results.where((r) {
+      return _matchesColors(r.manaCost) &&
+          _matchesRarities(r.rarity) &&
+          _matchesTypes(r.typeLine) &&
+          _matchesCmc(r.manaCost);
+    }).toList();
+  }
+
+  List<CollectionSearchResult> _applyFiltersToCollection(
+      List<CollectionSearchResult> results) {
+    if (!_hasActiveFilters) return results;
+    return results.where((r) {
+      final rarity =
+          r.printings.isNotEmpty ? r.printings.first.rarity : null;
+      return _matchesColors(r.manaCost) &&
+          _matchesRarities(rarity) &&
+          _matchesTypes(r.typeLine) &&
+          _matchesCmc(r.manaCost);
+    }).toList();
+  }
+
+  // ── Build ────────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(searchNotifierProvider);
@@ -51,81 +234,195 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       drawer: const AppDrawer(),
       body: Column(
         children: [
-          // Search bar
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Buscá con lenguaje natural...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          notifier.clearResults();
-                        },
-                      )
-                    : null,
-                border: const OutlineInputBorder(),
-              ),
-              onChanged: _onSearchChanged,
-            ),
-          ),
+          _buildSearchBar(notifier),
           const SizedBox(height: 12),
-          // Scope toggle
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SegmentedButton<SearchScope>(
-              segments: const [
-                ButtonSegment(
-                  value: SearchScope.catalog,
-                  label: Text('Catálogo'),
-                  icon: Icon(Icons.style_outlined),
-                ),
-                ButtonSegment(
-                  value: SearchScope.collection,
-                  label: Text('Mi Colección'),
-                  icon: Icon(Icons.collections_bookmark_outlined),
-                ),
-              ],
-              selected: {state.scope},
-              onSelectionChanged: (s) => notifier.setScope(s.first),
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Game filter chips
-          if (state.games.isNotEmpty)
-            SizedBox(
-              height: 36,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: state.games.length + 1,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (_, i) {
-                  if (i == 0) {
-                    return FilterChip(
-                      label: const Text('Todos'),
-                      selected: state.gameId == null,
-                      onSelected: (_) => notifier.setGameFilter(null),
-                    );
-                  }
-                  final game = state.games[i - 1];
-                  return FilterChip(
-                    label: Text(game.name),
-                    selected: state.gameId == game.id,
-                    onSelected: (_) => notifier.setGameFilter(
-                        state.gameId == game.id ? null : game.id),
-                  );
-                },
-              ),
-            ),
+          _buildScopeToggle(state, notifier),
+          if (state.games.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            _buildGameChips(state, notifier),
+          ],
           const SizedBox(height: 8),
-          // Results
+          _buildFiltersHeader(),
+          _buildFiltersBody(),
           Expanded(child: _buildResults(state)),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSearchBar(SearchNotifier notifier) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: TextField(
+        controller: _searchController,
+        decoration: InputDecoration(
+          hintText: 'Buscá por nombre, efecto, tipo...',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: _searchController.text.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {
+                    _searchController.clear();
+                    notifier.clearResults();
+                  },
+                )
+              : null,
+          border: const OutlineInputBorder(),
+        ),
+        onChanged: _onSearchChanged,
+      ),
+    );
+  }
+
+  Widget _buildScopeToggle(SearchState state, SearchNotifier notifier) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: SegmentedButton<SearchScope>(
+        segments: const [
+          ButtonSegment(
+            value: SearchScope.catalog,
+            label: Text('Catálogo'),
+            icon: Icon(Icons.style_outlined),
+          ),
+          ButtonSegment(
+            value: SearchScope.collection,
+            label: Text('Mi Colección'),
+            icon: Icon(Icons.collections_bookmark_outlined),
+          ),
+        ],
+        selected: {state.scope},
+        onSelectionChanged: (s) => notifier.setScope(s.first),
+      ),
+    );
+  }
+
+  Widget _buildGameChips(SearchState state, SearchNotifier notifier) {
+    return SizedBox(
+      height: 36,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: state.games.length + 1,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          if (i == 0) {
+            return FilterChip(
+              label: const Text('Todos'),
+              selected: state.gameId == null,
+              onSelected: (_) => notifier.setGameFilter(null),
+            );
+          }
+          final game = state.games[i - 1];
+          return FilterChip(
+            label: Text(game.name),
+            selected: state.gameId == game.id,
+            onSelected: (_) => notifier.setGameFilter(
+                state.gameId == game.id ? null : game.id),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildFiltersHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      child: InkWell(
+        onTap: () => setState(() => _filtersExpanded = !_filtersExpanded),
+        borderRadius: BorderRadius.circular(VitrioleRadius.card),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            color: VitrioleColors.surfaceOverlay,
+            border: Border.all(
+              color: _hasActiveFilters
+                  ? VitrioleColors.vitriolDim
+                  : VitrioleColors.borderDim,
+            ),
+            borderRadius: BorderRadius.circular(VitrioleRadius.card),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.filter_list,
+                size: 15,
+                color: _hasActiveFilters
+                    ? VitrioleColors.vitriolPrimary
+                    : VitrioleColors.ash,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'FILTROS AVANZADOS',
+                style: TextStyle(
+                  fontFamily: VitrioleFont.display,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.4,
+                  color: _hasActiveFilters
+                      ? VitrioleColors.vitriolPrimary
+                      : VitrioleColors.ash,
+                ),
+              ),
+              if (_hasActiveFilters) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: VitrioleColors.vitriolPrimary.withOpacity(0.18),
+                    borderRadius: BorderRadius.circular(VitrioleRadius.sharp),
+                  ),
+                  child: Text(
+                    '$_activeFilterCount',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: VitrioleColors.vitriolPrimary,
+                    ),
+                  ),
+                ),
+              ],
+              const Spacer(),
+              AnimatedRotation(
+                turns: _filtersExpanded ? 0.5 : 0.0,
+                duration: const Duration(milliseconds: 200),
+                child: const Icon(
+                  Icons.expand_more,
+                  size: 18,
+                  color: VitrioleColors.ash,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFiltersBody() {
+    final state = ref.watch(searchNotifierProvider);
+    return ClipRect(
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        child: _filtersExpanded
+            ? _AdvancedFiltersContent(
+                selectedColors: _selectedColors,
+                selectedRarities: _selectedRarities,
+                selectedTypes: _selectedTypes,
+                selectedCmcs: _selectedCmcs,
+                formats: state.formats,
+                selectedFormat: state.formatName,
+                hasActiveFilters: _hasActiveFilters,
+                onToggleColor: _toggleColor,
+                onToggleRarity: _toggleRarity,
+                onToggleType: _toggleType,
+                onToggleCmc: _toggleCmc,
+                onSelectFormat: (f) =>
+                    ref.read(searchNotifierProvider.notifier).setFormatFilter(f),
+                onClearFilters: _clearFilters,
+              )
+            : const SizedBox(width: double.infinity),
       ),
     );
   }
@@ -134,35 +431,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-
     if (!state.hasSearched) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.manage_search_outlined,
-              size: 64,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Buscá con lenguaje natural',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Ejemplo: "criaturas rojas con haste"\no "cartas de control azul"',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-          ],
-        ),
-      );
+      return const EmptyState(variant: EmptyStateVariant.searchPrompt);
     }
-
     if (state.error != null) {
       return Center(
         child: Padding(
@@ -177,95 +448,367 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     if (state.scope == SearchScope.catalog) {
-      if (state.catalogResults.isEmpty) {
-        return const Center(child: Text('Sin resultados'));
+      final filtered = _applyFiltersToCatalog(state.catalogResults);
+      if (filtered.isEmpty) {
+        return EmptyState(
+          variant: EmptyStateVariant.search,
+          customMessage: _hasActiveFilters
+              ? 'Ningún resultado coincide con los filtros activos.'
+              : null,
+        );
       }
       return ListView.builder(
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-        itemCount: state.catalogResults.length,
-        itemBuilder: (_, i) =>
-            _CatalogResultCard(result: state.catalogResults[i]),
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 16),
+        itemCount: filtered.length,
+        itemBuilder: (_, i) => _CatalogResultCard(result: filtered[i]),
       );
     } else {
-      if (state.collectionResults.isEmpty) {
-        return const Center(child: Text('Sin resultados en tu colección'));
+      final filtered = _applyFiltersToCollection(state.collectionResults);
+      if (filtered.isEmpty) {
+        return EmptyState(
+          variant: EmptyStateVariant.search,
+          customMessage: _hasActiveFilters
+              ? 'Ningún resultado coincide con los filtros activos.'
+              : 'Esta carta no está en tu colección.\nAgregala desde el escaneo.',
+        );
       }
       return ListView.builder(
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-        itemCount: state.collectionResults.length,
-        itemBuilder: (_, i) =>
-            _CollectionResultCard(result: state.collectionResults[i]),
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 16),
+        itemCount: filtered.length,
+        itemBuilder: (_, i) => _CollectionResultCard(result: filtered[i]),
       );
     }
   }
 }
 
-class _SimilarityBadge extends SimilarityBadge {
-  const _SimilarityBadge({required super.similarity});
+// ── _AdvancedFiltersContent ───────────────────────────────────────────────────
+
+class _AdvancedFiltersContent extends StatelessWidget {
+  final Set<String> selectedColors;
+  final Set<String> selectedRarities;
+  final Set<String> selectedTypes;
+  final Set<int> selectedCmcs;
+  final List<GameFormat> formats;
+  final String? selectedFormat;
+  final bool hasActiveFilters;
+  final void Function(String) onToggleColor;
+  final void Function(String) onToggleRarity;
+  final void Function(String) onToggleType;
+  final void Function(int) onToggleCmc;
+  final void Function(String?) onSelectFormat;
+  final VoidCallback onClearFilters;
+
+  const _AdvancedFiltersContent({
+    required this.selectedColors,
+    required this.selectedRarities,
+    required this.selectedTypes,
+    required this.selectedCmcs,
+    required this.formats,
+    required this.selectedFormat,
+    required this.hasActiveFilters,
+    required this.onToggleColor,
+    required this.onToggleRarity,
+    required this.onToggleType,
+    required this.onToggleCmc,
+    required this.onSelectFormat,
+    required this.onClearFilters,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+      decoration: BoxDecoration(
+        color: VitrioleColors.surfaceElevated,
+        border: Border.all(color: VitrioleColors.borderDim),
+        borderRadius: BorderRadius.circular(VitrioleRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (formats.isNotEmpty) ...[
+            const _FilterSectionLabel('FORMATO'),
+            const SizedBox(height: 8),
+            _buildFormatWrap(),
+            const SizedBox(height: 14),
+          ],
+          const _FilterSectionLabel('COLOR'),
+          const SizedBox(height: 8),
+          _buildColorRow(),
+          const SizedBox(height: 14),
+          const _FilterSectionLabel('RAREZA'),
+          const SizedBox(height: 8),
+          _buildRarityRow(),
+          const SizedBox(height: 14),
+          const _FilterSectionLabel('TIPO'),
+          const SizedBox(height: 8),
+          _buildTypeWrap(),
+          const SizedBox(height: 14),
+          const _FilterSectionLabel('CMC'),
+          const SizedBox(height: 8),
+          _buildCmcRow(),
+          if (hasActiveFilters) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: onClearFilters,
+                style: TextButton.styleFrom(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text('Limpiar filtros',
+                    style: TextStyle(fontSize: 12)),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormatWrap() {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: formats.map((fmt) {
+        final isSelected = selectedFormat == fmt.code;
+        return _FilterPill(
+          label: fmt.name,
+          color: VitrioleColors.vitriolPrimary,
+          selected: isSelected,
+          onTap: () => onSelectFormat(isSelected ? null : fmt.code),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildColorRow() {
+    return Row(
+      children: _kColorEntries.map((entry) {
+        final (key, label, color) = entry;
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: _ColorPill(
+            code: label,
+            color: color,
+            selected: selectedColors.contains(key),
+            onTap: () => onToggleColor(key),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildRarityRow() {
+    return Row(
+      children: _kRarityEntries.map((entry) {
+        final (key, label, color) = entry;
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: _FilterPill(
+            label: label,
+            color: color,
+            selected: selectedRarities.contains(key),
+            monospace: true,
+            onTap: () => onToggleRarity(key),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildTypeWrap() {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: _kTypeEntries.map((entry) {
+        final (label, englishKey) = entry;
+        return _FilterPill(
+          label: label,
+          color: VitrioleColors.vitriolPrimary,
+          selected: selectedTypes.contains(englishKey),
+          onTap: () => onToggleType(englishKey),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildCmcRow() {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: _kCmcValues.map((val) {
+        final label = val == 7 ? '7+' : '$val';
+        return _FilterPill(
+          label: label,
+          color: VitrioleColors.vitriolPrimary,
+          selected: selectedCmcs.contains(val),
+          monospace: true,
+          onTap: () => onToggleCmc(val),
+        );
+      }).toList(),
+    );
+  }
 }
+
+// ── Componentes internos de filtro ────────────────────────────────────────────
+
+class _FilterSectionLabel extends StatelessWidget {
+  final String text;
+  const _FilterSectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontFamily: VitrioleFont.display,
+        fontSize: 10,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.6,
+        color: VitrioleColors.ash,
+      ),
+    );
+  }
+}
+
+/// Pill cuadrado para colores MTG — 36×36, con la letra del color.
+class _ColorPill extends StatelessWidget {
+  final String code;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ColorPill({
+    required this.code,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? color.withOpacity(0.22) : color.withOpacity(0.06),
+          border: Border.all(
+            color: selected ? color : color.withOpacity(0.30),
+            width: selected ? 2.0 : 1.0,
+          ),
+          borderRadius: BorderRadius.circular(VitrioleRadius.sharp),
+        ),
+        child: Text(
+          code,
+          style: TextStyle(
+            fontFamily: VitrioleFont.display,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: selected ? color : color.withOpacity(0.55),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Chip de filtro genérico para rareza y tipo.
+class _FilterPill extends StatelessWidget {
+  final String label;
+  final Color color;
+  final bool selected;
+  final bool monospace;
+  final VoidCallback onTap;
+
+  const _FilterPill({
+    required this.label,
+    required this.color,
+    required this.selected,
+    this.monospace = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected
+              ? color.withOpacity(0.16)
+              : VitrioleColors.surfaceOverlay,
+          border: Border.all(
+            color: selected ? color : VitrioleColors.borderDim,
+            width: selected ? 1.5 : 1.0,
+          ),
+          borderRadius: BorderRadius.circular(VitrioleRadius.chip),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily:
+                monospace ? VitrioleFont.mono : VitrioleFont.body,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: selected ? color : VitrioleColors.ash,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Badge de fuente de búsqueda ───────────────────────────────────────────────
 
 class _SourceBadge extends StatelessWidget {
   final String source;
-
   const _SourceBadge({required this.source});
 
   @override
   Widget build(BuildContext context) {
-    final Color color;
-    final IconData icon;
-    final String label;
-
-    switch (source) {
-      case 'hybrid':
-        color = Colors.purple.shade600;
-        icon = Icons.merge_type;
-        label = 'Híbrido';
-        break;
-      case 'fulltext':
-        color = Colors.blue.shade600;
-        icon = Icons.text_fields;
-        label = 'Texto';
-        break;
-      case 'semantic':
-        color = Colors.teal.shade600;
-        icon = Icons.psychology_outlined;
-        label = 'Semántico';
-        break;
-      default:
-        color = Theme.of(context).colorScheme.onSurfaceVariant;
-        icon = Icons.search;
-        label = source;
-    }
+    final (Color color, IconData icon, String label) = switch (source) {
+      'hybrid'   => (VitrioleColors.brass, Icons.merge_type, 'Híbrido'),
+      'fulltext' => (VitrioleColors.ash, Icons.text_fields, 'Texto'),
+      'semantic' => (VitrioleColors.vitriolPrimary, Icons.psychology_outlined, 'Semántico'),
+      _          => (VitrioleColors.borderBright, Icons.search, source),
+    };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: color.withAlpha(20),
-        border: Border.all(color: color.withAlpha(128), width: 1),
-        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color.withAlpha(128)),
+        borderRadius: BorderRadius.circular(VitrioleRadius.sharp),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 10, color: color),
           const SizedBox(width: 3),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              color: color,
-            ),
-          ),
+          Text(label,
+              style: TextStyle(
+                  fontSize: 10, fontWeight: FontWeight.w500, color: color)),
         ],
       ),
     );
   }
 }
 
+// ── Tarjetas de resultado ─────────────────────────────────────────────────────
+
 class _CatalogResultCard extends StatelessWidget {
   final HybridSearchResult result;
-
   const _CatalogResultCard({required this.result});
 
   @override
@@ -285,37 +828,7 @@ class _CatalogResultCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              if (result.imageUri != null)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: CachedNetworkImage(
-                    imageUrl: result.imageUri!,
-                    width: 48,
-                    height: 68,
-                    fit: BoxFit.cover,
-                    placeholder: (_, __) => Container(
-                      width: 48,
-                      height: 68,
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    ),
-                    errorWidget: (_, __, ___) => Container(
-                      width: 48,
-                      height: 68,
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      child: const Icon(Icons.style_outlined, size: 24),
-                    ),
-                  ),
-                )
-              else
-                Container(
-                  width: 48,
-                  height: 68,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: const Icon(Icons.style_outlined, size: 24),
-                ),
+              _CardThumbnail(imageUri: result.imageUri),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -333,7 +846,7 @@ class _CatalogResultCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         _SourceBadge(source: result.source),
                         const SizedBox(width: 6),
-                        _SimilarityBadge(similarity: result.hybridScore),
+                        SimilarityBadge(similarity: result.hybridScore),
                       ],
                     ),
                     if (result.typeLine != null) ...[
@@ -354,12 +867,15 @@ class _CatalogResultCard extends StatelessWidget {
                         children: [
                           Text(
                             result.setCode!.toUpperCase(),
-                            style:
-                                Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                    ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  fontFamily: VitrioleFont.mono,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
                           ),
                           if (result.rarity != null) ...[
                             const Text(' · '),
@@ -383,7 +899,10 @@ class _CatalogResultCard extends StatelessWidget {
               ),
               Icon(
                 Icons.zoom_in_rounded,
-                color: Theme.of(context).colorScheme.onSurfaceVariant.withAlpha(128),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurfaceVariant
+                    .withAlpha(128),
                 size: 20,
               ),
             ],
@@ -396,7 +915,6 @@ class _CatalogResultCard extends StatelessWidget {
 
 class _CollectionResultCard extends StatelessWidget {
   final CollectionSearchResult result;
-
   const _CollectionResultCard({required this.result});
 
   @override
@@ -422,43 +940,7 @@ class _CollectionResultCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  if (firstPrinting?.imageUri != null)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: CachedNetworkImage(
-                        imageUrl: firstPrinting!.imageUri!,
-                        width: 48,
-                        height: 68,
-                        fit: BoxFit.cover,
-                        placeholder: (_, __) => Container(
-                          width: 48,
-                          height: 68,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest,
-                        ),
-                        errorWidget: (_, __, ___) => Container(
-                          width: 48,
-                          height: 68,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest,
-                          child: const Icon(Icons.style_outlined, size: 24),
-                        ),
-                      ),
-                    )
-                  else
-                    Container(
-                      width: 48,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: const Icon(Icons.style_outlined, size: 24),
-                    ),
+                  _CardThumbnail(imageUri: firstPrinting?.imageUri),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -475,7 +957,7 @@ class _CollectionResultCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            _SimilarityBadge(similarity: result.similarity),
+                            SimilarityBadge(similarity: result.similarity),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -493,7 +975,10 @@ class _CollectionResultCard extends StatelessWidget {
                   ),
                   Icon(
                     Icons.zoom_in_rounded,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant.withAlpha(128),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurfaceVariant
+                        .withAlpha(128),
                     size: 20,
                   ),
                 ],
@@ -502,74 +987,115 @@ class _CollectionResultCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 const Divider(height: 1),
                 const SizedBox(height: 8),
-                ...result.printings.take(3).map((p) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Row(
-                        children: [
-                          Text(
-                            p.setCode.toUpperCase(),
-                            style: Theme.of(context).textTheme.labelSmall,
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 4, vertical: 1),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                            child: Text(
-                              '×${p.quantity}',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ),
-                          if (p.isFoil) ...[
-                            const SizedBox(width: 6),
-                            const Text('✨', style: TextStyle(fontSize: 12)),
-                          ],
-                          if (p.locationName != null) ...[
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                p.locationName!,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelSmall
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                    ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ] else if (p.deckName != null) ...[
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                p.deckName!,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelSmall
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
-                                    ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    )),
+                ...result.printings.take(3).map((p) => _PrintingRow(p: p)),
               ],
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PrintingRow extends StatelessWidget {
+  final CollectionPrinting p;
+  const _PrintingRow({required this.p});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Text(
+            p.setCode.toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontFamily: VitrioleFont.mono,
+                ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(VitrioleRadius.sharp),
+            ),
+            child: Text(
+              '×${p.quantity}',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontFamily: VitrioleFont.mono,
+                  ),
+            ),
+          ),
+          if (p.isFoil) ...[
+            const SizedBox(width: 6),
+            const Text('✦', style: TextStyle(fontSize: 11)),
+          ],
+          if (p.locationName != null) ...[
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                p.locationName!,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color:
+                          Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ] else if (p.deckName != null) ...[
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                p.deckName!,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color:
+                          Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Miniatura de carta (48×68) con placeholder estilo Vitriol.
+class _CardThumbnail extends StatelessWidget {
+  final String? imageUri;
+  const _CardThumbnail({required this.imageUri});
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = Theme.of(context).colorScheme.surfaceContainerHighest;
+    if (imageUri != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(VitrioleRadius.card),
+        child: CachedNetworkImage(
+          imageUrl: imageUri!,
+          width: 48,
+          height: 68,
+          fit: BoxFit.cover,
+          placeholder: (_, __) => Container(width: 48, height: 68, color: bg),
+          errorWidget: (_, __, ___) => Container(
+            width: 48,
+            height: 68,
+            color: bg,
+            child: const Icon(Icons.style_outlined, size: 24),
+          ),
+        ),
+      );
+    }
+    return Container(
+      width: 48,
+      height: 68,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(VitrioleRadius.card),
+      ),
+      child: const Icon(Icons.style_outlined, size: 24),
     );
   }
 }

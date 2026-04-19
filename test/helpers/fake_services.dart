@@ -4,7 +4,9 @@ import 'package:mtcg_mobile/models/auth.dart';
 import 'package:mtcg_mobile/models/library.dart';
 import 'package:mtcg_mobile/models/search.dart';
 import 'package:mtcg_mobile/models/game.dart';
+import 'package:mtcg_mobile/models/deck.dart';
 import 'package:mtcg_mobile/services/auth_service.dart';
+import 'package:mtcg_mobile/services/deck_service.dart';
 import 'package:mtcg_mobile/services/library_service.dart';
 import 'package:mtcg_mobile/services/search_service.dart';
 import 'package:mtcg_mobile/services/game_service.dart';
@@ -271,6 +273,7 @@ class FakeSearchService extends SearchService {
     required String query,
     int limit = 20,
     String? gameId,
+    String? formatName,
     double minSimilarity = 0.3,
   }) async {
     if (_stubError != null) throw _stubError!;
@@ -279,7 +282,7 @@ class FakeSearchService extends SearchService {
       query: query,
       results: [],
       total: 0,
-      metadata: HybridSearchMetadata(
+      metadata: const HybridSearchMetadata(
         searchType: 'hybrid',
         fulltextCount: 0,
         semanticCount: 0,
@@ -304,6 +307,38 @@ class FakeSearchService extends SearchService {
 }
 
 /// Fake GameService for widget tests.
+class FakeDeckService extends DeckService {
+  List<Deck> _stubDecks = [];
+  Object? _stubError;
+
+  FakeDeckService() : super(_createMockDio());
+
+  void stubDecks(List<Deck> decks) {
+    _stubDecks = decks;
+    _stubError = null;
+  }
+
+  void stubError(Object error) {
+    _stubError = error;
+  }
+
+  void reset() {
+    _stubDecks = [];
+    _stubError = null;
+  }
+
+  @override
+  Future<List<Deck>> getDecks({
+    bool includeArchived = false,
+    String? locationId,
+  }) async {
+    if (_stubError != null) throw _stubError!;
+    return includeArchived
+        ? _stubDecks
+        : _stubDecks.where((d) => !d.isArchived).toList();
+  }
+}
+
 class FakeGameService extends GameService {
   List<Game>? _stubGames;
   List<GameFormat>? _stubFormats;

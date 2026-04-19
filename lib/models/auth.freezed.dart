@@ -641,6 +641,12 @@ mixin _$UserStatsResponse {
   int get totalItems => throw _privateConstructorUsedError;
   @JsonKey(name: 'total_cards')
   int get totalCards => throw _privateConstructorUsedError;
+  @JsonKey(name: 'foil_items')
+  int get foilItems => throw _privateConstructorUsedError;
+  @JsonKey(name: 'color_breakdown')
+  Map<String, int> get colorBreakdown => throw _privateConstructorUsedError;
+  @JsonKey(name: 'type_breakdown')
+  Map<String, int> get typeBreakdown => throw _privateConstructorUsedError;
 
   /// Serializes this UserStatsResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -660,7 +666,10 @@ abstract class $UserStatsResponseCopyWith<$Res> {
   @useResult
   $Res call(
       {@JsonKey(name: 'total_items') int totalItems,
-      @JsonKey(name: 'total_cards') int totalCards});
+      @JsonKey(name: 'total_cards') int totalCards,
+      @JsonKey(name: 'foil_items') int foilItems,
+      @JsonKey(name: 'color_breakdown') Map<String, int> colorBreakdown,
+      @JsonKey(name: 'type_breakdown') Map<String, int> typeBreakdown});
 }
 
 /// @nodoc
@@ -680,6 +689,9 @@ class _$UserStatsResponseCopyWithImpl<$Res, $Val extends UserStatsResponse>
   $Res call({
     Object? totalItems = null,
     Object? totalCards = null,
+    Object? foilItems = null,
+    Object? colorBreakdown = null,
+    Object? typeBreakdown = null,
   }) {
     return _then(_value.copyWith(
       totalItems: null == totalItems
@@ -690,6 +702,18 @@ class _$UserStatsResponseCopyWithImpl<$Res, $Val extends UserStatsResponse>
           ? _value.totalCards
           : totalCards // ignore: cast_nullable_to_non_nullable
               as int,
+      foilItems: null == foilItems
+          ? _value.foilItems
+          : foilItems // ignore: cast_nullable_to_non_nullable
+              as int,
+      colorBreakdown: null == colorBreakdown
+          ? _value.colorBreakdown
+          : colorBreakdown // ignore: cast_nullable_to_non_nullable
+              as Map<String, int>,
+      typeBreakdown: null == typeBreakdown
+          ? _value.typeBreakdown
+          : typeBreakdown // ignore: cast_nullable_to_non_nullable
+              as Map<String, int>,
     ) as $Val);
   }
 }
@@ -704,7 +728,10 @@ abstract class _$$UserStatsResponseImplCopyWith<$Res>
   @useResult
   $Res call(
       {@JsonKey(name: 'total_items') int totalItems,
-      @JsonKey(name: 'total_cards') int totalCards});
+      @JsonKey(name: 'total_cards') int totalCards,
+      @JsonKey(name: 'foil_items') int foilItems,
+      @JsonKey(name: 'color_breakdown') Map<String, int> colorBreakdown,
+      @JsonKey(name: 'type_breakdown') Map<String, int> typeBreakdown});
 }
 
 /// @nodoc
@@ -722,6 +749,9 @@ class __$$UserStatsResponseImplCopyWithImpl<$Res>
   $Res call({
     Object? totalItems = null,
     Object? totalCards = null,
+    Object? foilItems = null,
+    Object? colorBreakdown = null,
+    Object? typeBreakdown = null,
   }) {
     return _then(_$UserStatsResponseImpl(
       totalItems: null == totalItems
@@ -732,6 +762,18 @@ class __$$UserStatsResponseImplCopyWithImpl<$Res>
           ? _value.totalCards
           : totalCards // ignore: cast_nullable_to_non_nullable
               as int,
+      foilItems: null == foilItems
+          ? _value.foilItems
+          : foilItems // ignore: cast_nullable_to_non_nullable
+              as int,
+      colorBreakdown: null == colorBreakdown
+          ? _value._colorBreakdown
+          : colorBreakdown // ignore: cast_nullable_to_non_nullable
+              as Map<String, int>,
+      typeBreakdown: null == typeBreakdown
+          ? _value._typeBreakdown
+          : typeBreakdown // ignore: cast_nullable_to_non_nullable
+              as Map<String, int>,
     ));
   }
 }
@@ -741,7 +783,14 @@ class __$$UserStatsResponseImplCopyWithImpl<$Res>
 class _$UserStatsResponseImpl implements _UserStatsResponse {
   const _$UserStatsResponseImpl(
       {@JsonKey(name: 'total_items') required this.totalItems,
-      @JsonKey(name: 'total_cards') required this.totalCards});
+      @JsonKey(name: 'total_cards') required this.totalCards,
+      @JsonKey(name: 'foil_items') this.foilItems = 0,
+      @JsonKey(name: 'color_breakdown')
+      final Map<String, int> colorBreakdown = const {},
+      @JsonKey(name: 'type_breakdown')
+      final Map<String, int> typeBreakdown = const {}})
+      : _colorBreakdown = colorBreakdown,
+        _typeBreakdown = typeBreakdown;
 
   factory _$UserStatsResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserStatsResponseImplFromJson(json);
@@ -752,10 +801,30 @@ class _$UserStatsResponseImpl implements _UserStatsResponse {
   @override
   @JsonKey(name: 'total_cards')
   final int totalCards;
+  @override
+  @JsonKey(name: 'foil_items')
+  final int foilItems;
+  final Map<String, int> _colorBreakdown;
+  @override
+  @JsonKey(name: 'color_breakdown')
+  Map<String, int> get colorBreakdown {
+    if (_colorBreakdown is EqualUnmodifiableMapView) return _colorBreakdown;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_colorBreakdown);
+  }
+
+  final Map<String, int> _typeBreakdown;
+  @override
+  @JsonKey(name: 'type_breakdown')
+  Map<String, int> get typeBreakdown {
+    if (_typeBreakdown is EqualUnmodifiableMapView) return _typeBreakdown;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_typeBreakdown);
+  }
 
   @override
   String toString() {
-    return 'UserStatsResponse(totalItems: $totalItems, totalCards: $totalCards)';
+    return 'UserStatsResponse(totalItems: $totalItems, totalCards: $totalCards, foilItems: $foilItems, colorBreakdown: $colorBreakdown, typeBreakdown: $typeBreakdown)';
   }
 
   @override
@@ -766,12 +835,24 @@ class _$UserStatsResponseImpl implements _UserStatsResponse {
             (identical(other.totalItems, totalItems) ||
                 other.totalItems == totalItems) &&
             (identical(other.totalCards, totalCards) ||
-                other.totalCards == totalCards));
+                other.totalCards == totalCards) &&
+            (identical(other.foilItems, foilItems) ||
+                other.foilItems == foilItems) &&
+            const DeepCollectionEquality()
+                .equals(other._colorBreakdown, _colorBreakdown) &&
+            const DeepCollectionEquality()
+                .equals(other._typeBreakdown, _typeBreakdown));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, totalItems, totalCards);
+  int get hashCode => Object.hash(
+      runtimeType,
+      totalItems,
+      totalCards,
+      foilItems,
+      const DeepCollectionEquality().hash(_colorBreakdown),
+      const DeepCollectionEquality().hash(_typeBreakdown));
 
   /// Create a copy of UserStatsResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -792,9 +873,12 @@ class _$UserStatsResponseImpl implements _UserStatsResponse {
 
 abstract class _UserStatsResponse implements UserStatsResponse {
   const factory _UserStatsResponse(
-          {@JsonKey(name: 'total_items') required final int totalItems,
-          @JsonKey(name: 'total_cards') required final int totalCards}) =
-      _$UserStatsResponseImpl;
+      {@JsonKey(name: 'total_items') required final int totalItems,
+      @JsonKey(name: 'total_cards') required final int totalCards,
+      @JsonKey(name: 'foil_items') final int foilItems,
+      @JsonKey(name: 'color_breakdown') final Map<String, int> colorBreakdown,
+      @JsonKey(name: 'type_breakdown')
+      final Map<String, int> typeBreakdown}) = _$UserStatsResponseImpl;
 
   factory _UserStatsResponse.fromJson(Map<String, dynamic> json) =
       _$UserStatsResponseImpl.fromJson;
@@ -805,6 +889,15 @@ abstract class _UserStatsResponse implements UserStatsResponse {
   @override
   @JsonKey(name: 'total_cards')
   int get totalCards;
+  @override
+  @JsonKey(name: 'foil_items')
+  int get foilItems;
+  @override
+  @JsonKey(name: 'color_breakdown')
+  Map<String, int> get colorBreakdown;
+  @override
+  @JsonKey(name: 'type_breakdown')
+  Map<String, int> get typeBreakdown;
 
   /// Create a copy of UserStatsResponse
   /// with the given fields replaced by the non-null parameter values.

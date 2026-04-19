@@ -16,7 +16,9 @@ class SearchState with _$SearchState {
     @Default('') String query,
     @Default(SearchScope.catalog) SearchScope scope,
     String? gameId,
+    String? formatName,
     @Default([]) List<Game> games,
+    @Default([]) List<GameFormat> formats,
     @Default([]) List<HybridSearchResult> catalogResults,
     @Default([]) List<CollectionSearchResult> collectionResults,
     @Default(false) bool isLoading,
@@ -63,7 +65,22 @@ class SearchNotifier extends StateNotifier<SearchState> {
   }
 
   Future<void> setGameFilter(String? gameId) async {
-    state = state.copyWith(gameId: gameId);
+    state = state.copyWith(gameId: gameId, formatName: null, formats: []);
+    if (gameId != null) {
+      try {
+        final formats = await _gameService.getFormats(gameId);
+        state = state.copyWith(formats: formats);
+      } catch (e) {
+        debugPrint('[SearchProvider] Error cargando formatos: $e');
+      }
+    }
+    if (state.query.trim().isNotEmpty) {
+      await _doSearch();
+    }
+  }
+
+  Future<void> setFormatFilter(String? formatName) async {
+    state = state.copyWith(formatName: formatName);
     if (state.query.trim().isNotEmpty) {
       await _doSearch();
     }
@@ -72,6 +89,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
   void clearResults() {
     state = state.copyWith(
       query: '',
+      formatName: null,
       catalogResults: [],
       collectionResults: [],
       hasSearched: false,
@@ -101,6 +119,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
         final response = await _searchService.searchHybrid(
           query: state.query,
           gameId: state.gameId,
+          formatName: state.formatName,
         );
         state = state.copyWith(
           catalogResults: response.results,
