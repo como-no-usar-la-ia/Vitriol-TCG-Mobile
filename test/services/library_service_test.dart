@@ -113,7 +113,7 @@ void main() {
           data: Matchers.any,
         );
 
-        final request = AddLibraryItemRequest(
+        const request = AddLibraryItemRequest(
           catalogCardId: 'cc1',
           quantity: 4,
           condition: 'near_mint',
@@ -143,7 +143,7 @@ void main() {
           data: Matchers.any,
         );
 
-        final request = UpdateLibraryItemRequest(
+        const request = UpdateLibraryItemRequest(
           quantity: 2,
           condition: 'lightly_played',
         );

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../providers/deck_provider.dart';
 import '../../providers/location_provider.dart';
 import '../shared/widgets/app_drawer.dart';
+import '../shared/widgets/empty_state.dart';
 import 'widgets/deck_card.dart';
 import 'widgets/deck_form_sheet.dart';
 
@@ -43,7 +45,7 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('El Crisol'),
+        title: Text(context.l10n.navDecks),
         actions: [
           IconButton(
             icon: Icon(
@@ -52,8 +54,8 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
                   : Icons.archive_outlined,
             ),
             tooltip: state.showArchived
-                ? 'Ocultar archivados'
-                : 'Mostrar archivados',
+                ? context.l10n.navHideArchived
+                : context.l10n.navShowArchived,
             onPressed: () =>
                 ref.read(deckNotifierProvider.notifier).toggleShowArchived(),
           ),
@@ -63,7 +65,7 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddSheet,
         icon: const Icon(Icons.add),
-        label: const Text('Nuevo mazo'),
+        label: Text(context.l10n.actionNewDeck),
       ),
       body: _buildBody(state),
     );
@@ -85,37 +87,19 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
             const SizedBox(height: 16),
             Text(state.error!),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _onRefresh, child: const Text('Reintentar')),
+            FilledButton(onPressed: _onRefresh, child: Text(context.l10n.actionRetry)),
           ],
         ),
       );
     }
 
     if (state.items.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.layers_outlined,
-                size: 64,
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
-            const SizedBox(height: 16),
-            Text(
-              state.showArchived
-                  ? 'No hay mazos archivados'
-                  : 'Todavía no tenés mazos',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 8),
-            if (!state.showArchived)
-              Text(
-                'Creá un mazo para organizar tus cartas',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              ),
-          ],
-        ),
+      return EmptyState(
+        variant: EmptyStateVariant.decks,
+        customMessage: state.showArchived
+            ? context.l10n.msgNoArchivedDecks
+            : context.l10n.msgEmptyDecks,
+        actionLabel: state.showArchived ? null : context.l10n.actionNewDeck,
       );
     }
 

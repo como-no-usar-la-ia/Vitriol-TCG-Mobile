@@ -22,7 +22,7 @@ void main() {
     });
 
     test('copyWith can set user to null', () {
-      final state = AuthState(
+      const state = AuthState(
         isLoading: false,
         initialized: true,
         user: UserResponse(
@@ -41,7 +41,7 @@ void main() {
     });
 
     test('initialized login state', () {
-      final user = UserResponse(
+      const user = UserResponse(
         id: 'u1',
         userId: 'uid1',
         tenantId: 'tid1',
@@ -51,7 +51,7 @@ void main() {
         isVerified: false,
         createdAt: '2026-01-01T00:00:00Z',
       );
-      final state = AuthState(
+      const state = AuthState(
         user: user,
         isLoading: false,
         initialized: true,
@@ -88,7 +88,7 @@ void main() {
     });
 
     test('UserResponse fields', () {
-      final user = UserResponse(
+      const user = UserResponse(
         id: 'u1',
         userId: 'uid1',
         tenantId: 'tid1',

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/extensions/context_extensions.dart';
 import '../../models/library.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/library_provider.dart';
@@ -123,8 +124,8 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
       await ref.read(libraryNotifierProvider.notifier).deleteItem(itemId);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Carta eliminada'),
+          SnackBar(
+            content: Text(context.l10n.msgCardDeleted),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -195,7 +196,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
             const Text('Vitriol TCG'),
             if (libraryState.total > 0)
               Text(
-                '${libraryState.total} cartas',
+                context.l10n.labelCardCount(libraryState.total),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -208,7 +209,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
             children: [
               IconButton(
                 icon: const Icon(Icons.filter_list),
-                tooltip: 'Filtros',
+                tooltip: context.l10n.labelFilters,
                 onPressed: _openFiltersSheet,
               ),
               if (hasFilters)
@@ -239,7 +240,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
                   children: [
                     const Icon(Icons.logout, size: 18),
                     const SizedBox(width: 8),
-                    Text(user?.email ?? 'Cerrar sesión'),
+                    Text(user?.email ?? context.l10n.actionLogout),
                   ],
                 ),
               ),
@@ -251,7 +252,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
         key: const Key('collection-fab'),
         onPressed: _openAddSheet,
         icon: const Icon(Icons.add),
-        label: const Text('Agregar'),
+        label: Text(context.l10n.actionAdd),
       ),
       body: _buildBody(libraryState),
     );
@@ -264,7 +265,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
         controller: _searchController,
         onChanged: _onSearchChanged,
         decoration: InputDecoration(
-          hintText: 'Buscar carta...',
+          hintText: context.l10n.hintSearchCard,
           prefixIcon: const Icon(Icons.search, size: 20),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
@@ -307,7 +308,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _onRefresh,
-              child: const Text('Reintentar'),
+              child: Text(context.l10n.actionRetry),
             ),
           ],
         ),
@@ -324,11 +325,11 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
                 size: 64,
                 color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 16),
-            Text('Tu colección está vacía',
+            Text(context.l10n.msgEmptyCollection,
                 style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 8),
             Text(
-              'Tocá "Agregar" para empezar',
+              context.l10n.msgEmptyCollectionHint,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -357,7 +358,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
                         Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Text(
-                  'Sin conexión — resultados locales',
+                  context.l10n.msgOfflineResults,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context)
                             .colorScheme
@@ -385,7 +386,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
                 color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
-              'Sin resultados para "$_lastQuery"',
+              context.l10n.msgNoResultsFor(_lastQuery),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
           ],

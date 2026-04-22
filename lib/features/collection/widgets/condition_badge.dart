@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/extensions/context_extensions.dart';
+import '../../../core/theme/vitriol_theme.dart';
 
-/// A colored badge displaying card condition.
-/// Used in ItemCard and other places where condition is shown.
+/// Indicador visual de condición de carta.
+/// Usado en ItemCard y cualquier vista donde se muestre la condición.
 class ConditionBadge extends StatelessWidget {
   final String condition;
   final bool compact;
@@ -12,14 +14,15 @@ class ConditionBadge extends StatelessWidget {
     this.compact = true,
   });
 
+  // Semáforo sobre paleta Vitriol: verde-vitriol → latón → óxido
   static const Map<String, Color> _colors = {
-    'mint': Colors.green,
-    'near_mint': Colors.lightGreen,
-    'lightly_played': Colors.lime,
-    'played': Colors.orange,
-    'moderately_played': Colors.orange, // Alias for backwards compatibility
-    'heavily_played': Colors.deepOrange,
-    'damaged': Colors.red,
+    'mint':              VitrioleColors.vitriolPrimary,
+    'near_mint':         VitrioleColors.vitriolPrimary,
+    'lightly_played':    VitrioleColors.brass,
+    'played':            VitrioleColors.rustSoft,
+    'moderately_played': VitrioleColors.rustSoft,
+    'heavily_played':    VitrioleColors.rustWarning,
+    'damaged':           VitrioleColors.rustWarning,
   };
 
   static const Map<String, String> _labels = {
@@ -32,26 +35,29 @@ class ConditionBadge extends StatelessWidget {
     'damaged': 'D',
   };
 
-  static const Map<String, String> _fullLabels = {
-    'mint': 'Mint',
-    'near_mint': 'Near Mint',
-    'lightly_played': 'Lightly Played',
-    'played': 'Moderately Played',
-    'moderately_played': 'Moderately Played', // Alias for backwards compatibility
-    'heavily_played': 'Heavily Played',
-    'damaged': 'Damaged',
-  };
+  Color get _color => _colors[condition] ?? VitrioleColors.ash;
 
-  Color get _color => _colors[condition] ?? Colors.grey;
-  String get _label {
-    if (compact) {
-      return _labels[condition] ?? condition.toUpperCase();
-    }
-    return _fullLabels[condition] ?? condition;
+  /// Devuelve el label completo localizado para la condición dada.
+  static String fullLabelFor(BuildContext context, String condition) {
+    final l10n = context.l10n;
+    return switch (condition) {
+      'mint'              => l10n.labelConditionMint,
+      'near_mint'         => l10n.labelConditionNearMint,
+      'lightly_played'    => l10n.labelConditionLightlyPlayed,
+      'played'            => l10n.labelConditionModeratelyPlayed,
+      'moderately_played' => l10n.labelConditionModeratelyPlayed,
+      'heavily_played'    => l10n.labelConditionHeavilyPlayed,
+      'damaged'           => l10n.labelConditionDamaged,
+      _                   => condition,
+    };
   }
 
   @override
   Widget build(BuildContext context) {
+    final label = compact
+        ? (_labels[condition] ?? condition.toUpperCase())
+        : fullLabelFor(context, condition);
+
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 6 : 10,
@@ -62,7 +68,7 @@ class ConditionBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(compact ? 4 : 6),
       ),
       child: Text(
-        _label,
+        label,
         style: TextStyle(
           fontSize: compact ? 11 : 13,
           fontWeight: FontWeight.w600,
@@ -74,16 +80,11 @@ class ConditionBadge extends StatelessWidget {
 
   /// Returns the color for a given condition.
   static Color colorFor(String condition) {
-    return _colors[condition] ?? Colors.grey;
+    return _colors[condition] ?? VitrioleColors.ash;
   }
 
   /// Returns the __REDACTADO_INTERNAL_API_SECRET__ label for a given condition.
   static String shortLabelFor(String condition) {
     return _labels[condition] ?? condition.toUpperCase();
-  }
-
-  /// Returns the full label for a given condition.
-  static String fullLabelFor(String condition) {
-    return _fullLabels[condition] ?? condition;
   }
 }

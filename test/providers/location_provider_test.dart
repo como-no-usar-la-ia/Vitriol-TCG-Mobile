@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
 import 'package:mtcg_mobile/models/library.dart';
 import 'package:mtcg_mobile/providers/location_provider.dart';
 import 'package:mtcg_mobile/services/location_service.dart';
@@ -57,7 +56,7 @@ void main() {
   late StubLocationService stubService;
   late LocationNotifier notifier;
 
-  final loc1 = Location(
+  const loc1 = Location(
     id: 'loc1',
     name: 'Binder 1',
     locationType: LocationType.binder,
@@ -66,7 +65,7 @@ void main() {
     updatedAt: '2026-01-01T00:00:00Z',
   );
 
-  final loc2 = Location(
+  const loc2 = Location(
     id: 'loc2',
     name: 'Box A',
     locationType: LocationType.box,
@@ -138,7 +137,7 @@ void main() {
       });
 
       test('with description', () async {
-        final locWithDesc = Location(
+        const locWithDesc = Location(
           id: 'loc3',
           name: 'My Box',
           locationType: LocationType.box,

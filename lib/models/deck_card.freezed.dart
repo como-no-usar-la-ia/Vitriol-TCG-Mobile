@@ -36,6 +36,11 @@ mixin _$DeckCard {
   int get ownedCount => throw _privateConstructorUsedError;
   @JsonKey(name: 'proxy_count')
   int get proxyCount => throw _privateConstructorUsedError;
+  @JsonKey(name: 'type_line')
+  String? get typeLine => throw _privateConstructorUsedError;
+  @JsonKey(name: 'mana_cost')
+  String? get manaCost => throw _privateConstructorUsedError;
+  double? get cmc => throw _privateConstructorUsedError;
   @JsonKey(name: 'image_uri')
   String? get imageUri => throw _privateConstructorUsedError;
   @JsonKey(name: 'proxy_image_uri')
@@ -66,6 +71,9 @@ abstract class $DeckCardCopyWith<$Res> {
       @JsonKey(name: 'card_name') String cardName,
       @JsonKey(name: 'owned_count') int ownedCount,
       @JsonKey(name: 'proxy_count') int proxyCount,
+      @JsonKey(name: 'type_line') String? typeLine,
+      @JsonKey(name: 'mana_cost') String? manaCost,
+      double? cmc,
       @JsonKey(name: 'image_uri') String? imageUri,
       @JsonKey(name: 'proxy_image_uri') String? proxyImageUri});
 }
@@ -94,6 +102,9 @@ class _$DeckCardCopyWithImpl<$Res, $Val extends DeckCard>
     Object? cardName = null,
     Object? ownedCount = null,
     Object? proxyCount = null,
+    Object? typeLine = freezed,
+    Object? manaCost = freezed,
+    Object? cmc = freezed,
     Object? imageUri = freezed,
     Object? proxyImageUri = freezed,
   }) {
@@ -134,6 +145,18 @@ class _$DeckCardCopyWithImpl<$Res, $Val extends DeckCard>
           ? _value.proxyCount
           : proxyCount // ignore: cast_nullable_to_non_nullable
               as int,
+      typeLine: freezed == typeLine
+          ? _value.typeLine
+          : typeLine // ignore: cast_nullable_to_non_nullable
+              as String?,
+      manaCost: freezed == manaCost
+          ? _value.manaCost
+          : manaCost // ignore: cast_nullable_to_non_nullable
+              as String?,
+      cmc: freezed == cmc
+          ? _value.cmc
+          : cmc // ignore: cast_nullable_to_non_nullable
+              as double?,
       imageUri: freezed == imageUri
           ? _value.imageUri
           : imageUri // ignore: cast_nullable_to_non_nullable
@@ -164,6 +187,9 @@ abstract class _$$DeckCardImplCopyWith<$Res>
       @JsonKey(name: 'card_name') String cardName,
       @JsonKey(name: 'owned_count') int ownedCount,
       @JsonKey(name: 'proxy_count') int proxyCount,
+      @JsonKey(name: 'type_line') String? typeLine,
+      @JsonKey(name: 'mana_cost') String? manaCost,
+      double? cmc,
       @JsonKey(name: 'image_uri') String? imageUri,
       @JsonKey(name: 'proxy_image_uri') String? proxyImageUri});
 }
@@ -190,6 +216,9 @@ class __$$DeckCardImplCopyWithImpl<$Res>
     Object? cardName = null,
     Object? ownedCount = null,
     Object? proxyCount = null,
+    Object? typeLine = freezed,
+    Object? manaCost = freezed,
+    Object? cmc = freezed,
     Object? imageUri = freezed,
     Object? proxyImageUri = freezed,
   }) {
@@ -230,6 +259,18 @@ class __$$DeckCardImplCopyWithImpl<$Res>
           ? _value.proxyCount
           : proxyCount // ignore: cast_nullable_to_non_nullable
               as int,
+      typeLine: freezed == typeLine
+          ? _value.typeLine
+          : typeLine // ignore: cast_nullable_to_non_nullable
+              as String?,
+      manaCost: freezed == manaCost
+          ? _value.manaCost
+          : manaCost // ignore: cast_nullable_to_non_nullable
+              as String?,
+      cmc: freezed == cmc
+          ? _value.cmc
+          : cmc // ignore: cast_nullable_to_non_nullable
+              as double?,
       imageUri: freezed == imageUri
           ? _value.imageUri
           : imageUri // ignore: cast_nullable_to_non_nullable
@@ -255,6 +296,9 @@ class _$DeckCardImpl implements _DeckCard {
       @JsonKey(name: 'card_name') required this.cardName,
       @JsonKey(name: 'owned_count') required this.ownedCount,
       @JsonKey(name: 'proxy_count') required this.proxyCount,
+      @JsonKey(name: 'type_line') this.typeLine,
+      @JsonKey(name: 'mana_cost') this.manaCost,
+      this.cmc,
       @JsonKey(name: 'image_uri') this.imageUri,
       @JsonKey(name: 'proxy_image_uri') this.proxyImageUri});
 
@@ -287,6 +331,14 @@ class _$DeckCardImpl implements _DeckCard {
   @JsonKey(name: 'proxy_count')
   final int proxyCount;
   @override
+  @JsonKey(name: 'type_line')
+  final String? typeLine;
+  @override
+  @JsonKey(name: 'mana_cost')
+  final String? manaCost;
+  @override
+  final double? cmc;
+  @override
   @JsonKey(name: 'image_uri')
   final String? imageUri;
   @override
@@ -295,7 +347,7 @@ class _$DeckCardImpl implements _DeckCard {
 
   @override
   String toString() {
-    return 'DeckCard(id: $id, deckId: $deckId, catalogItemId: $catalogItemId, preferredPrintId: $preferredPrintId, quantity: $quantity, isSideboard: $isSideboard, cardName: $cardName, ownedCount: $ownedCount, proxyCount: $proxyCount, imageUri: $imageUri, proxyImageUri: $proxyImageUri)';
+    return 'DeckCard(id: $id, deckId: $deckId, catalogItemId: $catalogItemId, preferredPrintId: $preferredPrintId, quantity: $quantity, isSideboard: $isSideboard, cardName: $cardName, ownedCount: $ownedCount, proxyCount: $proxyCount, typeLine: $typeLine, manaCost: $manaCost, cmc: $cmc, imageUri: $imageUri, proxyImageUri: $proxyImageUri)';
   }
 
   @override
@@ -319,6 +371,11 @@ class _$DeckCardImpl implements _DeckCard {
                 other.ownedCount == ownedCount) &&
             (identical(other.proxyCount, proxyCount) ||
                 other.proxyCount == proxyCount) &&
+            (identical(other.typeLine, typeLine) ||
+                other.typeLine == typeLine) &&
+            (identical(other.manaCost, manaCost) ||
+                other.manaCost == manaCost) &&
+            (identical(other.cmc, cmc) || other.cmc == cmc) &&
             (identical(other.imageUri, imageUri) ||
                 other.imageUri == imageUri) &&
             (identical(other.proxyImageUri, proxyImageUri) ||
@@ -338,6 +395,9 @@ class _$DeckCardImpl implements _DeckCard {
       cardName,
       ownedCount,
       proxyCount,
+      typeLine,
+      manaCost,
+      cmc,
       imageUri,
       proxyImageUri);
 
@@ -368,6 +428,9 @@ abstract class _DeckCard implements DeckCard {
           @JsonKey(name: 'card_name') required final String cardName,
           @JsonKey(name: 'owned_count') required final int ownedCount,
           @JsonKey(name: 'proxy_count') required final int proxyCount,
+          @JsonKey(name: 'type_line') final String? typeLine,
+          @JsonKey(name: 'mana_cost') final String? manaCost,
+          final double? cmc,
           @JsonKey(name: 'image_uri') final String? imageUri,
           @JsonKey(name: 'proxy_image_uri') final String? proxyImageUri}) =
       _$DeckCardImpl;
@@ -400,6 +463,14 @@ abstract class _DeckCard implements DeckCard {
   @override
   @JsonKey(name: 'proxy_count')
   int get proxyCount;
+  @override
+  @JsonKey(name: 'type_line')
+  String? get typeLine;
+  @override
+  @JsonKey(name: 'mana_cost')
+  String? get manaCost;
+  @override
+  double? get cmc;
   @override
   @JsonKey(name: 'image_uri')
   String? get imageUri;

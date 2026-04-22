@@ -6,10 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/vitriol_theme.dart';
 import '../../providers/scan_provider.dart';
 import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/error_snackbar.dart';
+import '../shared/widgets/vitriol_symbol.dart';
 import 'utils/image_crop.dart';
 import 'widgets/batch_config_sheet.dart';
 import 'widgets/scan_overlay.dart';
@@ -31,7 +33,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   FlashMode _flashMode = FlashMode.off;
 
   static const _games = [
-    (null, 'Todos'),
+    (null, null),      // labelGameAll
     ('mtg', 'MTG'),
     ('lairen', 'Lairen'),
   ];
@@ -146,6 +148,19 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   }
 
   Future<void> _initCamera() async {
+    // Verificar estado actual antes de pedir permiso
+    final currentStatus = await Permission.camera.status;
+
+    // Si es la primera vez (notDetermined) o hay razón para mostrar rationale,
+    // mostrar la pantalla custom antes del diálogo del sistema.
+    if (currentStatus.isDenied) {
+      final shouldShowRationale = await Permission.camera.shouldShowRequestRationale;
+      if (shouldShowRationale && mounted) {
+        final confirmed = await _showCameraRationale();
+        if (!mounted || !confirmed) return;
+      }
+    }
+
     final status = await Permission.camera.request();
     if (status.isDenied || status.isPermanentlyDenied) {
       if (mounted) setState(() => _permissionDenied = true);
@@ -277,15 +292,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Destilación'),
+        title: Text(context.l10n.scanTitleDestilacion),
         actions: [
           // Selector de juego
           PopupMenuButton<String?>(
-            tooltip: 'Filtrar juego',
+            tooltip: context.l10n.scanTooltipFilterGame,
             initialValue: selectedGame,
             onSelected: notifier.setGame,
             itemBuilder: (_) => [
-              for (final (code, label) in _games)
+              for (final (code, _) in _games)
                 PopupMenuItem(
                   value: code,
                   child: Row(
@@ -295,7 +310,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                       else
                         const SizedBox(width: 16),
                       const SizedBox(width: 8),
-                      Text(label),
+                      Text(_gameLabel(context, code)),
                     ],
                   ),
                 ),
@@ -305,10 +320,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
               child: Row(
                 children: [
                   Text(
-                    _games
-                        .firstWhere((g) => g.$1 == selectedGame,
-                            orElse: () => _games.first)
-                        .$2,
+                    _gameLabel(
+                      context,
+                      _games
+                          .firstWhere((g) => g.$1 == selectedGame,
+                              orElse: () => _games.first)
+                          .$1,
+                    ),
                     style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                   const Icon(Icons.arrow_drop_down),
@@ -325,6 +343,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
               ? const Center(child: CircularProgressIndicator())
               : _buildCamera(scanState),
     );
+  }
+
+  String _gameLabel(BuildContext context, String? code) {
+    if (code == null) return context.l10n.labelGameAll;
+    if (code == 'lairen') return context.l10n.labelGameLairen;
+    return code.toUpperCase();
   }
 
   Widget _buildCamera(ScanState scanState) {
@@ -367,7 +391,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                     border: Border.all(color: VitrioleColors.borderDim),
                   ),
                   child: Text(
-                    'Escaneadas: ${scanState.sessionScanned}  |  Agregadas: ${scanState.sessionAdded}',
+                    context.l10n.scanSessionStats(scanState.sessionScanned, scanState.sessionAdded),
                     style: const TextStyle(color: VitrioleColors.ash, fontSize: 12),
               ),
             ),
@@ -393,7 +417,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
           right: 16,
           child: FloatingActionButton.small(
             heroTag: 'focus',
-            tooltip: 'Enfocar',
+            tooltip: context.l10n.scanTooltipRefocus,
             backgroundColor: VitrioleColors.surfaceElevated.withOpacity(0.85),
             onPressed: _refocus,
             child: const Icon(Icons.center_focus_strong, color: VitrioleColors.textPrimary),
@@ -421,7 +445,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    '¡Capturado! Podés mover la cámara',
+                    context.l10n.scanMsgCaptured,
                     style: TextStyle(
                       fontFamily: VitrioleFont.display,
                       color: VitrioleColors.textPrimary,
@@ -431,9 +455,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Analizando carta...',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.scanMsgAnalyzing,
+                    style: const TextStyle(
                       color: VitrioleColors.ash,
                       fontSize: 13,
                     ),
@@ -455,7 +479,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                 // Botón galería
                 FloatingActionButton.small(
                   heroTag: 'gallery',
-                  tooltip: 'Seleccionar de galería',
+                  tooltip: context.l10n.scanTooltipSelectGallery,
                   onPressed: _isCapturing ? null : _pickFromGallery,
                   child: const Icon(Icons.photo_library_outlined),
                 ),
@@ -463,7 +487,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                 // FAB capturar
                 FloatingActionButton.large(
                   heroTag: 'capture',
-                  tooltip: 'Capturar',
+                  tooltip: context.l10n.scanTooltipCapture,
                   onPressed: _isCapturing ? null : _capture,
                   child: _isCapturing
                       ? const CircularProgressIndicator(
@@ -493,19 +517,19 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
             borderRadius: BorderRadius.circular(VitrioleRadius.chip),
             border: Border.all(color: VitrioleColors.borderDim),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
+              const Icon(
                 Icons.inventory_2_outlined,
                 color: VitrioleColors.ash,
                 size: 16,
               ),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Text(
-                'Configurar lote',
-                style: TextStyle(
+                context.l10n.scanActionConfigureBatch,
+                style: const TextStyle(
                   color: VitrioleColors.ash,
                   fontSize: 12,
                 ),
@@ -583,13 +607,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   String get _flashTooltip {
     switch (_flashMode) {
       case FlashMode.off:
-        return 'Flash: apagado';
+        return context.l10n.scanTooltipFlashOff;
       case FlashMode.auto:
-        return 'Flash: automático';
+        return context.l10n.scanTooltipFlashAuto;
       case FlashMode.torch:
-        return 'Flash: encendido';
+        return context.l10n.scanTooltipFlashOn;
       default:
-        return 'Flash';
+        return context.l10n.scanTooltipFlash;
     }
   }
 
@@ -623,50 +647,227 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     }
   }
 
+  /// Muestra el modal de rationale custom antes del diálogo del sistema.
+  /// Retorna true si el usuario confirma "Activar cámara", false si cancela.
+  Future<bool> _showCameraRationale() async {
+    final result = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: true,
+      builder: (_) => const _CameraRationaleSheet(),
+    );
+    return result ?? false;
+  }
+
   Widget _buildPermissionDenied() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.symmetric(horizontal: 40),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.camera_alt_outlined,
-              size: 64,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Permiso de cámara __REDACTADO_AUTH__',
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Para escanear cartas necesitás dar acceso a la cámara.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+            // Símbolo alquímico con capa de bloqueo
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                const VitrioleSymbol(size: 80),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: VitrioleColors.surfaceDeepest,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.block,
+                      color: VitrioleColors.rustWarning,
+                      size: 20,
+                    ),
                   ),
-              textAlign: TextAlign.center,
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: VitrioleSpacing.lg),
+
+            // Título
+            Text(
+              context.l10n.scanMsgCameraSealed,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: VitrioleFont.display,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.5,
+                color: VitrioleColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: VitrioleSpacing.sm),
+
+            // Mensaje
+            Text(
+              context.l10n.scanMsgCameraDisabled,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: VitrioleColors.ash,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: VitrioleSpacing.xl),
+
+            // CTA principal — ir a Configuración del sistema
             FilledButton.icon(
               onPressed: () async {
                 await openAppSettings();
-                // Reintentar al volver
                 _initCamera();
               },
-              icon: const Icon(Icons.settings),
-              label: const Text('Abrir ajustes'),
+              icon: const Icon(Icons.settings_outlined),
+              label: Text(context.l10n.actionGoToSettings),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VitrioleSpacing.sm),
+
+            // CTA secundario — reintentar por si el estado cambió
             TextButton(
               onPressed: _initCamera,
-              child: const Text('Reintentar'),
+              child: Text(context.l10n.actionRetry),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Modal de rationale pre-permiso — diseño alquímico custom
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _CameraRationaleSheet extends StatelessWidget {
+  const _CameraRationaleSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          VitrioleSpacing.xl,
+          VitrioleSpacing.lg,
+          VitrioleSpacing.xl,
+          VitrioleSpacing.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Símbolo del ojo — la lupa del alquimista
+            SizedBox(
+              width: 64,
+              height: 64,
+              child: CustomPaint(painter: _EyeSymbolPainter()),
+            ),
+            const SizedBox(height: VitrioleSpacing.lg),
+
+            // Título
+            Text(
+              context.l10n.scanTitleAlchemistLens,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: VitrioleFont.display,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+                color: VitrioleColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: VitrioleSpacing.sm),
+
+            // Explicación en tono Vitriol
+            Text(
+              context.l10n.scanMsgCameraRationale,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: VitrioleColors.ash,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: VitrioleSpacing.xl),
+
+            // CTA principal
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.of(context).pop(true),
+                icon: const Icon(Icons.camera_alt_outlined),
+                label: Text(context.l10n.actionActivateCamera),
+              ),
+            ),
+            const SizedBox(height: VitrioleSpacing.sm),
+
+            // CTA secundario
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(context.l10n.actionNotNow),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Ojo alquímico para el rationale — más elaborado que el de EmptyState
+class _EyeSymbolPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+
+    final stroke = Paint()
+      ..color = VitrioleColors.vitriolPrimary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.square;
+
+    final dim = Paint()
+      ..color = VitrioleColors.vitriolDim
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..strokeCap = StrokeCap.square;
+
+    final accent = Paint()
+      ..color = VitrioleColors.vitriolPrimary
+      ..style = PaintingStyle.fill;
+
+    // Párpados
+    final topLid = Path()
+      ..moveTo(cx - 28, cy)
+      ..quadraticBezierTo(cx, cy - 22, cx + 28, cy);
+    final botLid = Path()
+      ..moveTo(cx - 28, cy)
+      ..quadraticBezierTo(cx, cy + 22, cx + 28, cy);
+    canvas.drawPath(topLid, stroke);
+    canvas.drawPath(botLid, stroke);
+
+    // Iris
+    canvas.drawCircle(Offset(cx, cy), 9, stroke);
+
+    // Pupila (rellena)
+    canvas.drawCircle(Offset(cx, cy), 3, accent);
+
+    // Líneas de retícula angulares (esquinas)
+    const ext = 8.0;
+    canvas.drawLine(Offset(cx - 28 - ext, cy - ext), Offset(cx - 28, cy), dim);
+    canvas.drawLine(Offset(cx + 28, cy), Offset(cx + 28 + ext, cy - ext), dim);
+  }
+
+  @override
+  bool shouldRepaint(_EyeSymbolPainter old) => false;
 }

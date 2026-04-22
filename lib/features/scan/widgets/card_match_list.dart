@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../models/search.dart';
 import '../../shared/widgets/card_image_viewer.dart';
 
@@ -33,7 +34,7 @@ class CardMatchList extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Center(
           child: Text(
-            'No se encontraron cartas para "$query"',
+            context.l10n.scanMsgNoSearchResults(query),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -92,7 +93,7 @@ class CardMatchList extends StatelessWidget {
             card.name,
             style: const TextStyle(fontWeight: FontWeight.w500),
           ),
-          subtitle: Text('${card.printCount} versiones'),
+          subtitle: Text(context.l10n.labelVersionCount(card.printCount)),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => onTap(card),
         );

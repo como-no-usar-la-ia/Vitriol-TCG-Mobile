@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/extensions/context_extensions.dart';
+import '../../core/theme/vitriol_theme.dart';
 import '../../core/validators/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../shared/widgets/error_snackbar.dart';
+import '../shared/widgets/vitriol_symbol.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -33,7 +36,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref
           .read(authNotifierProvider.notifier)
           .login(_emailController.text.trim(), _passwordController.text);
-      // GoRouter redirect handles navigation after state update
     } catch (e) {
       if (mounted) showErrorSnackBar(context, e);
     } finally {
@@ -43,53 +45,61 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 28),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 48),
-                Icon(Icons.style, size: 64, color: colorScheme.primary),
-                const SizedBox(height: 16),
+                const SizedBox(height: 56),
+
+                // ── Símbolo alquímico ────────────────────────────────────
+                const Center(child: VitrioleSymbol()),
+                const SizedBox(height: 20),
+
+                // ── Título ───────────────────────────────────────────────
                 Text(
-                  'Vitriol TCG',
+                  context.l10n.loginTitle,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        letterSpacing: 6,
+                        fontWeight: FontWeight.w700,
                       ),
                 ),
                 const SizedBox(height: 8),
+
+                // ── Subtítulo ────────────────────────────────────────────
                 Text(
-                  'Gestioná tu colección',
+                  context.l10n.loginSubtitle,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
-                      ?.copyWith(color: colorScheme.onSurfaceVariant),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: VitrioleColors.ash,
+                        letterSpacing: 2,
+                      ),
                 ),
+
                 const SizedBox(height: 48),
+
+                // ── Campos ───────────────────────────────────────────────
                 TextFormField(
                   key: const Key('email-field'),
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.labelEmail,
+                    prefixIcon: const Icon(Icons.email_outlined),
                   ),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Email __REDACTADO_AUTH__';
-                    return EmailValidator.isValid(v) ? null : 'Email inválido';
+                    if (v == null || v.isEmpty) return context.l10n.errorEmailRequired;
+                    return EmailValidator.isValid(v) ? null : context.l10n.errorInvalidEmail;
                   },
                 ),
                 const SizedBox(height: 16),
+
                 TextFormField(
                   key: const Key('password-field'),
                   controller: _passwordController,
@@ -97,57 +107,69 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _login(),
                   decoration: InputDecoration(
-                    labelText: 'Contraseña',
+                    labelText: context.l10n.labelPassword,
                     prefixIcon: const Icon(Icons.lock_outlined),
-                    border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
-                      icon: Icon(_obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined),
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
                       onPressed: () =>
                           setState(() => _obscurePassword = !_obscurePassword),
                     ),
                   ),
                   validator: (v) =>
-                      (v == null || v.isEmpty) ? 'Ingresá tu contraseña' : null,
+                      (v == null || v.isEmpty) ? context.l10n.errorPasswordRequired : null,
                 ),
-                const SizedBox(height: 8),
+
+                // ── Olvidé mi contraseña ─────────────────────────────────
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () => context.go('/forgot-password'),
-                    child: const Text('¿Olvidaste tu contraseña?'),
+                    child: Text(context.l10n.actionForgotPassword),
                   ),
                 ),
+
                 const SizedBox(height: 8),
+
+                // ── Botón principal ──────────────────────────────────────
                 FilledButton(
                   key: const Key('login-button'),
                   onPressed: _isLoading ? null : _login,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
                   child: _isLoading
                       ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: VitrioleColors.surfaceDeepest,
+                          ),
                         )
-                      : const Text('Iniciar sesión'),
+                      : Text(context.l10n.actionLogin),
                 ),
-                const SizedBox(height: 16),
+
+                const SizedBox(height: 24),
+
+                // ── Registro ─────────────────────────────────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      '¿No tenés cuenta? ',
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      context.l10n.msgNoAccount,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: VitrioleColors.ash,
+                          ),
                     ),
                     TextButton(
                       onPressed: () => context.go('/register'),
-                      child: const Text('Registrate'),
+                      child: Text(context.l10n.actionRegister),
                     ),
                   ],
                 ),
+
+                const SizedBox(height: 32),
               ],
             ),
           ),
@@ -156,3 +178,4 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 }
+

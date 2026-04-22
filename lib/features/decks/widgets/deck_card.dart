@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../models/deck.dart';
 import '../../../providers/deck_provider.dart';
 import '../../shared/widgets/error_snackbar.dart';
@@ -40,7 +41,7 @@ class DeckCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  'Archivado',
+                  context.l10n.labelArchived,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color:
                             Theme.of(context).colorScheme.onSurfaceVariant,
@@ -50,16 +51,16 @@ class DeckCard extends ConsumerWidget {
             ],
           ],
         ),
-        subtitle: Text('${deck.cardCount} cartas'),
+        subtitle: Text(context.l10n.labelCardCount(deck.cardCount)),
         trailing: PopupMenuButton<String>(
           onSelected: (value) => _handleAction(context, ref, value),
           itemBuilder: (_) => [
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'edit',
               child: Row(children: [
-                Icon(Icons.edit_outlined, size: 18),
-                SizedBox(width: 8),
-                Text('Editar'),
+                const Icon(Icons.edit_outlined, size: 18),
+                const SizedBox(width: 8),
+                Text(context.l10n.actionEdit),
               ]),
             ),
             PopupMenuItem(
@@ -71,7 +72,7 @@ class DeckCard extends ConsumerWidget {
                         : Icons.archive_outlined,
                     size: 18),
                 const SizedBox(width: 8),
-                Text(deck.isArchived ? 'Desarchivar' : 'Archivar'),
+                Text(deck.isArchived ? context.l10n.actionUnarchive : context.l10n.actionArchive),
               ]),
             ),
             PopupMenuItem(
@@ -81,7 +82,7 @@ class DeckCard extends ConsumerWidget {
                     size: 18,
                     color: Theme.of(context).colorScheme.error),
                 const SizedBox(width: 8),
-                Text('Eliminar',
+                Text(context.l10n.actionDelete,
                     style:
                         TextStyle(color: Theme.of(context).colorScheme.error)),
               ]),
@@ -113,19 +114,19 @@ class DeckCard extends ConsumerWidget {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Eliminar mazo'),
+          title: Text(context.l10n.msgDeleteDeckTitle),
           content: Text(
-              '¿Eliminar "${deck.name}"? Las cartas volverán a la colección.'),
+              context.l10n.msgDeleteDeckConfirm(deck.name)),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancelar'),
+              child: Text(context.l10n.actionCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
               style: FilledButton.styleFrom(
                   backgroundColor: Theme.of(ctx).colorScheme.error),
-              child: const Text('Eliminar'),
+              child: Text(context.l10n.actionDelete),
             ),
           ],
         ),

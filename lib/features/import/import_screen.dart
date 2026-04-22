@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/extensions/context_extensions.dart';
 import '../../providers/deck_provider.dart';
 import '../../providers/import_provider.dart';
 import '../../providers/location_provider.dart';
+import '../../core/theme/vitriol_theme.dart';
 import '../shared/widgets/app_drawer.dart';
 
 /// Wizard de importación de colección en 3 pasos + pantalla de progreso.
@@ -21,7 +23,7 @@ class ImportScreen extends ConsumerWidget {
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
-        title: const Text('El Grimorio'),
+        title: Text(context.l10n.importTitle),
       ),
       body: switch (state.step) {
         ImportStep.file => _StepFile(state: state),
@@ -48,16 +50,16 @@ class _StepFile extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.upload_file, size: 64, color: Colors.blueGrey),
+          const Icon(Icons.upload_file, size: 64, color: VitrioleColors.ash),
           const SizedBox(height: 16),
           Text(
-            'Sube tu planilla de cartas',
+            context.l10n.importUploadTitle,
             style: Theme.of(context).textTheme.headlineSmall,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
-            'Formatos soportados: CSV y XLSX\nMáximo 1000 filas',
+            context.l10n.importSupportedFormats,
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -67,7 +69,7 @@ class _StepFile extends ConsumerWidget {
           else
             FilledButton.icon(
               icon: const Icon(Icons.folder_open),
-              label: const Text('Elegir archivo'),
+              label: Text(context.l10n.actionChooseFile),
               onPressed: () => _pickFile(context, ref),
             ),
           if (state.errorMessage != null) ...[
@@ -103,13 +105,23 @@ class _StepMapping extends ConsumerWidget {
   final ImportState state;
   const _StepMapping({required this.state});
 
-  static const _fieldLabels = {
-    'name': 'Nombre de la carta *',
-    'quantity': 'Cantidad',
-    'condition': 'Condición',
-    'language': 'Idioma',
-    'foil': 'Foil',
-    'set': 'Edición (set code)',
+  static const _fieldKeys = [
+    'name',
+    'quantity',
+    'condition',
+    'language',
+    'foil',
+    'set',
+  ];
+
+  String _fieldLabel(BuildContext context, String key) => switch (key) {
+    'name' => '${context.l10n.labelCardName} *',
+    'quantity' => context.l10n.labelQuantity,
+    'condition' => context.l10n.labelCondition,
+    'language' => context.l10n.labelLanguage,
+    'foil' => context.l10n.labelFoil,
+    'set' => context.l10n.labelEditionSetCode,
+    _ => key,
   };
 
   @override
@@ -128,7 +140,7 @@ class _StepMapping extends ConsumerWidget {
               const Icon(Icons.table_chart, size: 18),
               const SizedBox(width: 6),
               Text(
-                '${preview.totalRows} filas detectadas',
+                context.l10n.importRowsDetected(preview.totalRows),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ],
@@ -139,7 +151,7 @@ class _StepMapping extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              for (final entry in _fieldLabels.entries)
+              for (final key in _fieldKeys)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
@@ -147,8 +159,8 @@ class _StepMapping extends ConsumerWidget {
                       Expanded(
                         flex: 2,
                         child: Text(
-                          entry.value,
-                          style: entry.key == 'name'
+                          _fieldLabel(context, key),
+                          style: key == 'name'
                               ? const TextStyle(fontWeight: FontWeight.w600)
                               : null,
                         ),
@@ -156,7 +168,7 @@ class _StepMapping extends ConsumerWidget {
                       Expanded(
                         flex: 3,
                         child: DropdownButtonFormField<String?>(
-                          value: state.columnMapping[entry.key],
+                          value: state.columnMapping[key],
                           decoration: const InputDecoration(
                             isDense: true,
                             border: OutlineInputBorder(),
@@ -166,11 +178,11 @@ class _StepMapping extends ConsumerWidget {
                           items: columns.map((col) {
                             return DropdownMenuItem<String?>(
                               value: col,
-                              child: Text(col ?? '— Ignorar —'),
+                              child: Text(col ?? context.l10n.importIgnoreColumn),
                             );
                           }).toList(),
                           onChanged: (val) =>
-                              notifier.updateColumnMapping(entry.key, val),
+                              notifier.updateColumnMapping(key, val),
                         ),
                       ),
                     ],
@@ -185,7 +197,7 @@ class _StepMapping extends ConsumerWidget {
             onPressed: state.columnMapping['name'] != null
                 ? notifier.goToDestination
                 : null,
-            child: const Text('Siguiente: Destino'),
+            child: Text(context.l10n.actionNextDestination),
           ),
         ),
       ],
@@ -212,26 +224,26 @@ class _StepDestination extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                '¿Dónde guardar las cartas?',
+                context.l10n.importWhereToSave,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 4),
               Text(
-                'Opcional — podés dejar sin asignar.',
+                context.l10n.importOptionalUnassigned,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
               // Contenedor
               DropdownButtonFormField<String?>(
                 value: state.locationId,
-                decoration: const InputDecoration(
-                  labelText: 'Contenedor',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.labelContainer,
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<String?>(
+                  DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('— Sin contenedor —'),
+                    child: Text(context.l10n.importNoContainer),
                   ),
                   ...locations.map((loc) => DropdownMenuItem<String?>(
                         value: loc.id,
@@ -246,14 +258,14 @@ class _StepDestination extends ConsumerWidget {
               // Mazo
               DropdownButtonFormField<String?>(
                 value: state.deckId,
-                decoration: const InputDecoration(
-                  labelText: 'Mazo',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.labelDeck,
+                  border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<String?>(
+                  DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('— Sin mazo —'),
+                    child: Text(context.l10n.importNoDeck),
                   ),
                   ...decks.map((deck) => DropdownMenuItem<String?>(
                         value: deck.id,
@@ -273,7 +285,7 @@ class _StepDestination extends ConsumerWidget {
             children: [
               OutlinedButton(
                 onPressed: notifier.goBackToMapping,
-                child: const Text('Atrás'),
+                child: Text(context.l10n.actionBack),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -286,7 +298,7 @@ class _StepDestination extends ConsumerWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(
-                          'Importar ${state.preview?.totalRows ?? 0} cartas',
+                          context.l10n.actionImportCards(state.preview?.totalRows ?? 0),
                         ),
                 ),
               ),
@@ -322,24 +334,24 @@ class _StepProgressState extends ConsumerState<_StepProgress> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'Importando cartas…',
+            context.l10n.importImportingCards,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 32),
           LinearProgressIndicator(value: progress),
           const SizedBox(height: 16),
-          Text('$processed / $total cartas procesadas'),
+          Text(context.l10n.importCardsProcessed(processed, total)),
           if (job != null) ...[
             const SizedBox(height: 8),
             Text(
-              '${job.created} agregadas · ${job.skipped} ya existían · ${job.errors.length} errores',
+              context.l10n.importProgressSummary(job.created, job.skipped, job.errors.length),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
           const SizedBox(height: 32),
           TextButton.icon(
             icon: const Icon(Icons.refresh),
-            label: const Text('Actualizar estado'),
+            label: Text(context.l10n.actionRefreshStatus),
             onPressed: () =>
                 ref.read(importNotifierProvider.notifier).refreshStatus(),
           ),
@@ -374,19 +386,19 @@ class _StepDone extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            isFailed ? 'Importación fallida' : '¡Importación completa!',
+            isFailed ? context.l10n.importFailed : context.l10n.importComplete,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           if (job != null && !isFailed) ...[
             const SizedBox(height: 8),
             Text(
-              '${job.created} cartas agregadas · ${job.skipped} ya existían',
+              context.l10n.importDoneSummary(job.created, job.skipped),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             if (job.errors.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                '${job.errors.length} errores (cartas no encontradas)',
+                context.l10n.importErrorsNotFound(job.errors.length),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
@@ -394,7 +406,7 @@ class _StepDone extends ConsumerWidget {
           const SizedBox(height: 32),
           FilledButton.icon(
             icon: const Icon(Icons.style),
-            label: const Text('Ver colección'),
+            label: Text(context.l10n.actionViewCollection),
             onPressed: () {
               ref.read(importNotifierProvider.notifier).reset();
               context.go('/');
@@ -403,7 +415,7 @@ class _StepDone extends ConsumerWidget {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             icon: const Icon(Icons.upload_file),
-            label: const Text('Importar otro archivo'),
+            label: Text(context.l10n.actionImportAnother),
             onPressed: () =>
                 ref.read(importNotifierProvider.notifier).reset(),
           ),
@@ -430,19 +442,19 @@ class _StepError extends ConsumerWidget {
               size: 64, color: Theme.of(context).colorScheme.error),
           const SizedBox(height: 16),
           Text(
-            'Error al importar',
+            context.l10n.importErrorTitle,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 8),
           Text(
-            state.errorMessage ?? 'Error desconocido',
+            state.errorMessage ?? context.l10n.importUnknownError,
             textAlign: TextAlign.center,
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
           const SizedBox(height: 32),
           FilledButton(
             onPressed: () => ref.read(importNotifierProvider.notifier).reset(),
-            child: const Text('Intentar de nuevo'),
+            child: Text(context.l10n.actionRetry),
           ),
         ],
       ),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../models/deck.dart';
 import '../../../providers/deck_provider.dart';
 import '../../shared/widgets/error_snackbar.dart';
@@ -51,7 +52,7 @@ class _ProxyPdfSheetState extends ConsumerState<ProxyPdfSheet> {
       // Compartir con el sistema (viewer de PDF, impresora, etc.)
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'application/pdf')],
-        subject: 'Transmutación — ${widget.deck.name}',
+        subject: context.l10n.proxyPdfSubject(widget.deck.name),
       );
 
       if (mounted) Navigator.of(context).pop();
@@ -84,7 +85,7 @@ class _ProxyPdfSheetState extends ConsumerState<ProxyPdfSheet> {
               const Icon(Icons.picture_as_pdf_outlined),
               const SizedBox(width: 8),
               Text(
-                'Generar proxies',
+                context.l10n.navGenerateProxies,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ],
@@ -116,7 +117,7 @@ class _ProxyPdfSheetState extends ConsumerState<ProxyPdfSheet> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'PDF A4 · Layout 3×3 · 63×88mm por carta',
+                    context.l10n.labelPdfLayout,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context)
                               .colorScheme
@@ -132,8 +133,8 @@ class _ProxyPdfSheetState extends ConsumerState<ProxyPdfSheet> {
           // Toggle sideboard
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Incluir sideboard'),
-            subtitle: const Text('Agrega las 15 cartas del sideboard al PDF'),
+            title: Text(context.l10n.labelIncludeSideboard),
+            subtitle: Text(context.l10n.hintIncludeSideboard),
             value: _includeSideboard,
             onChanged: _generating
                 ? null
@@ -154,7 +155,7 @@ class _ProxyPdfSheetState extends ConsumerState<ProxyPdfSheet> {
                     )
                   : const Icon(Icons.download_outlined),
               label: Text(
-                  _generating ? 'Generando PDF...' : 'Generar y compartir'),
+                  _generating ? context.l10n.msgGeneratingPdf : context.l10n.actionGenerateAndShare),
               onPressed: _generating ? null : _generate,
             ),
           ),

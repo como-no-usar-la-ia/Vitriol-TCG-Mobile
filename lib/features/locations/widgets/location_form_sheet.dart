@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../models/library.dart';
 import '../../../providers/location_provider.dart';
 import '../../shared/widgets/error_snackbar.dart';
@@ -43,7 +44,7 @@ class _LocationFormSheetState extends ConsumerState<LocationFormSheet> {
   Future<void> _save() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      showErrorSnackBar(context, Exception('El nombre es obligatorio'));
+      showErrorSnackBar(context, Exception(context.l10n.errorNameRequired));
       return;
     }
     setState(() => _isSaving = true);
@@ -68,7 +69,7 @@ class _LocationFormSheetState extends ConsumerState<LocationFormSheet> {
         Navigator.of(context).pop();
         showSuccessSnackBar(
           context,
-          _isEdit ? '✓ Contenedor actualizado' : '✓ Contenedor creado',
+          _isEdit ? context.l10n.msgContainerUpdated : context.l10n.msgContainerCreated,
         );
       }
     } catch (e) {
@@ -94,7 +95,7 @@ class _LocationFormSheetState extends ConsumerState<LocationFormSheet> {
               Row(
                 children: [
                   Text(
-                    _isEdit ? 'Editar contenedor' : 'Nuevo contenedor',
+                    _isEdit ? context.l10n.locationEditContainer : context.l10n.locationNewContainer,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -109,14 +110,14 @@ class _LocationFormSheetState extends ConsumerState<LocationFormSheet> {
               const SizedBox(height: 12),
               TextField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre *',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: '${context.l10n.labelName} *',
+                  border: const OutlineInputBorder(),
                 ),
                 textCapitalization: TextCapitalization.sentences,
               ),
               const SizedBox(height: 16),
-              Text('Tipo', style: Theme.of(context).textTheme.labelLarge),
+              Text(context.l10n.labelType, style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: 8),
               DropdownButtonFormField<LocationType>(
                 value: _type,
@@ -136,9 +137,9 @@ class _LocationFormSheetState extends ConsumerState<LocationFormSheet> {
               const SizedBox(height: 16),
               TextField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Descripción (opcional)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.labelDescriptionOptional,
+                  border: const OutlineInputBorder(),
                 ),
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
@@ -155,7 +156,7 @@ class _LocationFormSheetState extends ConsumerState<LocationFormSheet> {
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Guardar'),
+                      : Text(context.l10n.actionSave),
                 ),
               ),
             ],

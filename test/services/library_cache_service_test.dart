@@ -36,7 +36,7 @@ void main() {
     group('storePage and getPage', () {
       test('stores and retrieves a page of items', () async {
         final items = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-1',
             catalogCardId: 'card-1',
             cardName: 'Lightning Bolt',
@@ -45,7 +45,7 @@ void main() {
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
           ),
-          LibraryItem(
+          const LibraryItem(
             id: 'item-2',
             catalogCardId: 'card-2',
             cardName: 'Counterspell',
@@ -88,7 +88,7 @@ void main() {
 
       test('stores total count on first item of page 1', () async {
         final items = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-1',
             catalogCardId: 'card-1',
             cardName: 'Test Card',
@@ -113,7 +113,7 @@ void main() {
 
       test('separates pages by filter hash', () async {
         final items1 = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-1',
             catalogCardId: 'card-1',
             cardName: 'Card A',
@@ -124,7 +124,7 @@ void main() {
           ),
         ];
         final items2 = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-2',
             catalogCardId: 'card-2',
             cardName: 'Card B',
@@ -159,7 +159,7 @@ void main() {
     group('updateItem', () {
       test('updates existing item in cache', () async {
         final items = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-1',
             catalogCardId: 'card-1',
             cardName: 'Lightning Bolt',
@@ -178,7 +178,7 @@ void main() {
           totalCount: 1,
         );
 
-        final updatedItem = LibraryItem(
+        const updatedItem = LibraryItem(
           id: 'item-1',
           catalogCardId: 'card-1',
           cardName: 'Lightning Bolt',
@@ -197,7 +197,7 @@ void main() {
 
       test('does nothing if item not in cache', () async {
         final items = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-1',
             catalogCardId: 'card-1',
             cardName: 'Lightning Bolt',
@@ -216,7 +216,7 @@ void main() {
           totalCount: 1,
         );
 
-        final nonExistentItem = LibraryItem(
+        const nonExistentItem = LibraryItem(
           id: 'item-999',
           catalogCardId: 'card-999',
           cardName: 'Unknown Card',
@@ -239,7 +239,7 @@ void main() {
     group('invalidateItem', () {
       test('removes item from cache', () async {
         final items = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-1',
             catalogCardId: 'card-1',
             cardName: 'Lightning Bolt',
@@ -248,7 +248,7 @@ void main() {
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
           ),
-          LibraryItem(
+          const LibraryItem(
             id: 'item-2',
             catalogCardId: 'card-2',
             cardName: 'Counterspell',
@@ -279,7 +279,7 @@ void main() {
     group('clearForFilter', () {
       test('clears only items for specific filter', () async {
         final items1 = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-1',
             catalogCardId: 'card-1',
             cardName: 'Card A',
@@ -290,7 +290,7 @@ void main() {
           ),
         ];
         final items2 = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-2',
             catalogCardId: 'card-2',
             cardName: 'Card B',
@@ -330,7 +330,7 @@ void main() {
     group('clearAll', () {
       test('clears all cached items', () async {
         final items = [
-          LibraryItem(
+          const LibraryItem(
             id: 'item-1',
             catalogCardId: 'card-1',
             cardName: 'Test Card',

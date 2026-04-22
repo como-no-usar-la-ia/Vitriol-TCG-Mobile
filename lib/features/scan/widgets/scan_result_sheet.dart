@@ -3,10 +3,12 @@ import 'dart:typed_data';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../models/ocr.dart';
 import '../../../models/search.dart';
 import '../../../providers/scan_provider.dart';
 import '../../../providers/search_provider.dart';
+import '../../../core/theme/vitriol_theme.dart';
 import '../../shared/widgets/card_image_viewer.dart';
 import '../../shared/widgets/error_snackbar.dart';
 import 'card_match_list.dart';
@@ -174,7 +176,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
 
   void _onAdded() {
     Navigator.of(context).pop();
-    showSuccessSnackBar(context, '✓ Carta agregada a tu colección');
+    showSuccessSnackBar(context, context.l10n.scanMsgCardAdded);
   }
 
   @override
@@ -228,7 +230,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
                       widget.onScanAnother();
                     },
                     icon: const Icon(Icons.camera_alt, size: 18),
-                    label: const Text('Otra'),
+                    label: Text(context.l10n.actionAnother),
                   ),
                 ],
               ),
@@ -246,9 +248,9 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
   }
 
   String get _viewTitle => switch (_view) {
-        _SheetView.search => 'Identificar carta',
-        _SheetView.versions => _selectedCard?.name ?? 'Versiones',
-        _SheetView.quickAdd => 'Agregar a colección',
+        _SheetView.search => context.l10n.scanTitleIdentifyCard,
+        _SheetView.versions => _selectedCard?.name ?? context.l10n.scanTitleVersions,
+        _SheetView.quickAdd => context.l10n.actionAddToCollection,
       };
 
   Widget _buildCurrentView(ScrollController scrollController) {
@@ -288,7 +290,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
           TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              labelText: 'Nombre de la carta',
+              labelText: context.l10n.labelCardName,
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _isSearching
                   ? const Padding(
@@ -310,7 +312,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
               widget.ocrResult.detectedLanguage != 'en') ...[
             const SizedBox(height: 6),
             Text(
-              'Idioma detectado: ${widget.ocrResult.detectedLanguage}',
+              context.l10n.scanMsgDetectedLanguage(widget.ocrResult.detectedLanguage!),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -344,11 +346,11 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
             children: [
               const Icon(Icons.search_off, size: 48),
               const SizedBox(height: 8),
-              const Text('No se encontraron versiones'),
+              Text(context.l10n.scanMsgNoVersions),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => setState(() => _view = _SheetView.search),
-                child: const Text('Buscar otra carta'),
+                child: Text(context.l10n.actionSearchAnotherCard),
               ),
             ],
           ),
@@ -402,7 +404,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
                         child: Icon(
                           Icons.zoom_in,
                           size: 14,
-                          color: Colors.white.withOpacity(0.9),
+                          color: VitrioleColors.textPrimary.withOpacity(0.9),
                         ),
                       ),
                     ],

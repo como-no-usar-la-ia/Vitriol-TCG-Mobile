@@ -252,7 +252,7 @@ class __$$ImportStateImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$ImportStateImpl implements _ImportState {
+class _$ImportStateImpl with DiagnosticableTreeMixin implements _ImportState {
   const _$ImportStateImpl(
       {this.step = ImportStep.file,
       this.selectedFile,
@@ -297,8 +297,25 @@ class _$ImportStateImpl implements _ImportState {
   final bool isLoading;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'ImportState(step: $step, selectedFile: $selectedFile, preview: $preview, columnMapping: $columnMapping, locationId: $locationId, deckId: $deckId, jobId: $jobId, jobStatus: $jobStatus, errorMessage: $errorMessage, isLoading: $isLoading)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'ImportState'))
+      ..add(DiagnosticsProperty('step', step))
+      ..add(DiagnosticsProperty('selectedFile', selectedFile))
+      ..add(DiagnosticsProperty('preview', preview))
+      ..add(DiagnosticsProperty('columnMapping', columnMapping))
+      ..add(DiagnosticsProperty('locationId', locationId))
+      ..add(DiagnosticsProperty('deckId', deckId))
+      ..add(DiagnosticsProperty('jobId', jobId))
+      ..add(DiagnosticsProperty('jobStatus', jobStatus))
+      ..add(DiagnosticsProperty('errorMessage', errorMessage))
+      ..add(DiagnosticsProperty('isLoading', isLoading));
   }
 
   @override

@@ -2,6 +2,8 @@ import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/extensions/context_extensions.dart';
+import '../../../core/theme/vitriol_theme.dart';
 import '../../../models/library.dart';
 import 'condition_badge.dart';
 
@@ -28,12 +30,9 @@ class ItemCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          width: 1,
-        ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(VitrioleRadius.physCard)),
+        side: BorderSide(color: VitrioleColors.borderDim),
       ),
       child: InkWell(
         onTap: onTap,
@@ -67,9 +66,9 @@ class ItemCard extends StatelessWidget {
         background: Container(
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: 16),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.error,
-            borderRadius: BorderRadius.circular(12),
+          decoration: const BoxDecoration(
+            color: VitrioleColors.rustWarning,
+            borderRadius: BorderRadius.all(Radius.circular(VitrioleRadius.physCard)),
           ),
           child: const Icon(Icons.delete, color: Colors.white),
         ),
@@ -87,19 +86,19 @@ class ItemCard extends StatelessWidget {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar carta'),
-        content: Text('¿Eliminar "${_first.cardName}" de tu colección?'),
+        title: Text(context.l10n.msgDeleteCardTitle),
+        content: Text(context.l10n.msgDeleteCardConfirmation(_first.cardName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('Eliminar'),
+            child: Text(context.l10n.actionDelete),
           ),
         ],
       ),
@@ -160,13 +159,13 @@ class _CardImage extends StatelessWidget {
           right: 0,
           child: Container(
             height: 32,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.transparent,
-                  scheme.surface.withOpacity(0.9),
+                  VitrioleColors.surfaceBase,
                 ],
               ),
             ),
@@ -180,20 +179,20 @@ class _CardImage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
               decoration: BoxDecoration(
-                color: scheme.primary.withOpacity(0.85),
-                borderRadius: BorderRadius.circular(6),
+                color: VitrioleColors.vitriolPrimary.withOpacity(0.9),
+                borderRadius: BorderRadius.circular(VitrioleRadius.chip),
               ),
               child: Text(
                 '$copiesCount',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: scheme.onPrimary,
+                  color: VitrioleColors.surfaceDeepest,
                 ),
               ),
             ),
           ),
-        // Foil badge
+        // Foil badge — latón oxidado
         if (isFoil)
           Positioned(
             top: 8,
@@ -201,20 +200,20 @@ class _CardImage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.amber.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(6),
+                color: VitrioleColors.brass.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(VitrioleRadius.chip),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.auto_awesome, size: 14, color: Colors.amber),
+                  Icon(Icons.auto_awesome, size: 12, color: VitrioleColors.brass),
                   SizedBox(width: 4),
                   Text(
                     'Foil',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Colors.amber,
+                      color: VitrioleColors.brass,
                     ),
                   ),
                 ],
@@ -238,14 +237,14 @@ class _CardInfo extends StatelessWidget {
         for (final i in items) (i.language?.toUpperCase() ?? 'EN'),
       };
 
-  String? get _locationLabel {
+  String? _locationLabel(BuildContext context) {
     final locations = items
         .map((i) => i.deckName ?? i.locationName)
         .where((l) => l != null)
         .toSet();
     if (locations.isEmpty) return null;
     if (locations.length == 1) return locations.first;
-    return '${locations.length} ubicaciones';
+    return context.l10n.labelMultipleLocations(locations.length);
   }
 
   IconData get _locationIcon {
@@ -259,6 +258,7 @@ class _CardInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final locationLabel = _locationLabel(context);
 
     return ClipRRect(
       child: BackdropFilter(
@@ -312,7 +312,7 @@ class _CardInfo extends StatelessWidget {
                   ],
                 ],
               ),
-              if (_locationLabel != null)
+              if (locationLabel != null)
                 Row(
                   children: [
                     Icon(
@@ -323,7 +323,7 @@ class _CardInfo extends StatelessWidget {
                     const SizedBox(width: 3),
                     Expanded(
                       child: Text(
-                        _locationLabel!,
+                        locationLabel,
                         style: textTheme.labelSmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                           fontSize: 10,

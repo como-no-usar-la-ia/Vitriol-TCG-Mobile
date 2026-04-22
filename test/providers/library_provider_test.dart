@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
 import 'package:mtcg_mobile/models/library.dart';
 import 'package:mtcg_mobile/providers/library_provider.dart';
 import 'package:mtcg_mobile/services/library_service.dart';
@@ -62,7 +61,7 @@ void main() {
   late StubLibraryService stubService;
   late LibraryNotifier notifier;
 
-  final item1 = LibraryItem(
+  const item1 = LibraryItem(
     id: 'li1',
     catalogCardId: 'cc1',
     cardName: 'Lightning Bolt',
@@ -72,7 +71,7 @@ void main() {
     updatedAt: '2026-01-01T00:00:00Z',
   );
 
-  final item2 = LibraryItem(
+  const item2 = LibraryItem(
     id: 'li2',
     catalogCardId: 'cc2',
     cardName: 'Counterspell',
@@ -82,7 +81,7 @@ void main() {
     updatedAt: '2026-01-01T00:00:00Z',
   );
 
-  final item3 = LibraryItem(
+  const item3 = LibraryItem(
     id: 'li3',
     catalogCardId: 'cc3',
     cardName: 'Dark Ritual',
@@ -100,7 +99,7 @@ void main() {
   group('LibraryNotifier', () {
     group('loadFirstPage', () {
       test('success - loads items and sets hasMore when more exist', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item1, item2],
           total: 5,
           page: 1,
@@ -117,7 +116,7 @@ void main() {
       });
 
       test('success - hasMore is false when all items loaded', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item1, item2],
           total: 2,
           page: 1,
@@ -141,7 +140,7 @@ void main() {
       });
 
       test('with search query - passes query to service', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item1],
           total: 1,
           page: 1,
@@ -158,7 +157,7 @@ void main() {
     group('loadNextPage', () {
       test('appends items to existing list', () async {
         // First load two items, total=3 means hasMore=true
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item1, item2],
           total: 3,
           page: 1,
@@ -168,7 +167,7 @@ void main() {
         expect(notifier.state.hasMore, isTrue);
 
         // Load page 2 with remaining item
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item3],
           total: 3,
           page: 2,
@@ -182,7 +181,7 @@ void main() {
       });
 
       test('does nothing when hasMore is false', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item1],
           total: 1,
           page: 1,
@@ -199,7 +198,7 @@ void main() {
 
     group('deleteItem', () {
       test('removes item from state and updates total', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item1, item2],
           total: 2,
           page: 1,
@@ -219,7 +218,7 @@ void main() {
 
     group('applyFilters', () {
       test('sets filter values in state', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [],
           total: 0,
           page: 1,
@@ -240,7 +239,7 @@ void main() {
       });
 
       test('clearFilters resets all filter values to null', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [],
           total: 0,
           page: 1,
@@ -265,28 +264,28 @@ void main() {
 
       test('returns true when condition filter set', () async {
         stubService.stubGetItems(
-            LibraryItemListResponse(items: [], total: 0, page: 1, limit: 20));
+            const LibraryItemListResponse(items: [], total: 0, page: 1, limit: 20));
         notifier.applyFilters(condition: 'near_mint');
         expect(notifier.hasActiveFilters, isTrue);
       });
 
       test('returns true when foil filter set', () async {
         stubService.stubGetItems(
-            LibraryItemListResponse(items: [], total: 0, page: 1, limit: 20));
+            const LibraryItemListResponse(items: [], total: 0, page: 1, limit: 20));
         notifier.applyFilters(foil: true);
         expect(notifier.hasActiveFilters, isTrue);
       });
 
       test('returns true when locationId filter set', () async {
         stubService.stubGetItems(
-            LibraryItemListResponse(items: [], total: 0, page: 1, limit: 20));
+            const LibraryItemListResponse(items: [], total: 0, page: 1, limit: 20));
         notifier.applyFilters(locationId: 'loc1');
         expect(notifier.hasActiveFilters, isTrue);
       });
     });
 
     group('loadLocations', () {
-      final loc1 = Location(
+      const loc1 = Location(
         id: 'loc1',
         name: 'Binder 1',
         locationType: LocationType.binder,
@@ -335,7 +334,7 @@ void main() {
 
     group('clearSearch', () {
       test('resets searchQuery a string vacío', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item1],
           total: 1,
           page: 1,
@@ -350,7 +349,7 @@ void main() {
       });
 
       test('setea items vacíos e isLoading true', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item1, item2],
           total: 2,
           page: 1,
@@ -366,7 +365,7 @@ void main() {
       });
 
       test('no dispara una nueva carga al API', () async {
-        stubService.stubGetItems(LibraryItemListResponse(
+        stubService.stubGetItems(const LibraryItemListResponse(
           items: [item1],
           total: 1,
           page: 1,

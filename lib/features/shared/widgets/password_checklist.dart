@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/extensions/context_extensions.dart';
 
 /// Widget de checklist de requisitos de contraseña.
 /// Compartido entre register_screen y change_password_screen.
@@ -27,10 +28,10 @@ class PasswordChecklist extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _RequirementRow(met: hasMinLength, label: 'Mínimo 8 caracteres'),
-          _RequirementRow(met: hasUppercase, label: 'Una letra mayúscula'),
-          _RequirementRow(met: hasLowercase, label: 'Una letra minúscula'),
-          _RequirementRow(met: hasDigit, label: 'Un número'),
+          _RequirementRow(met: hasMinLength, label: context.l10n.labelPasswordMinLength),
+          _RequirementRow(met: hasUppercase, label: context.l10n.labelPasswordUppercase),
+          _RequirementRow(met: hasLowercase, label: context.l10n.labelPasswordLowercase),
+          _RequirementRow(met: hasDigit, label: context.l10n.labelPasswordDigit),
         ],
       ),
     );

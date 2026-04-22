@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/extensions/context_extensions.dart';
 import '../../../core/theme/vitriol_theme.dart';
 
 class AppScaffold extends StatelessWidget {
@@ -23,21 +24,21 @@ class AppScaffold extends StatelessWidget {
         child: NavigationBar(
           selectedIndex: _indexForPath(location),
           onDestinationSelected: (index) => _navigate(context, index),
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'El Athanor',
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: context.l10n.navHome,
             ),
             NavigationDestination(
-              icon: Icon(Icons.camera_alt_outlined),
-              selectedIcon: Icon(Icons.camera_alt),
-              label: 'Destilación',
+              icon: const Icon(Icons.camera_alt_outlined),
+              selectedIcon: const Icon(Icons.camera_alt),
+              label: context.l10n.scanTitleDestilacion,
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Perfil',
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: context.l10n.navProfile,
             ),
           ],
         ),

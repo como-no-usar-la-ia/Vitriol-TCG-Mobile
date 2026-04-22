@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/extensions/context_extensions.dart';
+import '../../../core/theme/vitriol_theme.dart';
 import '../../../models/library.dart';
 
 class CollectionStatsBar extends StatelessWidget {
@@ -16,8 +18,8 @@ class CollectionStatsBar extends StatelessWidget {
             child: _StatCard(
               icon: Icons.library_books_outlined,
               value: stats?.totalItems.toString() ?? '—',
-              label: 'Items',
-              color: Colors.blue,
+              label: context.l10n.collectionStatItems,
+              color: VitrioleColors.vitriolPrimary,
             ),
           ),
           const SizedBox(width: 8),
@@ -25,8 +27,8 @@ class CollectionStatsBar extends StatelessWidget {
             child: _StatCard(
               icon: Icons.style_outlined,
               value: stats?.totalCards.toString() ?? '—',
-              label: 'Cartas',
-              color: Colors.green,
+              label: context.l10n.collectionStatCards,
+              color: VitrioleColors.vitriolPrimary,
             ),
           ),
           const SizedBox(width: 8),
@@ -34,8 +36,8 @@ class CollectionStatsBar extends StatelessWidget {
             child: _StatCard(
               icon: Icons.auto_awesome,
               value: stats?.foilItems.toString() ?? '—',
-              label: 'Foil',
-              color: Colors.amber,
+              label: context.l10n.collectionStatFoil,
+              color: VitrioleColors.brass,
             ),
           ),
         ],
@@ -59,35 +61,30 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+      decoration: const BoxDecoration(
+        color: VitrioleColors.surfaceElevated,
+        borderRadius: BorderRadius.all(Radius.circular(VitrioleRadius.card)),
+        border: Border.fromBorderSide(BorderSide(color: VitrioleColors.borderDim)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: 28,
-            color: color,
-          ),
+          Icon(icon, size: 24, color: color),
           const SizedBox(height: 6),
           Text(
             value,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
+            style: textTheme.labelSmall?.copyWith(
+              color: VitrioleColors.ash,
+              letterSpacing: 0.5,
             ),
           ),
         ],

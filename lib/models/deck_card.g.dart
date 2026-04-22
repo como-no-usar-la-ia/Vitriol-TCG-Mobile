@@ -17,6 +17,9 @@ _$DeckCardImpl _$$DeckCardImplFromJson(Map<String, dynamic> json) =>
       cardName: json['card_name'] as String,
       ownedCount: (json['owned_count'] as num).toInt(),
       proxyCount: (json['proxy_count'] as num).toInt(),
+      typeLine: json['type_line'] as String?,
+      manaCost: json['mana_cost'] as String?,
+      cmc: (json['cmc'] as num?)?.toDouble(),
       imageUri: json['image_uri'] as String?,
       proxyImageUri: json['proxy_image_uri'] as String?,
     );
@@ -32,6 +35,9 @@ Map<String, dynamic> _$$DeckCardImplToJson(_$DeckCardImpl instance) =>
       'card_name': instance.cardName,
       'owned_count': instance.ownedCount,
       'proxy_count': instance.proxyCount,
+      'type_line': instance.typeLine,
+      'mana_cost': instance.manaCost,
+      'cmc': instance.cmc,
       'image_uri': instance.imageUri,
       'proxy_image_uri': instance.proxyImageUri,
     };

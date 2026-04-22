@@ -276,7 +276,7 @@ class __$$LibraryStateImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$LibraryStateImpl implements _LibraryState {
+class _$LibraryStateImpl with DiagnosticableTreeMixin implements _LibraryState {
   const _$LibraryStateImpl(
       {final List<LibraryItem> items = const [],
       this.total = 0,
@@ -343,8 +343,28 @@ class _$LibraryStateImpl implements _LibraryState {
   final String? updatingItemId;
 
   @override
-  String toString() {
+  String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) {
     return 'LibraryState(items: $items, total: $total, currentPage: $currentPage, isLoading: $isLoading, hasMore: $hasMore, error: $error, locations: $locations, stats: $stats, searchQuery: $searchQuery, filterCondition: $filterCondition, filterFoil: $filterFoil, filterLocationId: $filterLocationId, updatingItemId: $updatingItemId)';
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty('type', 'LibraryState'))
+      ..add(DiagnosticsProperty('items', items))
+      ..add(DiagnosticsProperty('total', total))
+      ..add(DiagnosticsProperty('currentPage', currentPage))
+      ..add(DiagnosticsProperty('isLoading', isLoading))
+      ..add(DiagnosticsProperty('hasMore', hasMore))
+      ..add(DiagnosticsProperty('error', error))
+      ..add(DiagnosticsProperty('locations', locations))
+      ..add(DiagnosticsProperty('stats', stats))
+      ..add(DiagnosticsProperty('searchQuery', searchQuery))
+      ..add(DiagnosticsProperty('filterCondition', filterCondition))
+      ..add(DiagnosticsProperty('filterFoil', filterFoil))
+      ..add(DiagnosticsProperty('filterLocationId', filterLocationId))
+      ..add(DiagnosticsProperty('updatingItemId', updatingItemId));
   }
 
   @override

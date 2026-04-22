@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/vitriol_theme.dart';
 import '../../models/auth.dart';
 import '../../providers/auth_provider.dart';
@@ -26,7 +27,7 @@ class ProfileScreen extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('El Adepto')),
+      appBar: AppBar(title: Text(context.l10n.profileTitle)),
       drawer: const AppDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -72,7 +73,7 @@ class ProfileScreen extends ConsumerWidget {
               width: double.infinity,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.lock_reset_outlined),
-                label: const Text('Cambiar contraseña'),
+                label: Text(context.l10n.actionChangePassword),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
@@ -84,7 +85,7 @@ class ProfileScreen extends ConsumerWidget {
               width: double.infinity,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.devices_outlined),
-                label: const Text('Sesiones activas'),
+                label: Text(context.l10n.actionActiveSessions),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
@@ -96,7 +97,7 @@ class ProfileScreen extends ConsumerWidget {
               width: double.infinity,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.logout),
-                label: const Text('Cerrar sesión'),
+                label: Text(context.l10n.actionLogout),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colorScheme.error,
                   side: BorderSide(color: colorScheme.error),
@@ -129,12 +130,12 @@ class ProfileScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Elige tu emblema',
+                context.l10n.profileChooseEmblem,
                 style: Theme.of(ctx).textTheme.titleLarge,
               ),
               const SizedBox(height: 4),
               Text(
-                'El símbolo que te representa en el laboratorio.',
+                context.l10n.profileEmblemDescription,
                 style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
                       color: Theme.of(ctx).colorScheme.onSurfaceVariant,
                     ),
@@ -150,12 +151,12 @@ class ProfileScreen extends ConsumerWidget {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(false),
-                    child: const Text('Cancelar'),
+                    child: Text(context.l10n.actionCancel),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () => Navigator.of(ctx).pop(true),
-                    child: const Text('Confirmar'),
+                    child: Text(context.l10n.actionConfirm),
                   ),
                 ],
               ),
@@ -166,7 +167,7 @@ class ProfileScreen extends ConsumerWidget {
     );
 
     if (confirmado == true && seleccionado != user.avatarId) {
-      await _guardarAvatar(messenger, ref, seleccionado);
+      await _guardarAvatar(context, messenger, ref, seleccionado);
     }
   }
 
@@ -190,16 +191,16 @@ class ProfileScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Editar nombre', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(context.l10n.profileEditName, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: 16),
             TextField(
               controller: controller,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Nombre completo',
-                prefixIcon: Icon(Icons.person_outline),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.labelFullName,
+                prefixIcon: const Icon(Icons.person_outline),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 24),
@@ -208,12 +209,12 @@ class ProfileScreen extends ConsumerWidget {
               children: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Cancelar'),
+                  child: Text(context.l10n.actionCancel),
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: () => Navigator.of(ctx).pop(true),
-                  child: const Text('Guardar'),
+                  child: Text(context.l10n.actionSave),
                 ),
               ],
             ),
@@ -226,27 +227,27 @@ class ProfileScreen extends ConsumerWidget {
     controller.dispose();
 
     if (confirmado == true) {
-      await _guardarNombre(messenger, ref, nuevoNombre.isEmpty ? null : nuevoNombre);
+      await _guardarNombre(context, messenger, ref, nuevoNombre.isEmpty ? null : nuevoNombre);
     }
   }
 
-  Future<void> _guardarNombre(ScaffoldMessengerState messenger, WidgetRef ref, String? nombre) async {
+  Future<void> _guardarNombre(BuildContext context, ScaffoldMessengerState messenger, WidgetRef ref, String? nombre) async {
     try {
       await ref.read(authNotifierProvider.notifier).updateProfile(fullName: nombre);
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('No se pudo actualizar el nombre: $e')),
+        SnackBar(content: Text(context.l10n.msgCouldNotUpdateName('$e'))),
       );
     }
   }
 
-  Future<void> _guardarAvatar(ScaffoldMessengerState messenger, WidgetRef ref, String avatarId) async {
+  Future<void> _guardarAvatar(BuildContext context, ScaffoldMessengerState messenger, WidgetRef ref, String avatarId) async {
     try {
       await ref.read(authNotifierProvider.notifier).updateProfile(avatarId: avatarId);
       ref.invalidate(profileStatsProvider);
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('No se pudo actualizar el avatar: $e')),
+        SnackBar(content: Text(context.l10n.msgCouldNotUpdateAvatar('$e'))),
       );
     }
   }
@@ -255,19 +256,19 @@ class ProfileScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cerrar sesión'),
-        content: const Text('¿Querés abandonar el laboratorio?'),
+        title: Text(context.l10n.actionLogout),
+        content: Text(context.l10n.msgConfirmLogout),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
             ),
-            child: const Text('Cerrar sesión'),
+            child: Text(context.l10n.actionLogout),
           ),
         ],
       ),
@@ -319,7 +320,7 @@ class _AvatarHeader extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          titulo.titulo,
+          titulo.titulo(context),
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
@@ -369,7 +370,7 @@ class _TituloCard extends StatelessWidget {
                 Icon(Icons.auto_awesome, size: 16, color: colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
-                  'Rango alquímico',
+                  context.l10n.profileAlchemicalRank,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         letterSpacing: 1,
@@ -379,7 +380,7 @@ class _TituloCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              titulo.descripcion,
+              titulo.descripcion(context),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontStyle: FontStyle.italic,
                   ),
@@ -389,11 +390,11 @@ class _TituloCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _StatItem(
-                  label: 'Cartas únicas',
+                  label: context.l10n.profileUniqueCards,
                   value: totalItems.toString(),
                 ),
                 _StatItem(
-                  label: 'Total ejemplares',
+                  label: context.l10n.profileTotalCopies,
                   value: totalCards.toString(),
                 ),
               ],
@@ -411,7 +412,7 @@ class _TituloCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                '$totalItems / $minSiguiente cartas para el siguiente título',
+                context.l10n.profileProgressToNextTitle(totalItems, minSiguiente!),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -419,7 +420,7 @@ class _TituloCard extends StatelessWidget {
             ] else ...[
               const SizedBox(height: 8),
               Text(
-                '¡Has alcanzado el título máximo!',
+                context.l10n.profileMaxTitleReached,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w600,
@@ -470,29 +471,29 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final nombreMostrado = (user?.fullName != null && user!.fullName!.isNotEmpty)
         ? user!.fullName!
-        : 'Sin nombre';
+        : context.l10n.profileNoName;
 
     return Card(
       child: Column(
         children: [
           ListTile(
             leading: const Icon(Icons.mail_outline),
-            title: const Text('Correo'),
+            title: Text(context.l10n.labelEmail),
             subtitle: Text(user?.email ?? ''),
           ),
           ListTile(
             leading: const Icon(Icons.person_outline),
-            title: const Text('Nombre'),
+            title: Text(context.l10n.labelName),
             subtitle: Text(nombreMostrado),
             trailing: IconButton(
               icon: const Icon(Icons.edit_outlined, size: 18),
-              tooltip: 'Editar nombre',
+              tooltip: context.l10n.actionEditName,
               onPressed: onEditName,
             ),
           ),
           ListTile(
             leading: const Icon(Icons.shield_outlined),
-            title: const Text('Rol'),
+            title: Text(context.l10n.labelRole),
             subtitle: Text(user?.role ?? 'user'),
           ),
         ],
@@ -550,7 +551,7 @@ class _StatsChartsCard extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
-                  'DISTRIBUCIÓN',
+                  context.l10n.profileDistribution,
                   style: TextStyle(
                     fontFamily: VitrioleFont.display,
                     fontSize: 10,
@@ -564,7 +565,7 @@ class _StatsChartsCard extends StatelessWidget {
             if (hasColors) ...[
               const SizedBox(height: 16),
               _ChartSection(
-                title: 'Por color',
+                title: context.l10n.profileByColor,
                 data: stats.colorBreakdown,
                 colorForKey: _colorForKey,
               ),
@@ -572,7 +573,7 @@ class _StatsChartsCard extends StatelessWidget {
             if (hasTypes) ...[
               const SizedBox(height: 16),
               _ChartSection(
-                title: 'Por tipo',
+                title: context.l10n.profileByType,
                 data: stats.typeBreakdown,
                 colorForKey: _colorForKey,
               ),
@@ -659,7 +660,7 @@ class _ChartSection extends StatelessWidget {
                       drawHorizontalLine: true,
                       horizontalInterval:
                           entries.first.value.toDouble() * 0.5,
-                      getDrawingHorizontalLine: (_) => FlLine(
+                      getDrawingHorizontalLine: (_) => const FlLine(
                         color: VitrioleColors.borderDim,
                         strokeWidth: 1,
                       ),

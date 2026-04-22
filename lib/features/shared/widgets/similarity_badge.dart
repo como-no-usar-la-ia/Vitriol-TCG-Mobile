@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/vitriol_theme.dart';
 
-/// Badge de similitud porcentual con color semáforo.
+/// Badge de similitud porcentual con color semáforo usando tokens Vitriol.
 /// Compartido entre card_image_viewer, search_screen y deck_detail.
 class SimilarityBadge extends StatelessWidget {
   final double similarity;
@@ -11,11 +12,11 @@ class SimilarityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color color;
     if (similarity >= 0.8) {
-      color = Colors.green.shade600;
+      color = VitrioleColors.vitriolPrimary;
     } else if (similarity >= 0.6) {
-      color = Colors.orange.shade600;
+      color = VitrioleColors.rustSoft;
     } else {
-      color = Theme.of(context).colorScheme.onSurfaceVariant;
+      color = VitrioleColors.ash;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

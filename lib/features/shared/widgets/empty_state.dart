@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/extensions/context_extensions.dart';
 import '../../../core/theme/vitriol_theme.dart';
 
 /// Estado vacío con personalidad alquímica.
@@ -19,7 +20,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = variant._config;
+    final config = variant._config(context);
 
     return Center(
       child: Padding(
@@ -87,40 +88,46 @@ class EmptyState extends StatelessWidget {
 enum EmptyStateVariant {
   collection,
   search,
+  searchPrompt,
   decks,
   locations,
   scanResult,
   generic;
 
-  _EmptyConfig get _config => switch (this) {
-        EmptyStateVariant.collection => const _EmptyConfig(
-            title: 'El athanor espera',
-            subtitle: 'Tu colección está vacía.\nEscanea tu primera carta para comenzar la Gran Obra.',
+  _EmptyConfig _config(BuildContext context) => switch (this) {
+        EmptyStateVariant.collection => _EmptyConfig(
+            title: context.l10n.collectionEmptyTitle,
+            subtitle: context.l10n.collectionEmptySubtitle,
             symbolType: _SymbolType.vessel,
           ),
-        EmptyStateVariant.search => const _EmptyConfig(
-            title: 'La piedra no fue hallada',
-            subtitle: 'No hay resultados para esa búsqueda.\nProbá con otros términos o filtros.',
+        EmptyStateVariant.search => _EmptyConfig(
+            title: context.l10n.searchEmptyTitle,
+            subtitle: context.l10n.searchEmptySubtitle,
             symbolType: _SymbolType.eye,
           ),
-        EmptyStateVariant.decks => const _EmptyConfig(
-            title: 'El crisol está vacío',
-            subtitle: 'No tenés mazos todavía.\nConstruí tu primer crisol.',
+        EmptyStateVariant.searchPrompt => _EmptyConfig(
+            title: context.l10n.searchPromptTitle,
+            subtitle: context.l10n.searchPromptSubtitle,
+            symbolType: _SymbolType.eye,
+          ),
+        EmptyStateVariant.decks => _EmptyConfig(
+            title: context.l10n.deckEmptyTitle,
+            subtitle: context.l10n.deckEmptySubtitle,
             symbolType: _SymbolType.triangle,
           ),
-        EmptyStateVariant.locations => const _EmptyConfig(
-            title: 'La bodega está vacía',
-            subtitle: 'No hay contenedores registrados.\nAgregá una caja, binder o carpeta.',
+        EmptyStateVariant.locations => _EmptyConfig(
+            title: context.l10n.locationEmptyTitle,
+            subtitle: context.l10n.locationEmptySubtitle,
             symbolType: _SymbolType.cube,
           ),
-        EmptyStateVariant.scanResult => const _EmptyConfig(
-            title: 'Sin coincidencias',
-            subtitle: 'El OCR no pudo identificar la carta.\nBuscá manualmente por nombre.',
+        EmptyStateVariant.scanResult => _EmptyConfig(
+            title: context.l10n.scanEmptyTitle,
+            subtitle: context.l10n.scanEmptySubtitle,
             symbolType: _SymbolType.eye,
           ),
-        EmptyStateVariant.generic => const _EmptyConfig(
-            title: 'Sin datos',
-            subtitle: 'No hay nada aquí todavía.',
+        EmptyStateVariant.generic => _EmptyConfig(
+            title: context.l10n.msgGenericEmptyTitle,
+            subtitle: context.l10n.msgGenericEmptySubtitle,
             symbolType: _SymbolType.vessel,
           ),
       };
@@ -131,7 +138,7 @@ class _EmptyConfig {
   final String subtitle;
   final _SymbolType symbolType;
 
-  const _EmptyConfig({
+  _EmptyConfig({
     required this.title,
     required this.subtitle,
     required this.symbolType,

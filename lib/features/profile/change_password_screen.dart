@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/extensions/context_extensions.dart';
 import '../../core/validators/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../shared/widgets/error_snackbar.dart';
@@ -58,8 +59,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Contraseña actualizada correctamente.'),
+          SnackBar(
+            content: Text(context.l10n.msgPasswordUpdated),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -77,7 +78,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     final newPasswordTyped = _newController.text.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Cambiar contraseña')),
+      appBar: AppBar(title: Text(context.l10n.actionChangePassword)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -91,7 +92,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   obscureText: _obscureCurrent,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Contraseña actual',
+                    labelText: context.l10n.labelCurrentPassword,
                     prefixIcon: const Icon(Icons.lock_outline),
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
@@ -103,7 +104,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     ),
                   ),
                   validator: (v) =>
-                      (v == null || v.isEmpty) ? 'Ingresá tu contraseña actual' : null,
+                      (v == null || v.isEmpty) ? context.l10n.hintEnterCurrentPassword : null,
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
@@ -111,7 +112,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   obscureText: _obscureNew,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: 'Nueva contraseña',
+                    labelText: context.l10n.labelNewPassword,
                     prefixIcon: const Icon(Icons.lock_reset_outlined),
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
@@ -123,7 +124,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     ),
                   ),
                   validator: (v) =>
-                      !_newPasswordValid ? 'La contraseña no cumple los requisitos' : null,
+                      !_newPasswordValid ? context.l10n.msgPasswordRequirementsNotMet : null,
                 ),
                 if (newPasswordTyped) ...[
                   const SizedBox(height: 12),
@@ -141,7 +142,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
                   decoration: InputDecoration(
-                    labelText: 'Confirmar nueva contraseña',
+                    labelText: context.l10n.labelConfirmNewPassword,
                     prefixIcon: const Icon(Icons.lock_reset_outlined),
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
@@ -153,8 +154,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     ),
                   ),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Confirmá la nueva contraseña';
-                    if (v != _newController.text) return 'Las contraseñas no coinciden';
+                    if (v == null || v.isEmpty) return context.l10n.hintConfirmNewPassword;
+                    if (v != _newController.text) return context.l10n.msgPasswordsDoNotMatch;
                     return null;
                   },
                 ),
@@ -170,7 +171,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Actualizar contraseña'),
+                      : Text(context.l10n.actionUpdatePassword),
                 ),
               ],
             ),

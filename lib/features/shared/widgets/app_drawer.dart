@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/extensions/context_extensions.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/profile_stats_provider.dart';
 import '../../profile/alchemical_avatar.dart';
@@ -41,8 +42,8 @@ class AppDrawer extends ConsumerWidget {
                         children: [
                           Text(
                             ref.watch(profileStatsProvider).maybeWhen(
-                                  data: (s) => getTituloAlquimico(s.totalItems).titulo,
-                                  orElse: () => 'El Adepto',
+                                  data: (s) => getTituloAlquimico(s.totalItems).titulo(context),
+                                  orElse: () => context.l10n.profileTitle,
                                 ),
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                   color: Theme.of(context).colorScheme.onPrimaryContainer.withAlpha(180),
@@ -70,7 +71,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.style_outlined,
               selectedIcon: Icons.style,
-              label: 'Materia Prima',
+              label: context.l10n.navCollection,
               selected: currentPath.startsWith('/collection'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -80,7 +81,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.inventory_2_outlined,
               selectedIcon: Icons.inventory_2,
-              label: 'Los Matraces',
+              label: context.l10n.navLocations,
               selected: currentPath.startsWith('/locations'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -90,7 +91,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.layers_outlined,
               selectedIcon: Icons.layers,
-              label: 'El Crisol',
+              label: context.l10n.navDecks,
               selected: currentPath.startsWith('/decks'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -100,7 +101,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.search_outlined,
               selectedIcon: Icons.search,
-              label: 'El Ojo de Vitriol',
+              label: context.l10n.navSearch,
               selected: currentPath.startsWith('/search'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -110,7 +111,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.upload_file_outlined,
               selectedIcon: Icons.upload_file,
-              label: 'El Grimorio',
+              label: context.l10n.navImport,
               selected: currentPath.startsWith('/import'),
               onTap: () {
                 Navigator.of(context).pop();
@@ -121,7 +122,7 @@ class AppDrawer extends ConsumerWidget {
             _DrawerTile(
               icon: Icons.logout,
               selectedIcon: Icons.logout,
-              label: 'Cerrar sesión',
+              label: context.l10n.actionLogout,
               selected: false,
               onTap: () {
                 Navigator.of(context).pop();

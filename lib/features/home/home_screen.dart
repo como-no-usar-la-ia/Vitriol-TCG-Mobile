@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/vitriol_theme.dart';
 import '../../models/deck.dart';
 import '../../models/library.dart';
@@ -10,6 +11,7 @@ import '../../providers/library_provider.dart';
 import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/empty_state.dart';
 import '../shared/widgets/kpi_card.dart';
+import '../shared/widgets/skeleton_box.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -116,7 +118,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       leading: Builder(
         builder: (ctx) => IconButton(
           icon: const Icon(Icons.menu),
-          tooltip: 'Menú',
+          tooltip: context.l10n.navMenuTooltip,
           onPressed: () => Scaffold.of(ctx).openDrawer(),
         ),
       ),
@@ -124,7 +126,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'VITRIOL',
+            context.l10n.homeAppTitle,
             style: TextStyle(
               fontFamily: VitrioleFont.display,
               fontSize: 20,
@@ -134,7 +136,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
           Text(
-            'El Athanor',
+            context.l10n.homeAppSubtitle,
             style: TextStyle(
               fontFamily: VitrioleFont.body,
               fontSize: 11,
@@ -148,11 +150,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildScanFab() {
-    return FloatingActionButton.extended(
-      onPressed: _goToScan,
-      icon: const Icon(Icons.camera_alt_outlined),
-      label: const Text('Escanear'),
-      tooltip: 'Escanear carta',
+    return Builder(
+      builder: (context) => FloatingActionButton.extended(
+        onPressed: _goToScan,
+        icon: const Icon(Icons.camera_alt_outlined),
+        label: Text(context.l10n.actionScan),
+        tooltip: context.l10n.actionScanCardTooltip,
+      ),
     );
   }
 }
@@ -186,7 +190,7 @@ class _KpiRow extends StatelessWidget {
           Expanded(
             child: KpiCard(
               value: stats?.totalItems.toString() ?? '—',
-              label: 'ITEMS',
+              label: context.l10n.homeKpiItems,
               icon: Icons.library_books_outlined,
               isLoading: isLoading,
             ),
@@ -195,7 +199,7 @@ class _KpiRow extends StatelessWidget {
           Expanded(
             child: KpiCard(
               value: stats?.totalCards.toString() ?? '—',
-              label: 'CARTAS',
+              label: context.l10n.homeKpiCards,
               icon: Icons.style_outlined,
               isLoading: isLoading,
             ),
@@ -204,7 +208,7 @@ class _KpiRow extends StatelessWidget {
           Expanded(
             child: KpiCard(
               value: deckCount > 0 ? deckCount.toString() : '—',
-              label: 'MAZOS',
+              label: context.l10n.homeKpiDecks,
               icon: Icons.layers_outlined,
               accentColor: VitrioleColors.brass,
               isLoading: isLoading,
@@ -214,7 +218,7 @@ class _KpiRow extends StatelessWidget {
           Expanded(
             child: KpiCard(
               value: stats?.foilItems.toString() ?? '—',
-              label: 'FOIL',
+              label: context.l10n.homeKpiFoil,
               icon: Icons.auto_awesome,
               accentColor: VitrioleColors.rustSoft,
               isLoading: isLoading,
@@ -252,8 +256,8 @@ class _RecentDecksSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionHeader(
-            title: 'EL CRISOL',
-            subtitle: 'Últimos mazos',
+            title: context.l10n.homeSectionDecksTitle,
+            subtitle: context.l10n.homeSectionDecksSubtitle,
             onMore: decks.isEmpty ? null : () => context.go('/decks'),
           ),
           const SizedBox(height: VitrioleSpacing.sm),
@@ -261,9 +265,9 @@ class _RecentDecksSection extends StatelessWidget {
           if (isLoading)
             const _LoadingPlaceholder(height: 72)
           else if (display.isEmpty)
-            const EmptyState(
+            EmptyState(
               variant: EmptyStateVariant.decks,
-              actionLabel: 'Crear mazo',
+              actionLabel: context.l10n.actionCreateDeck,
             )
           else
             ...display.map((d) => _DeckRow(deck: d)),
@@ -320,7 +324,7 @@ class _DeckRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${deck.cardCount} cartas',
+                    context.l10n.labelCardCount(deck.cardCount),
                     style: const TextStyle(
                       fontSize: 12,
                       color: VitrioleColors.ash,
@@ -364,8 +368,8 @@ class _RecentActivitySection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionHeader(
-            title: 'MATERIA PRIMA',
-            subtitle: 'Últimas cartas agregadas',
+            title: context.l10n.homeSectionActivityTitle,
+            subtitle: context.l10n.homeSectionActivitySubtitle,
             onMore: items.isEmpty ? null : () => context.go('/collection'),
           ),
           const SizedBox(height: VitrioleSpacing.sm),
@@ -373,9 +377,9 @@ class _RecentActivitySection extends StatelessWidget {
           if (isLoading)
             const _LoadingPlaceholder(height: 160)
           else if (display.isEmpty)
-            const EmptyState(
+            EmptyState(
               variant: EmptyStateVariant.collection,
-              actionLabel: 'Escanear carta',
+              actionLabel: context.l10n.actionScanCard,
             )
           else
             ...display.map((item) => _ActivityRow(item: item)),
@@ -551,7 +555,7 @@ class _SectionHeader extends StatelessWidget {
                 vertical: VitrioleSpacing.xs,
               ),
             ),
-            child: const Text('Ver todo'),
+            child: Text(context.l10n.actionViewAll),
           ),
       ],
     );
@@ -565,12 +569,6 @@ class _LoadingPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: VitrioleColors.surfaceOverlay,
-        borderRadius: BorderRadius.circular(VitrioleRadius.card),
-      ),
-    );
+    return SkeletonBox(height: height);
   }
 }

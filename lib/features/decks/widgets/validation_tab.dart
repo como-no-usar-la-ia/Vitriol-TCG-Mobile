@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../core/theme/vitriol_theme.dart';
 import '../../../models/deck_validation.dart';
 
 class ValidationTab extends StatelessWidget {
@@ -27,7 +29,7 @@ class ValidationTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Formato',
+            context.l10n.labelFormat,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
@@ -61,8 +63,8 @@ class ValidationTab extends StatelessWidget {
                     )
                   : const Icon(Icons.check_circle_outline),
               label: Text(isValidating
-                  ? 'Validando...'
-                  : (validation != null ? 'Re-validar' : 'Validar mazo')),
+                  ? context.l10n.msgValidating
+                  : (validation != null ? context.l10n.actionRevalidate : context.l10n.actionValidateDeck)),
             ),
           ),
           const SizedBox(height: 24),
@@ -73,11 +75,13 @@ class ValidationTab extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                   color: validation!.isValid
-                      ? Colors.green.withAlpha(30)
-                      : Colors.red.withAlpha(30),
+                      ? VitrioleColors.vitriolPrimary.withOpacity(0.12)
+                      : VitrioleColors.rustWarning.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: validation!.isValid ? Colors.green : Colors.red,
+                    color: validation!.isValid
+                        ? VitrioleColors.vitriolPrimary
+                        : VitrioleColors.rustWarning,
                   ),
                 ),
                 child: Row(
@@ -85,16 +89,20 @@ class ValidationTab extends StatelessWidget {
                   children: [
                     Icon(
                       validation!.isValid ? Icons.check_circle : Icons.error,
-                      color: validation!.isValid ? Colors.green : Colors.red,
+                      color: validation!.isValid
+                          ? VitrioleColors.vitriolPrimary
+                          : VitrioleColors.rustWarning,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       validation!.isValid
-                          ? 'Válido para ${validation!.formatName}'
-                          : 'Inválido para ${validation!.formatName}',
+                          ? context.l10n.msgValidFor(validation!.formatName)
+                          : context.l10n.msgInvalidFor(validation!.formatName),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: validation!.isValid ? Colors.green : Colors.red,
+                        color: validation!.isValid
+                            ? VitrioleColors.vitriolPrimary
+                            : VitrioleColors.rustWarning,
                       ),
                     ),
                   ],
@@ -107,11 +115,11 @@ class ValidationTab extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Chip(
-                  label: Text('Total: ${validation!.totalCards}'),
+                  label: Text(context.l10n.labelValidationTotal(validation!.totalCards)),
                 ),
                 const SizedBox(width: 8),
                 Chip(
-                  label: Text('Únicas: ${validation!.uniqueCards}'),
+                  label: Text(context.l10n.labelValidationUnique(validation!.uniqueCards)),
                 ),
               ],
             ),
@@ -119,7 +127,7 @@ class ValidationTab extends StatelessWidget {
 
             if (validation!.issues.isNotEmpty) ...[
               Text(
-                'Problemas encontrados',
+                context.l10n.labelIssuesFound,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
@@ -138,7 +146,7 @@ class ValidationTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Seleccioná un formato y validá tu mazo',
+                      context.l10n.hintSelectFormatAndValidate,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
@@ -161,9 +169,9 @@ class IssueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, color) = switch (issue.severity) {
-      'error' => (Icons.error, Colors.red),
-      'warning' => (Icons.warning, Colors.orange),
-      _ => (Icons.info, Colors.blue),
+      'error' => (Icons.error, VitrioleColors.rustWarning),
+      'warning' => (Icons.warning, VitrioleColors.rustSoft),
+      _ => (Icons.info, VitrioleColors.vitriolDim),
     };
 
     return Card(

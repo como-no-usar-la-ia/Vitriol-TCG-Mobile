@@ -1,47 +1,49 @@
+import 'package:flutter/material.dart';
+
+import '../../core/extensions/context_extensions.dart';
+
 /// Sistema de títulos alquímicos basado en la cantidad de cartas en colección.
 class AlchemicalTitle {
-  final String titulo;
-  final String descripcion;
   final int minimoCartas;
 
   const AlchemicalTitle({
-    required this.titulo,
-    required this.descripcion,
     required this.minimoCartas,
   });
+
+  /// Título localizado.
+  String titulo(BuildContext context) => _tituloFor(context, minimoCartas);
+
+  /// Descripción localizada.
+  String descripcion(BuildContext context) => _descripcionFor(context, minimoCartas);
 }
 
+String _tituloFor(BuildContext context, int minimo) => switch (minimo) {
+  0 => context.l10n.profileTitleInitiate,
+  100 => context.l10n.profileTitleApprentice,
+  500 => context.l10n.profileTitleDistiller,
+  2000 => context.l10n.profileTitleTransmuter,
+  5000 => context.l10n.profileTitleAlchemist,
+  10000 => context.l10n.profileTitleGrandMaster,
+  _ => context.l10n.profileTitleInitiate,
+};
+
+String _descripcionFor(BuildContext context, int minimo) => switch (minimo) {
+  0 => context.l10n.profileTitleInitiateDesc,
+  100 => context.l10n.profileTitleApprenticeDesc,
+  500 => context.l10n.profileTitleDistillerDesc,
+  2000 => context.l10n.profileTitleTransmuterDesc,
+  5000 => context.l10n.profileTitleAlchemistDesc,
+  10000 => context.l10n.profileTitleGrandMasterDesc,
+  _ => context.l10n.profileTitleInitiateDesc,
+};
+
 const _titulos = [
-  AlchemicalTitle(
-    titulo: 'El Iniciado',
-    descripcion: 'Apenas comienza a descubrir los secretos del arte.',
-    minimoCartas: 0,
-  ),
-  AlchemicalTitle(
-    titulo: 'El Aprendiz',
-    descripcion: 'Sus primeras destilaciones toman forma.',
-    minimoCartas: 100,
-  ),
-  AlchemicalTitle(
-    titulo: 'El Destilador',
-    descripcion: 'Separa lo puro de lo impuro con maestría.',
-    minimoCartas: 500,
-  ),
-  AlchemicalTitle(
-    titulo: 'El Transmutador',
-    descripcion: 'Capaz de transformar lo mundano en extraordinario.',
-    minimoCartas: 2000,
-  ),
-  AlchemicalTitle(
-    titulo: 'El Alquimista',
-    descripcion: 'Domina los cuatro elementos del arte.',
-    minimoCartas: 5000,
-  ),
-  AlchemicalTitle(
-    titulo: 'El Gran Maestro',
-    descripcion: 'Ha rozado la piedra filosofal.',
-    minimoCartas: 10000,
-  ),
+  AlchemicalTitle(minimoCartas: 0),
+  AlchemicalTitle(minimoCartas: 100),
+  AlchemicalTitle(minimoCartas: 500),
+  AlchemicalTitle(minimoCartas: 2000),
+  AlchemicalTitle(minimoCartas: 5000),
+  AlchemicalTitle(minimoCartas: 10000),
 ];
 
 /// Retorna el título alquímico correspondiente a la cantidad de cartas únicas.

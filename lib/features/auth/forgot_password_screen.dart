@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/extensions/context_extensions.dart';
+import '../../core/theme/vitriol_theme.dart';
 import '../../core/validators/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../shared/widgets/error_snackbar.dart';
@@ -43,67 +45,69 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Recuperar contraseña')),
+      appBar: AppBar(title: Text(context.l10n.actionForgotPassword)),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: _sent ? _buildSuccess(context, colorScheme) : _buildForm(context, colorScheme),
+          padding: const EdgeInsets.symmetric(horizontal: 28),
+          child: _sent ? _buildSuccess(context) : _buildForm(context),
         ),
       ),
     );
   }
 
-  Widget _buildSuccess(BuildContext context, ColorScheme colorScheme) {
+  Widget _buildSuccess(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 48),
-        Icon(Icons.mark_email_read_outlined, size: 64, color: colorScheme.primary),
+        const Icon(
+          Icons.mark_email_read_outlined,
+          size: 56,
+          color: VitrioleColors.vitriolPrimary,
+        ),
         const SizedBox(height: 24),
         Text(
-          '¡Email enviado!',
+          context.l10n.msgForgotPasswordEmailSent,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 16),
         Text(
-          'Si el email existe en Vitriol TCG, recibirás un link para restablecer tu contraseña.\n\nRevisá tu bandeja de entrada y la carpeta de spam.',
+          context.l10n.msgForgotPasswordInstructions,
           textAlign: TextAlign.center,
-          style: Theme.of(context)
-              .textTheme
-              .bodyMedium
-              ?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: VitrioleColors.ash,
+              ),
         ),
         const SizedBox(height: 32),
         OutlinedButton(
           onPressed: () => context.go('/login'),
-          child: const Text('Volver al login'),
+          child: Text(context.l10n.actionBackToLogin),
         ),
       ],
     );
   }
 
-  Widget _buildForm(BuildContext context, ColorScheme colorScheme) {
+  Widget _buildForm(BuildContext context) {
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 32),
-          Icon(Icons.lock_reset_outlined, size: 64, color: colorScheme.primary),
+          const Icon(
+            Icons.lock_reset_outlined,
+            size: 56,
+            color: VitrioleColors.vitriolPrimary,
+          ),
           const SizedBox(height: 16),
           Text(
-            'Ingresá tu email y te enviaremos un link para restablecer tu contraseña.',
+            context.l10n.hintForgotPasswordEmail,
             textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: colorScheme.onSurfaceVariant),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: VitrioleColors.ash,
+                ),
           ),
           const SizedBox(height: 32),
           TextFormField(
@@ -111,34 +115,33 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => _submit(),
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              prefixIcon: Icon(Icons.email_outlined),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.labelEmail,
+              prefixIcon: const Icon(Icons.email_outlined),
             ),
             validator: (v) {
-              if (v == null || v.isEmpty) return 'Email __REDACTADO_AUTH__';
-              return EmailValidator.isValid(v) ? null : 'Email inválido';
+              if (v == null || v.isEmpty) return context.l10n.errorEmailRequired;
+              return EmailValidator.isValid(v) ? null : context.l10n.errorInvalidEmail;
             },
           ),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _isLoading ? null : _submit,
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
             child: _isLoading
                 ? const SizedBox(
                     height: 20,
                     width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: VitrioleColors.surfaceDeepest,
+                    ),
                   )
-                : const Text('Enviar link de recuperación'),
+                : Text(context.l10n.actionSendRecoveryLink),
           ),
           const SizedBox(height: 16),
           TextButton(
             onPressed: () => context.go('/login'),
-            child: const Text('Volver al login'),
+            child: Text(context.l10n.actionBackToLogin),
           ),
         ],
       ),

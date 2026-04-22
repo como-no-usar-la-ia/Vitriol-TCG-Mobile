@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/card_constants.dart';
+import '../../../core/extensions/context_extensions.dart';
 import '../../../providers/library_provider.dart';
 
 class CollectionFiltersSheet extends ConsumerStatefulWidget {
@@ -61,7 +62,7 @@ class _CollectionFiltersSheetState
               Row(
                 children: [
                   Text(
-                    'Filtros',
+                    context.l10n.navFiltersTitle,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -74,7 +75,7 @@ class _CollectionFiltersSheetState
                 ],
               ),
               const SizedBox(height: 12),
-              Text('Condición',
+              Text(context.l10n.labelCondition,
                   style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: 8),
               Wrap(
@@ -82,7 +83,7 @@ class _CollectionFiltersSheetState
                 runSpacing: 4,
                 children: [
                   FilterChip(
-                    label: const Text('Todas'),
+                    label: Text(context.l10n.labelAll),
                     selected: _condition == null,
                     onSelected: (_) => setState(() => _condition = null),
                   ),
@@ -95,23 +96,23 @@ class _CollectionFiltersSheetState
                 ],
               ),
               const SizedBox(height: 16),
-              Text('Foil', style: Theme.of(context).textTheme.labelLarge),
+              Text(context.l10n.labelFoil, style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
                   FilterChip(
-                    label: const Text('Todas'),
+                    label: Text(context.l10n.labelAll),
                     selected: _foil == null,
                     onSelected: (_) => setState(() => _foil = null),
                   ),
                   FilterChip(
-                    label: const Text('Solo Foil'),
+                    label: Text(context.l10n.labelOnlyFoil),
                     selected: _foil == true,
                     onSelected: (_) => setState(() => _foil = true),
                   ),
                   FilterChip(
-                    label: const Text('No Foil'),
+                    label: Text(context.l10n.labelNoFoil),
                     selected: _foil == false,
                     onSelected: (_) => setState(() => _foil = false),
                   ),
@@ -119,7 +120,7 @@ class _CollectionFiltersSheetState
               ),
               if (locations.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Text('Ubicación',
+                Text(context.l10n.labelLocation,
                     style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String?>(
@@ -130,9 +131,9 @@ class _CollectionFiltersSheetState
                         EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                   items: [
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: null,
-                      child: Text('Todas las ubicaciones'),
+                      child: Text(context.l10n.labelAllLocations),
                     ),
                     for (final loc in locations)
                       DropdownMenuItem(
@@ -149,14 +150,14 @@ class _CollectionFiltersSheetState
                   Expanded(
                     child: OutlinedButton(
                       onPressed: _clear,
-                      child: const Text('Limpiar filtros'),
+                      child: Text(context.l10n.actionClearFilters),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
                       onPressed: _apply,
-                      child: const Text('Aplicar'),
+                      child: Text(context.l10n.actionApply),
                     ),
                   ),
                 ],

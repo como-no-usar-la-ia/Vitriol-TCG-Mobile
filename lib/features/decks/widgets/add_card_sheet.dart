@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../models/deck.dart';
 import '../../../models/deck_card.dart';
 import '../../../providers/deck_provider.dart';
@@ -104,7 +105,7 @@ class _AddCardSheetState extends ConsumerState<AddCardSheet> {
       if (!mounted) return;
       Navigator.of(context).pop();
       showSuccessSnackBar(
-          context, '✓ ${_selectedName ?? ''} ×$qty agregada al mazo');
+          context, context.l10n.msgCardAddedToDeck(_selectedName ?? '', qty));
     } catch (e) {
       if (mounted) {
         setState(() => _adding = false);
@@ -126,14 +127,14 @@ class _AddCardSheetState extends ConsumerState<AddCardSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Agregar carta al mazo', style: Theme.of(context).textTheme.titleLarge),
+          Text(context.l10n.actionAddCardToDeck, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
 
           TextField(
             controller: _controller,
             autofocus: true,
             decoration: InputDecoration(
-              hintText: 'Nombre de la carta...',
+              hintText: context.l10n.hintCardName,
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _searching
                   ? const Padding(
@@ -167,7 +168,7 @@ class _AddCardSheetState extends ConsumerState<AddCardSheet> {
                   return ListTile(
                     dense: true,
                     title: Text(r.name as String),
-                    subtitle: Text('${r.printCount} versiones'),
+                    subtitle: Text(context.l10n.labelVersionCount(r.printCount as int)),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _selectName(r.name as String),
                   );
@@ -260,7 +261,7 @@ class _AddCardSheetState extends ConsumerState<AddCardSheet> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlgState) => AlertDialog(
-          title: Text(_selectedName ?? 'Cantidad'),
+          title: Text(_selectedName ?? context.l10n.labelQuantity),
           content: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -276,8 +277,8 @@ class _AddCardSheetState extends ConsumerState<AddCardSheet> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.of(ctx).pop(qty), child: const Text('Agregar')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(ctx.l10n.actionCancel)),
+            FilledButton(onPressed: () => Navigator.of(ctx).pop(qty), child: Text(ctx.l10n.actionAdd)),
           ],
         ),
       ),

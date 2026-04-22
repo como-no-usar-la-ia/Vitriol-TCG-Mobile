@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../models/deck_analysis.dart';
 import '../../models/deck_suggestions.dart';
 import '../../models/deck_validation.dart';
@@ -155,13 +156,13 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_analysis?.deckName ?? 'Análisis de mazo'),
+        title: Text(_analysis?.deckName ?? context.l10n.navDeckAnalysis),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(icon: Icon(Icons.bar_chart), text: 'Análisis'),
-            Tab(icon: Icon(Icons.checklist), text: 'Validación'),
-            Tab(icon: Icon(Icons.lightbulb_outline), text: 'Sugerencias'),
+          tabs: [
+            Tab(icon: const Icon(Icons.bar_chart), text: context.l10n.deckTabAnalysis),
+            Tab(icon: const Icon(Icons.checklist), text: context.l10n.deckTabValidation),
+            Tab(icon: const Icon(Icons.lightbulb_outline), text: context.l10n.deckTabSuggestions),
           ],
         ),
       ),
@@ -175,7 +176,7 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
                       Text(_error!),
                       TextButton(
                         onPressed: _loadData,
-                        child: const Text('Reintentar'),
+                        child: Text(context.l10n.actionRetry),
                       ),
                     ],
                   ),

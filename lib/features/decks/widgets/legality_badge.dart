@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../core/theme/vitriol_theme.dart';
 
 class LegalityBadge extends StatelessWidget {
   final String status;
@@ -7,13 +9,14 @@ class LegalityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, label) = switch (status) {
-      'banned' => (Colors.red, 'BANEADA'),
-      'restricted' => (Colors.orange, 'RESTRINGIDA'),
-      _ => (Colors.transparent, ''),
+    final result = switch (status) {
+      'banned' => (VitrioleColors.rustWarning, context.l10n.labelBanned),
+      'restricted' => (VitrioleColors.rustSoft, context.l10n.labelRestricted),
+      _ => null,
     };
 
-    if (color == Colors.transparent) return const SizedBox.shrink();
+    if (result == null) return const SizedBox.shrink();
+    final (color, label) = result;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

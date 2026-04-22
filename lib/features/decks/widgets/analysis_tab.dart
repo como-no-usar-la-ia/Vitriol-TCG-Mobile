@@ -1,5 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../core/theme/vitriol_theme.dart';
 import '../../../models/deck_analysis.dart';
 import '../../../models/deck_validation.dart';
 
@@ -18,12 +20,12 @@ class AnalysisTab extends StatelessWidget {
         children: [
           if (validation != null && !validation!.isValid) ...[
             Card(
-              color: Colors.red.withAlpha(20),
+              color: VitrioleColors.rustWarning.withOpacity(0.08),
               child: ListTile(
-                leading: const Icon(Icons.error, color: Colors.red),
+                leading: const Icon(Icons.error, color: VitrioleColors.rustWarning),
                 title: Text(
-                    '${validation!.issues.length} problema(s) en ${validation!.formatName}'),
-                subtitle: const Text('Ver tab Validación'),
+                    context.l10n.msgValidationIssuesCount(validation!.issues.length, validation!.formatName)),
+                subtitle: Text(context.l10n.msgSeeValidationTab),
                 dense: true,
               ),
             ),
@@ -34,7 +36,7 @@ class AnalysisTab extends StatelessWidget {
           const SizedBox(height: 24),
 
           Text(
-            'Curva de maná',
+            context.l10n.deckManaCurve,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 12),
@@ -42,14 +44,14 @@ class AnalysisTab extends StatelessWidget {
           const SizedBox(height: 8),
           Center(
             child: Text(
-              'CMC promedio: ${analysis.averageCmc.toStringAsFixed(2)}',
+              context.l10n.deckAvgCmc(analysis.averageCmc.toStringAsFixed(2)),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
           const SizedBox(height: 24),
 
           Text(
-            'Distribución de colores',
+            context.l10n.deckColorDistribution,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 12),
@@ -57,7 +59,7 @@ class AnalysisTab extends StatelessWidget {
           const SizedBox(height: 24),
 
           Text(
-            'Distribución de tipos',
+            context.l10n.deckTypeDistribution,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 12),
@@ -66,13 +68,13 @@ class AnalysisTab extends StatelessWidget {
 
           if (analysis.commander != null) ...[
             Text(
-              'Comandante',
+              context.l10n.deckCommander,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Card(
               child: ListTile(
-                leading: const Icon(Icons.star, color: Colors.amber),
+                leading: const Icon(Icons.star, color: VitrioleColors.brass),
                 title: Text(analysis.commander!),
               ),
             ),
@@ -97,27 +99,27 @@ class StatsSummary extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             AnalysisStatItem(
-              label: 'Total',
+              label: context.l10n.labelStatTotal,
               value: '${analysis.totalCards}',
               icon: Icons.layers,
             ),
             AnalysisStatItem(
-              label: 'Únicas',
+              label: context.l10n.labelStatUnique,
               value: '${analysis.uniqueCards}',
               icon: Icons.apps,
             ),
             AnalysisStatItem(
-              label: 'Tierras',
+              label: context.l10n.labelStatLands,
               value: '${analysis.landCount}',
               icon: Icons.terrain,
             ),
             AnalysisStatItem(
-              label: 'Criaturas',
+              label: context.l10n.labelStatCreatures,
               value: '${analysis.creatureCount}',
               icon: Icons.pets,
             ),
             AnalysisStatItem(
-              label: 'Hechizos',
+              label: context.l10n.labelStatSpells,
               value: '${analysis.spellCount}',
               icon: Icons.auto_fix_high,
             ),
@@ -172,7 +174,7 @@ class ManaCurveChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (manaCurve.isEmpty) {
-      return const Center(child: Text('Sin datos'));
+      return Center(child: Text(context.l10n.msgNoData));
     }
 
     final maxCount = manaCurve.map((p) => p.count).reduce((a, b) => a > b ? a : b);
@@ -188,8 +190,8 @@ class ManaCurveChart extends StatelessWidget {
               getTooltipItem: (group, groupIndex, rod, rodIndex) {
                 final point = manaCurve[groupIndex];
                 return BarTooltipItem(
-                  '${point.cmc == 7 ? "7+" : point.cmc}: ${point.count} cartas',
-                  const TextStyle(color: Colors.white),
+                  '${point.cmc == 7 ? "7+" : point.cmc}: ${point.count} ${context.l10n.labelCards}',
+                  const TextStyle(color: VitrioleColors.textPrimary),
                 );
               },
             ),
@@ -256,14 +258,15 @@ class ManaCurveChart extends StatelessWidget {
     );
   }
 
+  // Progresión frío→caliente mapeada a la paleta Vitriol
   Color _getManaColor(int cmc) {
-    if (cmc <= 1) return Colors.green.shade400;
-    if (cmc <= 2) return Colors.lightGreen.shade400;
-    if (cmc <= 3) return Colors.yellow.shade600;
-    if (cmc <= 4) return Colors.orange.shade400;
-    if (cmc <= 5) return Colors.deepOrange.shade400;
-    if (cmc <= 6) return Colors.red.shade400;
-    return Colors.purple.shade400;
+    if (cmc <= 1) return VitrioleColors.vitriolDim;
+    if (cmc <= 2) return VitrioleColors.vitriolPrimary;
+    if (cmc <= 3) return VitrioleColors.brass;
+    if (cmc <= 4) return VitrioleColors.rustSoft;
+    if (cmc <= 5) return VitrioleColors.rustWarning;
+    if (cmc <= 6) return VitrioleColors.rustWarning;
+    return VitrioleColors.rustWarning;
   }
 }
 
@@ -272,27 +275,26 @@ class ColorDistributionWidget extends StatelessWidget {
 
   const ColorDistributionWidget({super.key, required this.colorDistribution});
 
-  static const Map<String, (Color, String)> _colorMap = {
-    'W': (Color(0xFFFFD700), 'Blanco'),
-    'U': (Color(0xFF0E68AB), 'Azul'),
-    'B': (Color(0xFF150B00), 'Negro'),
-    'R': (Color(0xFFD3202A), 'Rojo'),
-    'G': (Color(0xFF00733E), 'Verde'),
-    'C': (Color(0xFFCCCCCC), 'Incoloro'),
+  static const Map<String, Color> _colorMap = {
+    'W': Color(0xFFFFD700),
+    'U': Color(0xFF0E68AB),
+    'B': Color(0xFF150B00),
+    'R': Color(0xFFD3202A),
+    'G': Color(0xFF00733E),
+    'C': Color(0xFFCCCCCC),
   };
 
   @override
   Widget build(BuildContext context) {
     if (colorDistribution.isEmpty) {
-      return const Center(child: Text('Sin datos de colores'));
+      return Center(child: Text(context.l10n.msgNoColorData));
     }
 
     return Wrap(
       spacing: 12,
       runSpacing: 12,
       children: colorDistribution.map((cd) {
-        final colorInfo = _colorMap[cd.color] ?? (Colors.grey, cd.color);
-        final color = colorInfo.$1;
+        final color = _colorMap[cd.color] ?? VitrioleColors.ash;
 
         return Container(
           width: 56,
@@ -344,7 +346,7 @@ class TypeDistributionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (typeDistribution.isEmpty) {
-      return const Center(child: Text('Sin datos de tipos'));
+      return Center(child: Text(context.l10n.msgNoTypeData));
     }
 
     return Column(

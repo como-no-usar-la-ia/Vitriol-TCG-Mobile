@@ -102,7 +102,7 @@ void main() {
           data: Matchers.any,
         );
 
-        final request = CreateDeckRequest(
+        const request = CreateDeckRequest(
           name: 'Burn Deck',
           gameId: 'g1',
           formatId: 'f1',
@@ -132,7 +132,7 @@ void main() {
           data: Matchers.any,
         );
 
-        final request = UpdateDeckRequest(
+        const request = UpdateDeckRequest(
           name: 'Updated Burn',
           description: 'Updated description',
         );
@@ -289,7 +289,7 @@ void main() {
           data: Matchers.any,
         );
 
-        final req = const DeckCardCreateRequest(
+        const req = DeckCardCreateRequest(
           catalogItemId: 'ci1',
           quantity: 2,
         );
@@ -323,7 +323,7 @@ void main() {
           data: Matchers.any,
         );
 
-        final req = const DeckCardUpdateRequest(quantity: 3);
+        const req = DeckCardUpdateRequest(quantity: 3);
         final result = await deckService.updateDeckCard('d1', 'dc1', req);
 
         expect(result.quantity, 3);

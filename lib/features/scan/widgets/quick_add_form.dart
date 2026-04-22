@@ -2,7 +2,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../core/constants/card_constants.dart';
+import '../../../core/theme/vitriol_theme.dart';
 import '../../../models/library.dart';
 import '../../../models/search.dart';
 import '../../../providers/deck_provider.dart';
@@ -46,18 +48,18 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
 
   static const _conditions = cardConditions;
 
-  static const _languages = [
-    ('en', 'Inglés'),
-    ('es', 'Español'),
-    ('fr', 'Francés'),
-    ('de', 'Alemán'),
-    ('it', 'Italiano'),
-    ('pt', 'Portugués'),
-    ('ja', 'Japonés'),
-    ('ko', 'Coreano'),
-    ('ru', 'Ruso'),
-    ('zhs', 'Chino Simplificado'),
-    ('zht', 'Chino Tradicional'),
+  static List<(String, String)> _languages(BuildContext context) => [
+    ('en', context.l10n.labelLanguageEn),
+    ('es', context.l10n.labelLanguageEs),
+    ('fr', context.l10n.labelLanguageFr),
+    ('de', context.l10n.labelLanguageDe),
+    ('it', context.l10n.labelLanguageIt),
+    ('pt', context.l10n.labelLanguagePt),
+    ('ja', context.l10n.labelLanguageJa),
+    ('ko', context.l10n.labelLanguageKo),
+    ('ru', context.l10n.labelLanguageRu),
+    ('zhs', context.l10n.labelLanguageZhs),
+    ('zht', context.l10n.labelLanguageZht),
   ];
 
   @override
@@ -165,7 +167,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
                       child: Icon(
                         Icons.zoom_in,
                         size: 14,
-                        color: Colors.white.withOpacity(0.9),
+                        color: VitrioleColors.textPrimary.withOpacity(0.9),
                       ),
                     ),
                   ],
@@ -199,7 +201,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
               ),
               TextButton(
                 onPressed: widget.onChangeCard,
-                child: const Text('Cambiar'),
+                child: Text(context.l10n.actionChange),
               ),
             ],
           ),
@@ -209,7 +211,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
           const SizedBox(height: 8),
 
           // Cantidad
-          Text('Cantidad', style: Theme.of(context).textTheme.labelLarge),
+          Text(context.l10n.labelQuantity, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -234,7 +236,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
           const SizedBox(height: 16),
 
           // Condición
-          Text('Condición', style: Theme.of(context).textTheme.labelLarge),
+          Text(context.l10n.labelCondition, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             value: _condition,
@@ -259,7 +261,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
           ),
 
           // Idioma
-          Text('Idioma', style: Theme.of(context).textTheme.labelLarge),
+          Text(context.l10n.labelLanguage, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             value: _language,
@@ -269,7 +271,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
                   EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             items: [
-              for (final (value, label) in _languages)
+              for (final (value, label) in _languages(context))
                 DropdownMenuItem(value: value, child: Text(label)),
             ],
             onChanged: (v) => setState(() => _language = v ?? 'en'),
@@ -278,7 +280,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
 
           // Ubicación
           if (locations.isNotEmpty) ...[
-            Text('Ubicación', style: Theme.of(context).textTheme.labelLarge),
+            Text(context.l10n.labelLocation, style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
             DropdownButtonFormField<String?>(
               value: _locationId,
@@ -288,8 +290,8 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
                     EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               items: [
-                const DropdownMenuItem(
-                    value: null, child: Text('Sin ubicación')),
+                DropdownMenuItem(
+                    value: null, child: Text(context.l10n.labelNoLocation)),
                 for (final loc in locations)
                   DropdownMenuItem(value: loc.id, child: Text(loc.name)),
               ],
@@ -303,7 +305,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
 
           // Mazo
           if (decks.isNotEmpty) ...[
-            Text('Mazo', style: Theme.of(context).textTheme.labelLarge),
+            Text(context.l10n.labelDeck, style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
             DropdownButtonFormField<String?>(
               value: _deckId,
@@ -313,7 +315,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
                     EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               items: [
-                const DropdownMenuItem(value: null, child: Text('Sin mazo')),
+                DropdownMenuItem(value: null, child: Text(context.l10n.labelNoDeck)),
                 for (final deck in decks)
                   DropdownMenuItem(value: deck.id, child: Text(deck.name)),
               ],
@@ -336,10 +338,10 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
+                          strokeWidth: 2, color: VitrioleColors.surfaceDeepest),
                     )
                   : const Icon(Icons.add),
-              label: const Text('Agregar a colección'),
+              label: Text(context.l10n.actionAddToCollection),
             ),
           ),
         ],

@@ -12,6 +12,7 @@ import '../../features/decks/deck_detail_screen.dart';
 import '../../features/decks/decks_screen.dart';
 import '../../features/locations/location_detail_screen.dart';
 import '../../features/locations/locations_screen.dart';
+import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/profile/change_password_screen.dart';
 import '../../features/profile/devices_screen.dart';
 import '../../features/profile/profile_screen.dart';
@@ -21,19 +22,27 @@ import '../../features/import/import_screen.dart';
 import '../../features/scan/scan_screen.dart';
 import '../../features/shared/widgets/splash_screen.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/onboarding_provider.dart';
 
 final _publicRoutes = {'/login', '/register', '/splash', '/forgot-password'};
 
-/// Stores the latest AuthState and notifies GoRouter when it changes.
-/// This lets the redirect closure read auth state without using ref,
-/// which would throw if Riverpod's dependency graph is mid-update.
+/// Stores the latest AuthState + onboardingDone and notifies GoRouter when
+/// either changes. Lets the redirect closure read state synchronously sin
+/// usar ref, que lanzaría si el grafo de Riverpod está en medio de un update.
 class _RouterRefreshNotifier extends ChangeNotifier {
   AuthState _authState = const AuthState();
+  bool _onboardingDone = false;
 
   AuthState get authState => _authState;
+  bool get onboardingDone => _onboardingDone;
 
   void update(AuthState? _, AuthState next) {
     _authState = next;
+    notifyListeners();
+  }
+
+  void updateOnboarding(bool? _, bool next) {
+    _onboardingDone = next;
     notifyListeners();
   }
 }
@@ -42,6 +51,7 @@ final _routerRefreshProvider =
     ChangeNotifierProvider<_RouterRefreshNotifier>((ref) {
   final notifier = _RouterRefreshNotifier();
   ref.listen<AuthState>(authNotifierProvider, notifier.update);
+  ref.listen<bool>(onboardingDoneProvider, notifier.updateOnboarding);
   return notifier;
 });
 
@@ -53,8 +63,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/splash',
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
-      // Read auth state directly from the notifier — no ref involved.
       final auth = refreshNotifier.authState;
+      final onboardingDone = refreshNotifier.onboardingDone;
 
       if (!auth.initialized) {
         return state.uri.path == '/splash' ? null : '/splash';
@@ -63,9 +73,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isAuth = auth.user != null;
       final path = state.uri.path;
 
-      if (path == '/splash') return isAuth ? '/' : '/login';
+      if (path == '/splash') {
+        if (!isAuth) return '/login';
+        return onboardingDone ? '/' : '/onboarding';
+      }
+
       if (!isAuth && !_publicRoutes.contains(path)) return '/login';
-      if (isAuth && (path == '/login' || path == '/register')) return '/';
+
+      if (isAuth && (path == '/login' || path == '/register')) {
+        return onboardingDone ? '/' : '/onboarding';
+      }
+
+      // Evitar acceder a /onboarding si ya está completado
+      if (path == '/onboarding' && onboardingDone) return '/';
+
       return null;
     },
     routes: [
@@ -84,6 +105,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) => AppScaffold(child: child),

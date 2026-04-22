@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../providers/deck_provider.dart';
 import '../../../providers/library_provider.dart';
 import '../../../providers/scan_provider.dart';
@@ -83,7 +84,7 @@ class _BatchConfigSheetState extends ConsumerState<BatchConfigSheet> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Configurar lote',
+                      context.l10n.scanTitleConfigureBatch,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -91,7 +92,7 @@ class _BatchConfigSheetState extends ConsumerState<BatchConfigSheet> {
                   ),
                   TextButton(
                     onPressed: _clear,
-                    child: const Text('Quitar'),
+                    child: Text(context.l10n.actionRemove),
                   ),
                 ],
               ),
@@ -108,7 +109,7 @@ class _BatchConfigSheetState extends ConsumerState<BatchConfigSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Las cartas que escanees se agregarán automáticamente a:',
+                      context.l10n.scanMsgBatchExplanation,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
@@ -117,24 +118,24 @@ class _BatchConfigSheetState extends ConsumerState<BatchConfigSheet> {
 
                     // Ubicación
                     Text(
-                      'Contenedor',
+                      context.l10n.labelContainer,
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String?>(
                       value: _selectedLocationId,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,
                         ),
-                        hintText: 'Sin contenedor',
+                        hintText: context.l10n.hintNoContainer,
                       ),
                       items: [
-                        const DropdownMenuItem(
+                        DropdownMenuItem(
                           value: null,
-                          child: Text('Ninguno'),
+                          child: Text(context.l10n.labelNone),
                         ),
                         for (final loc in locations)
                           DropdownMenuItem(
@@ -161,24 +162,24 @@ class _BatchConfigSheetState extends ConsumerState<BatchConfigSheet> {
 
                     // Mazo
                     Text(
-                      'Mazo',
+                      context.l10n.labelDeck,
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<String?>(
                       value: _selectedDeckId,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        contentPadding: EdgeInsets.symmetric(
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,
                         ),
-                        hintText: 'Sin mazo',
+                        hintText: context.l10n.hintNoDeck,
                       ),
                       items: [
-                        const DropdownMenuItem(
+                        DropdownMenuItem(
                           value: null,
-                          child: Text('Ninguno'),
+                          child: Text(context.l10n.labelNone),
                         ),
                         for (final deck in decks)
                           DropdownMenuItem(
@@ -212,7 +213,7 @@ class _BatchConfigSheetState extends ConsumerState<BatchConfigSheet> {
                             ? _apply
                             : null,
                         icon: const Icon(Icons.check),
-                        label: const Text('Activar lote'),
+                        label: Text(context.l10n.actionActivateBatch),
                       ),
                     ),
                   ],

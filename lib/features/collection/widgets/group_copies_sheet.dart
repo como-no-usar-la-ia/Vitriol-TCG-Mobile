@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/extensions/context_extensions.dart';
 import '../../../models/library.dart';
 import '../../../providers/library_provider.dart';
 import '../../shared/widgets/error_snackbar.dart';
@@ -50,7 +51,7 @@ class GroupCopiesSheet extends ConsumerWidget {
                         ),
                   ),
                   Text(
-                    '$totalQty copias · ${items.length} variantes',
+                    context.l10n.msgGroupCopiesCount(totalQty, items.length),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -79,7 +80,7 @@ class GroupCopiesSheet extends ConsumerWidget {
                             .deleteItem(item.id);
                         if (context.mounted) {
                           Navigator.of(context).pop();
-                          showSuccessSnackBar(context, '✓ Carta eliminada');
+                          showSuccessSnackBar(context, context.l10n.msgCardDeleted);
                         }
                       } catch (e) {
                         if (context.mounted) showErrorSnackBar(context, e);

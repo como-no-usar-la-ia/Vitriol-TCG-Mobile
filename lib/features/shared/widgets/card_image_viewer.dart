@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../core/extensions/context_extensions.dart';
+import '../../../core/theme/vitriol_theme.dart';
 import 'similarity_badge.dart';
 
 /// A reusable fullscreen card image viewer with zoom support.
@@ -58,7 +60,7 @@ class _CardImageDialog extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                    icon: const Icon(Icons.close, color: VitrioleColors.textPrimary, size: 28),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
@@ -76,7 +78,7 @@ class _CardImageDialog extends StatelessWidget {
                         placeholder: (_, __) => const SizedBox(
                           height: 100,
                           child: Center(
-                            child: CircularProgressIndicator(color: Colors.white),
+                            child: CircularProgressIndicator(color: VitrioleColors.textPrimary),
                           ),
                         ),
                         errorWidget: (_, __, ___) => _PlaceholderCard(cardName: cardName),
@@ -150,7 +152,7 @@ class _CardImageDialog extends StatelessWidget {
                       ],
                       const SizedBox(height: 8),
                       Text(
-                        'Tocá fuera para cerrar',
+                        context.l10n.hintTapOutsideToClose,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant.withAlpha(150),
                           fontStyle: FontStyle.italic,

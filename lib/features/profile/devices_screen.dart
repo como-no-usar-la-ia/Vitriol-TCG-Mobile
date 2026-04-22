@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/extensions/context_extensions.dart';
 import '../../models/auth.dart';
 import '../../providers/auth_provider.dart';
 
@@ -18,7 +19,7 @@ class DevicesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sesiones activas'),
+        title: Text(context.l10n.profileActiveSessions),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -35,12 +36,12 @@ class DevicesScreen extends ConsumerWidget {
             children: [
               const Icon(Icons.error_outline, size: 48),
               const SizedBox(height: 12),
-              Text('No se pudieron cargar las sesiones',
+              Text(context.l10n.msgCouldNotLoadSessions,
                   style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () => ref.invalidate(_devicesProvider),
-                child: const Text('Reintentar'),
+                child: Text(context.l10n.actionRetry),
               ),
             ],
           ),
@@ -58,7 +59,7 @@ class DevicesScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Sin sesiones activas',
+                    context.l10n.profileNoActiveSessions,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ],
@@ -90,21 +91,23 @@ class DevicesScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cerrar sesión'),
+        title: Text(context.l10n.actionLogout),
         content: Text(
-          '¿Cerrar la sesión${device.deviceInfo != null ? ' en "${_truncate(device.deviceInfo!, 40)}"' : ''}?',
+          device.deviceInfo != null
+              ? context.l10n.msgConfirmRevokeSession(_truncate(device.deviceInfo!, 40))
+              : context.l10n.msgConfirmRevokeSessionNoDevice,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
             ),
-            child: const Text('Cerrar sesión'),
+            child: Text(context.l10n.actionLogout),
           ),
         ],
       ),
@@ -115,15 +118,15 @@ class DevicesScreen extends ConsumerWidget {
         await ref.read(authNotifierProvider.notifier).revokeDevice(device.id);
         ref.invalidate(_devicesProvider);
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Sesión cerrada correctamente.'),
+          SnackBar(
+            content: Text(context.l10n.msgSessionClosed),
             behavior: SnackBarBehavior.floating,
           ),
         );
       } catch (e) {
         messenger.showSnackBar(
           SnackBar(
-            content: Text('No se pudo cerrar la sesión: $e'),
+            content: Text(context.l10n.msgCouldNotCloseSession('$e')),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -149,7 +152,7 @@ class _DeviceTile extends StatelessWidget {
 
     // Derivar ícono del device_info (user agent)
     final icon = _iconFromUserAgent(device.deviceInfo);
-    final label = _labelFromDeviceInfo(device.deviceInfo);
+    final label = _labelFromDeviceInfo(context, device.deviceInfo);
     final lastUsed = _formatDate(device.lastUsedAt ?? device.createdAt);
 
     return ListTile(
@@ -166,7 +169,7 @@ class _DeviceTile extends StatelessWidget {
               ),
             ),
           Text(
-            'Último uso: $lastUsed',
+            context.l10n.labelLastUsed(lastUsed),
             style: textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -175,7 +178,7 @@ class _DeviceTile extends StatelessWidget {
       ),
       trailing: IconButton(
         icon: Icon(Icons.logout, color: colorScheme.error, size: 20),
-        tooltip: 'Cerrar esta sesión',
+        tooltip: context.l10n.actionCloseThisSession,
         onPressed: onRevoke,
       ),
       isThreeLine: device.lastUsedIp != null,
@@ -194,8 +197,8 @@ class _DeviceTile extends StatelessWidget {
     return Icons.computer_outlined;
   }
 
-  String _labelFromDeviceInfo(String? info) {
-    if (info == null || info.isEmpty) return 'Dispositivo desconocido';
+  String _labelFromDeviceInfo(BuildContext context, String? info) {
+    if (info == null || info.isEmpty) return context.l10n.profileUnknownDevice;
     // Mostrar los primeros 60 chars del user agent
     return info.length > 60 ? '${info.substring(0, 60)}…' : info;
   }

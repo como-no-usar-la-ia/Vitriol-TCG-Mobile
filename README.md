@@ -53,6 +53,20 @@ Cliente móvil nativo para el sistema de gestión de colecciones de TCG (Magic: 
 - Nuevos widgets: QuantitySelector, ConditionBadge
 - Sliding window: max 3 páginas en RAM (~60 items)
 
+### Fase 4: Diseño Vitriol — Filtros + Detalle ✅
+- **Search — filtros avanzados completos:** COLOR (W/U/B/R/G/C), RAREZA (C/U/R/M), TIPO, CMC (pills 0-6 + 7+)
+  - CMC calculado client-side desde `manaCost` (e.g. `{2}{R}{G}` → 4); no requiere cambio de backend
+  - Filtros client-side sobre resultados del API (sin round-trip extra)
+  - `Limpiar filtros` resetea todos los filtros activos
+- **`CollectionItemScreen` — hero layout completo:**
+  - `SliverAppBar` con parallax, imagen de carta a full-width (con `Hero` tag y `CachedNetworkImage`)
+  - Placeholder alquímico (`_CardPlaceholder`) cuando no hay imagen
+  - Badges: `ConditionBadge`, `_LanguagePill`, `_FoilPill`, `_QuantityPill`
+  - Secciones de datos: ubicación, mazo, sideboard, fechas (con `_InfoSection` / `_DataRow`)
+  - Acciones inline: editar (abre `ItemFormSheet.edit`) y eliminar (con `AlertDialog` de confirmación)
+  - CTA "Agregar otra copia" → abre `ItemFormSheet.add()`
+  - Ícono de zoom → abre `CardImageViewer`
+
 ## Comandos de desarrollo
 
 ```bash
@@ -223,6 +237,14 @@ flutter test test/widgets/
 # Tests de integración (requiere dispositivo)
 flutter test integration_test/
 ```
+
+### Cobertura de widgets tests
+
+| Archivo | Tests | Qué cubre |
+|---------|-------|-----------|
+| `test/widgets/collection/collection_screen_test.dart` | 14 | Loading, empty state, lista, FAB, RefreshIndicator, barra de búsqueda, debounce, sin resultados, offline banner, fuzzy fallback, clear search, reset al volver |
+| `test/widgets/collection/collection_item_screen_test.dart` | 7 | Hero layout (nombre, not found, condición, foil, cantidad), CTA "Agregar otra copia" (visible + abre ItemFormSheet) |
+| `test/widgets/search/search_screen_test.dart` | 14 | UI básica, resultados debounced, panel FILTROS AVANZADOS, secciones COLOR/RAREZA/TIPO/CMC, pills CMC 0-6/7+, filtrado client-side, limpiar filtros |
 
 ## Dispositivos de prueba
 

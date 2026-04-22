@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../models/deck_card.dart';
 import '../../shared/widgets/card_image_viewer.dart';
 
@@ -75,7 +76,7 @@ class CommanderSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Comandante',
+                      context.l10n.deckCommander,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
@@ -84,14 +85,14 @@ class CommanderSection extends StatelessWidget {
                     Text(
                       hasCommander
                           ? commanderCard!.cardName
-                          : 'Tocá para seleccionar',
+                          : context.l10n.hintTapToSelect,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                     if (!hasCommander)
                       Text(
-                        '__REDACTADO_AUTH__ para formato Commander',
+                        context.l10n.errorCommanderRequired,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context).colorScheme.error,
                             ),

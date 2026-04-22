@@ -80,28 +80,28 @@ void main() {
   late StubGameService stubGame;
   late SearchNotifier notifier;
 
-  final game1 = const Game(
+  const game1 = Game(
     id: 'g1',
     code: 'mtg',
     name: 'Magic: The Gathering',
     isActive: true,
   );
 
-  final catalogResult1 = const HybridSearchResult(
+  const catalogResult1 = HybridSearchResult(
     id: 'c1',
     canonicalName: 'Lightning Bolt',
     hybridScore: 0.95,
     source: 'hybrid',
   );
 
-  final collectionResult1 = const CollectionSearchResult(
+  const collectionResult1 = CollectionSearchResult(
     canonicalName: 'Lightning Bolt',
     similarity: 0.95,
     totalQuantity: 4,
     totalPrintings: 2,
   );
 
-  final catalogMetadata = const HybridSearchMetadata(
+  const catalogMetadata = HybridSearchMetadata(
     searchType: 'hybrid',
     fulltextCount: 1,
     semanticCount: 1,
@@ -137,7 +137,7 @@ void main() {
 
     group('search', () {
       test('catalog search - returns results and sets hasSearched', () async {
-        stubSearch.stubCatalog(HybridSearchResponse(
+        stubSearch.stubCatalog(const HybridSearchResponse(
           query: 'bolt',
           total: 1,
           results: [catalogResult1],
@@ -156,7 +156,7 @@ void main() {
 
       test('empty query - clears results without searching', () async {
         // Set up some initial results
-        stubSearch.stubCatalog(HybridSearchResponse(
+        stubSearch.stubCatalog(const HybridSearchResponse(
             query: 'bolt',
             total: 1,
             results: [catalogResult1],
@@ -190,14 +190,14 @@ void main() {
 
     group('setScope', () {
       test('switches to collection scope and re-searches', () async {
-        stubSearch.stubCatalog(HybridSearchResponse(
+        stubSearch.stubCatalog(const HybridSearchResponse(
             query: 'bolt',
             total: 1,
             results: [catalogResult1],
             metadata: catalogMetadata));
         await notifier.search('bolt');
 
-        stubSearch.stubCollection(CollectionSearchResponse(
+        stubSearch.stubCollection(const CollectionSearchResponse(
           query: 'bolt',
           total: 1,
           results: [collectionResult1],
@@ -220,7 +220,7 @@ void main() {
 
     group('setGameFilter', () {
       test('sets gameId and re-searches when query is set', () async {
-        stubSearch.stubCatalog(HybridSearchResponse(
+        stubSearch.stubCatalog(const HybridSearchResponse(
             query: 'bolt',
             total: 1,
             results: [catalogResult1],
@@ -234,7 +234,7 @@ void main() {
       });
 
       test('clears gameId with null', () async {
-        stubSearch.stubCatalog(HybridSearchResponse(
+        stubSearch.stubCatalog(const HybridSearchResponse(
             query: 'bolt',
             total: 1,
             results: [catalogResult1],
@@ -251,7 +251,7 @@ void main() {
 
     group('clearResults', () {
       test('resets everything to initial state', () async {
-        stubSearch.stubCatalog(HybridSearchResponse(
+        stubSearch.stubCatalog(const HybridSearchResponse(
             query: 'bolt',
             total: 1,
             results: [catalogResult1],

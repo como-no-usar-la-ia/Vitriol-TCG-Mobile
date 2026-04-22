@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'core/router/app_router.dart';
+import 'core/theme/vitriol_theme.dart';
 
 class MtcgApp extends ConsumerWidget {
   const MtcgApp({super.key});
@@ -11,21 +13,13 @@ class MtcgApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'Vitriol TCG',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1565C0),
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1565C0),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: VitrioleTheme.dark,
+      darkTheme: VitrioleTheme.dark,
+      themeMode: ThemeMode.dark,
       routerConfig: router,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('es'),
     );
   }
 }

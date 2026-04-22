@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/card_constants.dart';
+import '../../../core/extensions/context_extensions.dart';
 import '../../../models/library.dart';
 import '../../../models/search.dart';
 import '../../../providers/deck_provider.dart';
@@ -54,8 +55,6 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
   bool _isSaving = false;
 
   static const _conditions = cardConditions;
-
-  static const _languages = cardLanguages;
 
   @override
   void initState() {
@@ -155,7 +154,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
     if (widget.mode == ItemFormMode.add) {
       if (_selectedVersion == null) {
         showErrorSnackBar(context,
-            Exception('Seleccioná una carta y versión antes de guardar'));
+            Exception(context.l10n.errorSelectCardAndVersion));
         return;
       }
       setState(() => _isSaving = true);
@@ -174,7 +173,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
         if (mounted) {
           HapticFeedback.mediumImpact();
           Navigator.of(context).pop();
-          showSuccessSnackBar(context, '✓ Carta agregada a tu colección');
+          showSuccessSnackBar(context, context.l10n.msgCardAdded);
         }
       } catch (e) {
         if (mounted) {
@@ -205,7 +204,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
         if (mounted) {
           HapticFeedback.lightImpact();
           Navigator.of(context).pop();
-          showSuccessSnackBar(context, '✓ Cambios guardados');
+          showSuccessSnackBar(context, context.l10n.msgChangesSaved);
         }
       } catch (e) {
         if (mounted) {
@@ -236,8 +235,8 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                 children: [
                   Text(
                     widget.mode == ItemFormMode.add
-                        ? 'Agregar carta'
-                        : 'Editar carta',
+                        ? context.l10n.actionAddCard
+                        : context.l10n.actionEditCard,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -256,8 +255,8 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                 TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    labelText: 'Buscar carta',
-                    hintText: 'Escribí el nombre...',
+                    labelText: context.l10n.labelSearchCard,
+                    hintText: context.l10n.hintTypeCardName,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _isSearching
                         ? const SizedBox(
@@ -290,7 +289,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                         return ListTile(
                           dense: true,
                           title: Text(result.name),
-                          subtitle: Text('${result.printCount} versiones'),
+                          subtitle: Text(context.l10n.labelVersionCount(result.printCount)),
                           onTap: () => _selectCard(result),
                         );
                       },
@@ -338,7 +337,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                         _showVersionPicker ? Icons.close : Icons.swap_horiz,
                         size: 16,
                       ),
-                      label: Text(_showVersionPicker ? 'Cancelar' : 'Cambiar edición'),
+                      label: Text(_showVersionPicker ? context.l10n.actionCancel : context.l10n.actionChangeEdition),
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.zero,
                         visualDensity: VisualDensity.compact,
@@ -362,7 +361,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               const SizedBox(height: 16),
 
               // Quantity
-              const _FormLabel(label: 'Cantidad'),
+              _FormLabel(label: context.l10n.labelQuantity),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -388,7 +387,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               const SizedBox(height: 16),
 
               // Condition
-              const _FormLabel(label: 'Condición'),
+              _FormLabel(label: context.l10n.labelCondition),
               const SizedBox(height: 8),
               DropdownButtonFormField<String?>(
                 value: _condition,
@@ -407,7 +406,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               const SizedBox(height: 16),
 
               // Language
-              const _FormLabel(label: 'Idioma'),
+              _FormLabel(label: context.l10n.labelLanguage),
               const SizedBox(height: 8),
               DropdownButtonFormField<String?>(
                 value: _language,
@@ -417,7 +416,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                       EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
                 items: [
-                  for (final (value, label) in _languages)
+                  for (final (value, label) in buildCardLanguages(context))
                     DropdownMenuItem(value: value, child: Text(label)),
                 ],
                 onChanged: (v) => setState(() => _language = v),
@@ -428,7 +427,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               // Foil
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('✨ Foil'),
+                title: Text('✨ ${context.l10n.labelFoil}'),
                 value: _isFoil,
                 onChanged: (v) => setState(() => _isFoil = v),
               ),
@@ -437,15 +436,15 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               if (_deckId != null)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('📋 Sideboard'),
-                  subtitle: const Text('Marcar como carta de sideboard'),
+                  title: Text('📋 ${context.l10n.labelSideboard}'),
+                  subtitle: Text(context.l10n.hintMarkAsSideboard),
                   value: _isSideboard,
                   onChanged: (v) => setState(() => _isSideboard = v),
                 ),
 
               // Location
               if (locations.isNotEmpty) ...[
-                const _FormLabel(label: 'Ubicación'),
+                _FormLabel(label: context.l10n.labelLocation),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String?>(
                   value: _locationId,
@@ -455,8 +454,8 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                         EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                   items: [
-                    const DropdownMenuItem(
-                        value: null, child: Text('Sin ubicación')),
+                    DropdownMenuItem(
+                        value: null, child: Text(context.l10n.labelNoLocation)),
                     for (final loc in locations)
                       DropdownMenuItem(value: loc.id, child: Text(loc.name)),
                   ],
@@ -469,7 +468,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
               // Deck
               if (decks.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                const _FormLabel(label: 'Mazo'),
+                _FormLabel(label: context.l10n.labelDeck),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String?>(
                   value: _deckId,
@@ -479,7 +478,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                         EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Sin mazo')),
+                    DropdownMenuItem(value: null, child: Text(context.l10n.labelNoDeck)),
                     for (final deck in decks)
                       DropdownMenuItem(value: deck.id, child: Text(deck.name)),
                   ],
@@ -505,7 +504,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Guardar'),
+                      : Text(context.l10n.actionSave),
                 ),
               ),
             ],
@@ -544,7 +543,7 @@ class _VersionSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Versión', style: Theme.of(context).textTheme.labelLarge),
+        Text(context.l10n.labelVersion, style: Theme.of(context).textTheme.labelLarge),
         const SizedBox(height: 8),
         SizedBox(
           height: 120,
@@ -636,7 +635,7 @@ class _VersionSelector extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
-            'Mantener presionado para ver imagen',
+            context.l10n.hintLongPressToViewImage,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),

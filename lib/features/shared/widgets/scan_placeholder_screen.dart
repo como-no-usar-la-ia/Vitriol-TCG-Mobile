@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/extensions/context_extensions.dart';
 import 'app_drawer.dart';
 
 class ScanPlaceholderScreen extends StatelessWidget {
@@ -7,7 +8,7 @@ class ScanPlaceholderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Destilación')),
+      appBar: AppBar(title: Text(context.l10n.scanTitleDestilacion)),
       drawer: const AppDrawer(),
       body: Center(
         child: Column(
@@ -20,12 +21,12 @@ class ScanPlaceholderScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Próximamente',
+              context.l10n.scanComingSoonTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              'El escaneo de cartas estará disponible\nen la próxima actualización',
+              context.l10n.scanComingSoonSubtitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,

@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../models/deck_card.dart';
 import '../../../providers/deck_provider.dart';
 import '../../../providers/search_provider.dart';
 import '../../shared/widgets/error_snackbar.dart';
 
 const _basicLands = [
-  ('Plains', 'Llanura', '🏔️'),
-  ('Island', 'Isla', '🌊'),
-  ('Swamp', 'Pantano', '🌿'),
-  ('Mountain', 'Montaña', '🌋'),
-  ('Forest', 'Bosque', '🌲'),
+  ('Plains', '🏔️'),
+  ('Island', '🌊'),
+  ('Swamp', '🌿'),
+  ('Mountain', '🌋'),
+  ('Forest', '🌲'),
 ];
+
+String _landLabel(BuildContext context, String englishName) {
+  return switch (englishName) {
+    'Plains' => context.l10n.labelLandPlains,
+    'Island' => context.l10n.labelLandIsland,
+    'Swamp' => context.l10n.labelLandSwamp,
+    'Mountain' => context.l10n.labelLandMountain,
+    'Forest' => context.l10n.labelLandForest,
+    _ => englishName,
+  };
+}
 
 class BasicLandsSheet extends ConsumerStatefulWidget {
   final String deckId;
@@ -95,11 +107,11 @@ class _BasicLandsSheetState extends ConsumerState<BasicLandsSheet> {
     Navigator.of(context).pop();
 
     if (errors.isEmpty) {
-      showSuccessSnackBar(context, '✓ $added tierras agregadas al mazo');
+      showSuccessSnackBar(context, context.l10n.msgLandsAdded(added));
     } else {
       showErrorSnackBar(
         context,
-        Exception('Agregadas $added tierras. Errores: ${errors.join(', ')}'),
+        Exception(context.l10n.msgLandsAddedWithErrors(added, errors.join(', '))),
       );
     }
   }
@@ -118,12 +130,12 @@ class _BasicLandsSheetState extends ConsumerState<BasicLandsSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Agregar tierras básicas',
+            context.l10n.actionAddBasicLands,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 4),
           Text(
-            'Usá +/- para agregar más. Para elegir el arte, escaneá la carta.',
+            context.l10n.hintBasicLandsUsage,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -134,8 +146,8 @@ class _BasicLandsSheetState extends ConsumerState<BasicLandsSheet> {
           else ...[
             for (var i = 0; i < _basicLands.length; i++) ...[
               LandCounter(
-                emoji: _basicLands[i].$3,
-                name: _basicLands[i].$2,
+                emoji: _basicLands[i].$2,
+                name: _landLabel(context, _basicLands[i].$1),
                 existing: _existing[i],
                 count: _counts[i],
                 onChanged: (v) => setState(() => _counts[i] = v),
@@ -155,8 +167,8 @@ class _BasicLandsSheetState extends ConsumerState<BasicLandsSheet> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(_total == 0
-                      ? 'Elegí cuántas agregar'
-                      : 'Agregar $_total tierras'),
+                      ? context.l10n.hintChooseHowMany
+                      : context.l10n.actionAddNLands(_total)),
             ),
           ),
         ],
@@ -196,7 +208,7 @@ class LandCounter extends StatelessWidget {
                 Text(name, style: Theme.of(context).textTheme.bodyLarge),
                 if (existing > 0)
                   Text(
-                    'En el mazo: $existing',
+                    context.l10n.labelInDeck(existing),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),

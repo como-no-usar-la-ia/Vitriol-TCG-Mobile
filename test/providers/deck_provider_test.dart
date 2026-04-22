@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
 import 'package:mtcg_mobile/models/deck.dart';
 import 'package:mtcg_mobile/models/library.dart';
 import 'package:mtcg_mobile/providers/deck_provider.dart';
@@ -53,7 +52,7 @@ void main() {
   late StubDeckService stubService;
   late DeckNotifier notifier;
 
-  final deck1 = Deck(
+  const deck1 = Deck(
     id: 'd1',
     name: 'Mono Red',
     gameId: 'g1',
@@ -63,7 +62,7 @@ void main() {
     updatedAt: '2026-01-01T00:00:00Z',
   );
 
-  final deck2 = Deck(
+  const deck2 = Deck(
     id: 'd2',
     name: 'UW Control',
     gameId: 'g1',
@@ -73,7 +72,7 @@ void main() {
     updatedAt: '2026-01-01T00:00:00Z',
   );
 
-  final archivedDeck = Deck(
+  const archivedDeck = Deck(
     id: 'd3',
     name: 'Old Deck',
     gameId: 'g1',
@@ -122,7 +121,7 @@ void main() {
       test('calls createDeck and reloads list', () async {
         stubService.stubGetDecks([deck1]);
 
-        final req = CreateDeckRequest(name: 'Mono Red', gameId: 'g1');
+        const req = CreateDeckRequest(name: 'Mono Red', gameId: 'g1');
         await notifier.create(req);
 
         expect(notifier.state.items.length, 1);
@@ -138,7 +137,7 @@ void main() {
         final updatedDeck = deck1.copyWith(name: 'Updated Mono Red');
         stubService.stubUpdate(updatedDeck);
 
-        await notifier.update('d1', UpdateDeckRequest(name: 'Updated Mono Red'));
+        await notifier.update('d1', const UpdateDeckRequest(name: 'Updated Mono Red'));
 
         expect(notifier.state.items.length, 2);
         expect(notifier.state.items.first.name, 'Updated Mono Red');

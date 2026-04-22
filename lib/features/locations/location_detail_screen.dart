@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../models/deck.dart';
 import '../../models/library.dart';
 import '../../providers/deck_provider.dart';
@@ -23,8 +24,8 @@ class LocationDetailScreen extends ConsumerWidget {
 
     if (location == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Contenedor')),
-        body: const Center(child: Text('Contenedor no encontrado')),
+        appBar: AppBar(title: Text(context.l10n.labelContainer)),
+        body: Center(child: Text(context.l10n.locationNotFound)),
       );
     }
 
@@ -34,7 +35,7 @@ class LocationDetailScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            tooltip: 'Editar',
+            tooltip: context.l10n.actionEdit,
             onPressed: () => showModalBottomSheet(
               context: context,
               isScrollControlled: true,
@@ -43,7 +44,7 @@ class LocationDetailScreen extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Eliminar',
+            tooltip: context.l10n.actionDelete,
             onPressed: () => _confirmDelete(context, ref, location),
           ),
         ],
@@ -75,7 +76,7 @@ class LocationDetailScreen extends ConsumerWidget {
                         ),
                         const Spacer(),
                         Text(
-                          '${location.itemCount} cartas',
+                          context.l10n.labelCardCount(location.itemCount),
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],
@@ -101,7 +102,7 @@ class LocationDetailScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'Cartas en este contenedor',
+              context.l10n.locationCardsInContainer,
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
@@ -119,19 +120,19 @@ class LocationDetailScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Eliminar contenedor'),
+        title: Text(context.l10n.locationDeleteTitle),
         content: Text(
-            '¿Eliminar "${location.name}"? Las cartas no serán eliminadas.'),
+            context.l10n.msgDeleteContainerConfirm(location.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(ctx).colorScheme.error),
-            child: const Text('Eliminar'),
+            child: Text(context.l10n.actionDelete),
           ),
         ],
       ),
@@ -202,7 +203,7 @@ class _LocationItemsListState extends ConsumerState<_LocationItemsList> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(_error!),
-            TextButton(onPressed: _loadItems, child: const Text('Reintentar')),
+            TextButton(onPressed: _loadItems, child: Text(context.l10n.actionRetry)),
           ],
         ),
       );
@@ -214,7 +215,7 @@ class _LocationItemsListState extends ConsumerState<_LocationItemsList> {
     if (!hasDecks && !hasItems) {
       return Center(
         child: Text(
-          'No hay cartas ni mazos en este contenedor',
+          context.l10n.locationEmptyContainer,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -230,7 +231,7 @@ class _LocationItemsListState extends ConsumerState<_LocationItemsList> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'El Crisol (${_decks.length})',
+              context.l10n.locationDecksSection(_decks.length),
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -244,7 +245,7 @@ class _LocationItemsListState extends ConsumerState<_LocationItemsList> {
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   title: Text(deck.name),
-                  subtitle: Text('${deck.cardCount} cartas'),
+                  subtitle: Text(context.l10n.labelCardCount(deck.cardCount)),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/decks/${deck.id}'),
                 ),
@@ -256,7 +257,7 @@ class _LocationItemsListState extends ConsumerState<_LocationItemsList> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'Cartas sueltas (${items.length})',
+              context.l10n.locationLooseCardsSection(items.length),
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -266,7 +267,7 @@ class _LocationItemsListState extends ConsumerState<_LocationItemsList> {
                 title: Text(item.cardName),
                 subtitle: Text([
                   if (item.condition != null) item.condition,
-                  if (item.isFoil) 'Foil',
+                  if (item.isFoil) context.l10n.labelFoil,
                 ].join(' · ')),
                 trailing: Text('×${item.quantity}'),
                 onTap: () => context.push('/collection/${item.id}'),

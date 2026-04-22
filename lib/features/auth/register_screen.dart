@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/extensions/context_extensions.dart';
+import '../../core/theme/vitriol_theme.dart';
 import '../../core/validators/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../shared/widgets/error_snackbar.dart';
 import '../shared/widgets/password_checklist.dart';
+import '../shared/widgets/vitriol_symbol.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -57,8 +60,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Cuenta creada. Iniciá sesión.'),
+          SnackBar(
+            content: Text(context.l10n.msgAccountCreated),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -76,29 +79,62 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final passwordTyped = _passwordController.text.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Crear cuenta'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go('/login'),
-        ),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 28),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const SizedBox(height: 40),
+
+                // ── Back ────────────────────────────────────────────────
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    color: VitrioleColors.ash,
+                    onPressed: () => context.go('/login'),
+                    tooltip: context.l10n.actionBack,
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // ── Símbolo alquímico ────────────────────────────────────
+                const Center(child: VitrioleSymbol()),
+                const SizedBox(height: 20),
+
+                // ── Título ───────────────────────────────────────────────
+                Text(
+                  context.l10n.loginTitle,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        letterSpacing: 6,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 8),
+
+                // ── Subtítulo ────────────────────────────────────────────
+                Text(
+                  context.l10n.registerSubtitle,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: VitrioleColors.ash,
+                        letterSpacing: 2,
+                      ),
+                ),
+
+                const SizedBox(height: 36),
+
                 TextFormField(
                   controller: _nameController,
                   textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre (opcional)',
-                    prefixIcon: Icon(Icons.person_outlined),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.labelNameOptional,
+                    prefixIcon: const Icon(Icons.person_outlined),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -106,14 +142,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.labelEmail,
+                    prefixIcon: const Icon(Icons.email_outlined),
                   ),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Email __REDACTADO_AUTH__';
-                    return EmailValidator.isValid(v) ? null : 'Email inválido';
+                    if (v == null || v.isEmpty) return context.l10n.errorEmailRequired;
+                    return EmailValidator.isValid(v) ? null : context.l10n.errorInvalidEmail;
                   },
                 ),
                 const SizedBox(height: 16),
@@ -123,9 +158,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _register(),
                   decoration: InputDecoration(
-                    labelText: 'Contraseña',
+                    labelText: context.l10n.labelPassword,
                     prefixIcon: const Icon(Icons.lock_outlined),
-                    border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       icon: Icon(_obscurePassword
                           ? Icons.visibility_outlined
@@ -135,7 +169,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ),
                   validator: (v) =>
-                      !_passwordValid ? 'La contraseña no cumple los requisitos' : null,
+                      !_passwordValid ? context.l10n.errorPasswordRequirementsNotMet : null,
                 ),
                 if (passwordTyped) ...[
                   const SizedBox(height: 12),
@@ -149,31 +183,35 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _isLoading ? null : _register,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
                   child: _isLoading
                       ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: VitrioleColors.surfaceDeepest,
+                          ),
                         )
-                      : const Text('Crear cuenta'),
+                      : Text(context.l10n.actionCreateAccount),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      '¿Ya tenés cuenta? ',
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      context.l10n.msgAlreadyHaveAccount,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: VitrioleColors.ash,
+                          ),
                     ),
                     TextButton(
                       onPressed: () => context.go('/login'),
-                      child: const Text('Iniciá sesión'),
+                      child: Text(context.l10n.actionLogin),
                     ),
                   ],
                 ),
+
+                const SizedBox(height: 32),
               ],
             ),
           ),

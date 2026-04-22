@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/vitriol_theme.dart';
 import '../../models/game.dart';
 import '../../models/search.dart';
@@ -230,7 +231,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final notifier = ref.read(searchNotifierProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('El Ojo de Vitriol')),
+      appBar: AppBar(title: Text(context.l10n.searchTitle)),
       drawer: const AppDrawer(),
       body: Column(
         children: [
@@ -256,7 +257,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
-          hintText: 'Buscá por nombre, efecto, tipo...',
+          hintText: context.l10n.hintSearchPlaceholder,
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
@@ -278,16 +279,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: SegmentedButton<SearchScope>(
-        segments: const [
+        segments: [
           ButtonSegment(
             value: SearchScope.catalog,
-            label: Text('Catálogo'),
-            icon: Icon(Icons.style_outlined),
+            label: Text(context.l10n.labelCatalog),
+            icon: const Icon(Icons.style_outlined),
           ),
           ButtonSegment(
             value: SearchScope.collection,
-            label: Text('Mi Colección'),
-            icon: Icon(Icons.collections_bookmark_outlined),
+            label: Text(context.l10n.labelMyCollection),
+            icon: const Icon(Icons.collections_bookmark_outlined),
           ),
         ],
         selected: {state.scope},
@@ -307,7 +308,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         itemBuilder: (_, i) {
           if (i == 0) {
             return FilterChip(
-              label: const Text('Todos'),
+              label: Text(context.l10n.labelAll),
               selected: state.gameId == null,
               onSelected: (_) => notifier.setGameFilter(null),
             );
@@ -352,7 +353,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'FILTROS AVANZADOS',
+                context.l10n.searchLabelAdvancedFilters,
                 style: TextStyle(
                   fontFamily: VitrioleFont.display,
                   fontSize: 11,
@@ -453,7 +454,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         return EmptyState(
           variant: EmptyStateVariant.search,
           customMessage: _hasActiveFilters
-              ? 'Ningún resultado coincide con los filtros activos.'
+              ? context.l10n.searchMsgNoFilterMatch
               : null,
         );
       }
@@ -468,8 +469,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         return EmptyState(
           variant: EmptyStateVariant.search,
           customMessage: _hasActiveFilters
-              ? 'Ningún resultado coincide con los filtros activos.'
-              : 'Esta carta no está en tu colección.\nAgregala desde el escaneo.',
+              ? context.l10n.searchMsgNoFilterMatch
+              : context.l10n.searchMsgNotInCollection,
         );
       }
       return ListView.builder(
@@ -528,24 +529,24 @@ class _AdvancedFiltersContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (formats.isNotEmpty) ...[
-            const _FilterSectionLabel('FORMATO'),
+            _FilterSectionLabel(context.l10n.searchLabelFormat),
             const SizedBox(height: 8),
             _buildFormatWrap(),
             const SizedBox(height: 14),
           ],
-          const _FilterSectionLabel('COLOR'),
+          _FilterSectionLabel(context.l10n.searchLabelColor),
           const SizedBox(height: 8),
           _buildColorRow(),
           const SizedBox(height: 14),
-          const _FilterSectionLabel('RAREZA'),
+          _FilterSectionLabel(context.l10n.searchLabelRarity),
           const SizedBox(height: 8),
           _buildRarityRow(),
           const SizedBox(height: 14),
-          const _FilterSectionLabel('TIPO'),
+          _FilterSectionLabel(context.l10n.searchLabelType),
           const SizedBox(height: 8),
           _buildTypeWrap(),
           const SizedBox(height: 14),
-          const _FilterSectionLabel('CMC'),
+          _FilterSectionLabel(context.l10n.searchLabelCmc),
           const SizedBox(height: 8),
           _buildCmcRow(),
           if (hasActiveFilters) ...[
@@ -560,8 +561,8 @@ class _AdvancedFiltersContent extends StatelessWidget {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Limpiar filtros',
-                    style: TextStyle(fontSize: 12)),
+                child: Text(context.l10n.actionClearFilters,
+                    style: const TextStyle(fontSize: 12)),
               ),
             ),
           ],
@@ -778,9 +779,9 @@ class _SourceBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color color, IconData icon, String label) = switch (source) {
-      'hybrid'   => (VitrioleColors.brass, Icons.merge_type, 'Híbrido'),
-      'fulltext' => (VitrioleColors.ash, Icons.text_fields, 'Texto'),
-      'semantic' => (VitrioleColors.vitriolPrimary, Icons.psychology_outlined, 'Semántico'),
+      'hybrid'   => (VitrioleColors.brass, Icons.merge_type, context.l10n.searchLabelSourceHybrid),
+      'fulltext' => (VitrioleColors.ash, Icons.text_fields, context.l10n.searchLabelSourceText),
+      'semantic' => (VitrioleColors.vitriolPrimary, Icons.psychology_outlined, context.l10n.searchLabelSourceSemantic),
       _          => (VitrioleColors.borderBright, Icons.search, source),
     };
 
@@ -962,7 +963,7 @@ class _CollectionResultCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${result.totalQuantity} copias · ${result.totalPrintings} ediciones',
+                          context.l10n.labelCopiesAndEditions(result.totalQuantity, result.totalPrintings),
                           style:
                               Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: Theme.of(context)

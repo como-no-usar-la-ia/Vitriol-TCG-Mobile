@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:mtcg_mobile/core/router/app_router.dart';
 import 'package:mtcg_mobile/providers/auth_provider.dart';
 import 'package:mtcg_mobile/models/auth.dart';
@@ -12,7 +13,12 @@ Widget buildTestApp({
 }) {
   return ProviderScope(
     overrides: overrides,
-    child: MaterialApp(home: home),
+    child: MaterialApp(
+      home: home,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('es'),
+    ),
   );
 }
 
@@ -36,6 +42,9 @@ class TestAppWithRouter extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
       routerConfig: router,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('es'),
     );
   }
 }

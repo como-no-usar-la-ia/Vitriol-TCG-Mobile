@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/extensions/context_extensions.dart';
 import '../../../models/deck.dart';
 import '../../../models/game.dart';
 import '../../../providers/deck_provider.dart';
@@ -98,11 +99,11 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
   Future<void> _save() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      showErrorSnackBar(context, Exception('El nombre es obligatorio'));
+      showErrorSnackBar(context, Exception(context.l10n.errorNameRequired));
       return;
     }
     if (!_isEdit && _selectedGameId == null) {
-      showErrorSnackBar(context, Exception('Seleccioná un juego'));
+      showErrorSnackBar(context, Exception(context.l10n.errorSelectGame));
       return;
     }
     setState(() => _isSaving = true);
@@ -135,7 +136,7 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
         Navigator.of(context).pop();
         showSuccessSnackBar(
           context,
-          _isEdit ? '✓ Mazo actualizado' : '✓ Mazo creado',
+          _isEdit ? context.l10n.msgDeckUpdated : context.l10n.msgDeckCreated,
         );
       }
     } catch (e) {
@@ -163,7 +164,7 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
               Row(
                 children: [
                   Text(
-                    _isEdit ? 'Editar mazo' : 'Nuevo mazo',
+                    _isEdit ? context.l10n.navEditDeck : context.l10n.navNewDeck,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -179,15 +180,15 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
               // Name
               TextField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre *',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.labelDeckName,
+                  border: const OutlineInputBorder(),
                 ),
                 textCapitalization: TextCapitalization.sentences,
               ),
               const SizedBox(height: 16),
               // Game
-              Text('Juego', style: Theme.of(context).textTheme.labelLarge),
+              Text(context.l10n.labelGame, style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: 8),
               if (_isEdit)
                 Container(
@@ -219,7 +220,7 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
                     contentPadding:
                         EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
-                  hint: const Text('Seleccioná un juego'),
+                  hint: Text(context.l10n.hintSelectGame),
                   items: _games
                       .map((g) => DropdownMenuItem(
                             value: g.id,
@@ -238,7 +239,7 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
               const SizedBox(height: 16),
               // Format
               if (_formats.isNotEmpty || _loadingFormats) ...[
-                Text('Formato', style: Theme.of(context).textTheme.labelLarge),
+                Text(context.l10n.labelFormat, style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: 8),
                 if (_loadingFormats)
                   const Center(child: CircularProgressIndicator())
@@ -251,8 +252,8 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
                           EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
                     items: [
-                      const DropdownMenuItem(
-                          value: null, child: Text('Sin formato')),
+                      DropdownMenuItem(
+                          value: null, child: Text(context.l10n.labelNoFormat)),
                       ..._formats.map((f) => DropdownMenuItem(
                             value: f.id,
                             child: Text(f.name),
@@ -266,9 +267,9 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
               // Description
               TextField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Descripción (opcional)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.labelDescriptionOptional,
+                  border: const OutlineInputBorder(),
                 ),
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
@@ -276,7 +277,7 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
               const SizedBox(height: 16),
               // Location
               if (locations.isNotEmpty) ...[
-                Text('Ubicación', style: Theme.of(context).textTheme.labelLarge),
+                Text(context.l10n.labelLocation, style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String?>(
                   value: _selectedLocationId,
@@ -286,8 +287,8 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
                         EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                   items: [
-                    const DropdownMenuItem(
-                        value: null, child: Text('Sin ubicación')),
+                    DropdownMenuItem(
+                        value: null, child: Text(context.l10n.labelNoLocation)),
                     ...locations.map((l) => DropdownMenuItem(
                           value: l.id,
                           child: Text(l.name),
@@ -309,7 +310,7 @@ class _DeckFormSheetState extends ConsumerState<DeckFormSheet> {
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Guardar'),
+                      : Text(context.l10n.actionSave),
                 ),
               ),
             ],

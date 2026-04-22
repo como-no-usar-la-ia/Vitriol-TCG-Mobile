@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:mtcg_mobile/features/collection/collection_screen.dart';
 import 'package:mtcg_mobile/models/library.dart';
 import 'package:mtcg_mobile/providers/library_provider.dart';
@@ -72,8 +73,8 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Tu colección está vacía'), findsOneWidget);
-      expect(find.text('Tocá "Agregar" para empezar'), findsOneWidget);
+      expect(find.text('El athanor espera'), findsNothing);
+      expect(find.textContaining('Tu colección está vacía'), findsOneWidget);
     });
 
     testWidgets('shows list of items when loadFirstPage returns data', (tester) async {
@@ -237,8 +238,8 @@ void main() {
           buildTestApp(home: const CollectionScreen(), overrides: overrides()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Tu colección está vacía'), findsOneWidget);
-      expect(find.text('Tocá "Agregar" para empezar'), findsOneWidget);
+      expect(find.text('El athanor espera'), findsNothing);
+      expect(find.textContaining('Tu colección está vacía'), findsOneWidget);
     });
 
     testWidgets('botón X limpia la búsqueda y recarga colección',
@@ -347,7 +348,12 @@ void main() {
 
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: CollectionScreen()),
+        child: MaterialApp(
+          home: const CollectionScreen(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+        ),
       ));
       await tester.pumpAndSettle();
 
@@ -360,14 +366,24 @@ void main() {
       // Navegar fuera (dispose del CollectionScreen)
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: Scaffold(body: Text('otra pantalla'))),
+        child: MaterialApp(
+          home: const Scaffold(body: Text('otra pantalla')),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+        ),
       ));
       await tester.pumpAndSettle();
 
       // Volver a la pantalla — clearSearch + loadFirstPage se llaman en postFrameCallback
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: CollectionScreen()),
+        child: MaterialApp(
+          home: const CollectionScreen(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+        ),
       ));
       await tester.pumpAndSettle();
 

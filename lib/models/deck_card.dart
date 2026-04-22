@@ -16,6 +16,9 @@ class DeckCard with _$DeckCard {
     @JsonKey(name: 'card_name') required String cardName,
     @JsonKey(name: 'owned_count') required int ownedCount,
     @JsonKey(name: 'proxy_count') required int proxyCount,
+    @JsonKey(name: 'type_line') String? typeLine,
+    @JsonKey(name: 'mana_cost') String? manaCost,
+    double? cmc,
     @JsonKey(name: 'image_uri') String? imageUri,
     @JsonKey(name: 'proxy_image_uri') String? proxyImageUri,
   }) = _DeckCard;

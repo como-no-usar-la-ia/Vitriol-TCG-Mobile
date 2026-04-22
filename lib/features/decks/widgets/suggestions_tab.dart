@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/extensions/context_extensions.dart';
+import '../../../core/theme/vitriol_theme.dart';
 import '../../../models/deck_suggestions.dart';
 import '../../shared/widgets/card_image_viewer.dart';
 
@@ -31,7 +33,7 @@ class SuggestionsTab extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Las sugerencias se cargarán al entrar a esta pestaña',
+              context.l10n.msgSuggestionsLoading,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -46,19 +48,19 @@ class SuggestionsTab extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            const Icon(
               Icons.check_circle_outline,
               size: 64,
-              color: Colors.green.shade400,
+              color: VitrioleColors.vitriolPrimary,
             ),
             const SizedBox(height: 16),
             Text(
-              '¡No hay sugerencias disponibles!',
+              context.l10n.msgNoSuggestions,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              'Tu mazo parece estar bien equilibrado',
+              context.l10n.msgDeckWellBalanced,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -75,12 +77,12 @@ class SuggestionsTab extends StatelessWidget {
           child: Row(
             children: [
               Text(
-                'Cartas sugeridas',
+                context.l10n.labelSuggestedCards,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const Spacer(),
               Text(
-                '${suggestions!.currentCardCount} cartas',
+                context.l10n.labelCardCount(suggestions!.currentCardCount),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -221,20 +223,20 @@ class SuggestionCard extends StatelessWidget {
                         if (suggestion.availableCount > 0)
                           AvailabilityChip(
                             icon: Icons.check_circle,
-                            label: '${suggestion.availableCount} disp.',
-                            color: Colors.green,
+                            label: context.l10n.labelAvailableCount(suggestion.availableCount),
+                            color: VitrioleColors.vitriolPrimary,
                           )
                         else if (suggestion.otherDecks.isNotEmpty)
                           AvailabilityChip(
                             icon: Icons.content_copy,
-                            label: 'En "${suggestion.otherDecks.first.deckName}" (${suggestion.otherDecks.first.quantity})',
-                            color: Colors.orange,
+                            label: context.l10n.labelInOtherDeck(suggestion.otherDecks.first.deckName, suggestion.otherDecks.first.quantity),
+                            color: VitrioleColors.brass,
                           )
                         else if (!suggestion.inCollection)
-                          const AvailabilityChip(
+                          AvailabilityChip(
                             icon: Icons.add_shopping_cart,
-                            label: 'No tenés esta carta',
-                            color: Colors.grey,
+                            label: context.l10n.msgCardNotOwned,
+                            color: VitrioleColors.ash,
                           ),
                       ],
                     ),
