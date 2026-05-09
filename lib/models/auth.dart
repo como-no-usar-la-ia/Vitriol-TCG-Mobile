@@ -37,6 +37,17 @@ class UserResponse with _$UserResponse {
 }
 
 @freezed
+class CollectionTimelinePoint with _$CollectionTimelinePoint {
+  const factory CollectionTimelinePoint({
+    required String month,
+    @JsonKey(name: 'cards_added') required int cardsAdded,
+  }) = _CollectionTimelinePoint;
+
+  factory CollectionTimelinePoint.fromJson(Map<String, dynamic> json) =>
+      _$CollectionTimelinePointFromJson(json);
+}
+
+@freezed
 class UserStatsResponse with _$UserStatsResponse {
   const factory UserStatsResponse({
     @JsonKey(name: 'total_items') required int totalItems,
@@ -44,6 +55,8 @@ class UserStatsResponse with _$UserStatsResponse {
     @JsonKey(name: 'foil_items') @Default(0) int foilItems,
     @JsonKey(name: 'color_breakdown') @Default({}) Map<String, int> colorBreakdown,
     @JsonKey(name: 'type_breakdown') @Default({}) Map<String, int> typeBreakdown,
+    @JsonKey(name: 'set_breakdown') @Default({}) Map<String, int> setBreakdown,
+    @JsonKey(name: 'collection_timeline') @Default([]) List<CollectionTimelinePoint> collectionTimeline,
   }) = _UserStatsResponse;
 
   factory UserStatsResponse.fromJson(Map<String, dynamic> json) =>

@@ -348,11 +348,11 @@ void main() {
 
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          home: const CollectionScreen(),
+        child: const MaterialApp(
+          home: CollectionScreen(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('es'),
+          locale: Locale('es'),
         ),
       ));
       await tester.pumpAndSettle();
@@ -366,11 +366,11 @@ void main() {
       // Navegar fuera (dispose del CollectionScreen)
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          home: const Scaffold(body: Text('otra pantalla')),
+        child: const MaterialApp(
+          home: Scaffold(body: Text('otra pantalla')),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('es'),
+          locale: Locale('es'),
         ),
       ));
       await tester.pumpAndSettle();
@@ -378,11 +378,11 @@ void main() {
       // Volver a la pantalla — clearSearch + loadFirstPage se llaman en postFrameCallback
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          home: const CollectionScreen(),
+        child: const MaterialApp(
+          home: CollectionScreen(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('es'),
+          locale: Locale('es'),
         ),
       ));
       await tester.pumpAndSettle();

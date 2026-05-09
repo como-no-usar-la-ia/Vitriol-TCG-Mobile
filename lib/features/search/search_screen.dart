@@ -6,41 +6,33 @@ import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/vitriol_theme.dart';
 import '../../models/game.dart';
 import '../../models/search.dart';
+import '../../providers/game_provider.dart';
 import '../../providers/search_provider.dart';
 import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/card_image_viewer.dart';
 import '../shared/widgets/empty_state.dart';
 import '../shared/widgets/similarity_badge.dart';
 
-// ── Datos de filtros avanzados ──────────────────────────────────────────────
+// ── Helpers de visualización para filtros ────────────────────────────────────
 
-/// Tuplas: (clave API, etiqueta visual, color semántico)
-const _kColorEntries = <(String, String, Color)>[
-  ('W', 'W', MtgManaColors.white),
-  ('U', 'U', MtgManaColors.blue),
-  ('B', 'B', MtgManaColors.black),
-  ('R', 'R', MtgManaColors.red),
-  ('G', 'G', MtgManaColors.green),
-  ('C', 'C', VitrioleColors.ash),
-];
+Color _colorForCode(String code) => switch (code) {
+      'W' => MtgColorPalette.white,
+      'U' => MtgColorPalette.blue,
+      'B' => MtgColorPalette.black,
+      'R' => MtgColorPalette.red,
+      'G' => MtgColorPalette.green,
+      _ => VitrioleColors.ash,
+    };
 
-const _kRarityEntries = <(String, String, Color)>[
-  ('common',   'C', VitrioleColors.ash),
-  ('uncommon', 'U', VitrioleColors.vitriolPrimary),
-  ('rare',     'R', VitrioleColors.brass),
-  ('mythic',   'M', VitrioleColors.rustWarning),
-];
+Color _colorForRarity(String rarity) => switch (rarity) {
+      'uncommon' => VitrioleColors.vitriolPrimary,
+      'rare' => VitrioleColors.brass,
+      'mythic' || 'legendary' => VitrioleColors.rustWarning,
+      _ => VitrioleColors.ash,
+    };
 
-/// Tuplas: (etiqueta en español, keyword en typeLine de API)
-const _kTypeEntries = <(String, String)>[
-  ('Criatura',      'Creature'),
-  ('Instant',       'Instant'),
-  ('Conjuro',       'Sorcery'),
-  ('Encantamiento', 'Enchantment'),
-  ('Artefacto',     'Artifact'),
-  ('Tierra',        'Land'),
-  ('Planeswalker',  'Planeswalker'),
-];
+String _capitalizeFirst(String s) =>
+    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 // ── Cálculo de CMC desde manaCost ────────────────────────────────────────────
 
@@ -158,6 +150,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       _selectedCmcs.clear();
     });
     ref.read(searchNotifierProvider.notifier).setFormatFilter(null);
+  }
+
+  void _changeGame(String? newGameId) {
+    setState(() {
+      _selectedColors.clear();
+      _selectedRarities.clear();
+      _selectedTypes.clear();
+      _selectedCmcs.clear();
+    });
+    ref.read(searchNotifierProvider.notifier).setGameFilter(newGameId);
   }
 
   // ── Filtrado local sobre resultados ──────────────────────────────────────
@@ -310,15 +312,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             return FilterChip(
               label: Text(context.l10n.labelAll),
               selected: state.gameId == null,
-              onSelected: (_) => notifier.setGameFilter(null),
+              onSelected: (_) => _changeGame(null),
             );
           }
           final game = state.games[i - 1];
           return FilterChip(
             label: Text(game.name),
             selected: state.gameId == game.id,
-            onSelected: (_) => notifier.setGameFilter(
-                state.gameId == game.id ? null : game.id),
+            onSelected: (_) =>
+                _changeGame(state.gameId == game.id ? null : game.id),
           );
         },
       ),
@@ -408,6 +410,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         curve: Curves.easeOut,
         child: _filtersExpanded
             ? _AdvancedFiltersContent(
+                gameId: state.gameId,
                 selectedColors: _selectedColors,
                 selectedRarities: _selectedRarities,
                 selectedTypes: _selectedTypes,
@@ -484,7 +487,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
 // ── _AdvancedFiltersContent ───────────────────────────────────────────────────
 
-class _AdvancedFiltersContent extends StatelessWidget {
+class _AdvancedFiltersContent extends ConsumerWidget {
+  final String? gameId;
   final Set<String> selectedColors;
   final Set<String> selectedRarities;
   final Set<String> selectedTypes;
@@ -500,6 +504,7 @@ class _AdvancedFiltersContent extends StatelessWidget {
   final VoidCallback onClearFilters;
 
   const _AdvancedFiltersContent({
+    required this.gameId,
     required this.selectedColors,
     required this.selectedRarities,
     required this.selectedTypes,
@@ -516,7 +521,13 @@ class _AdvancedFiltersContent extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Cargar config del juego seleccionado (null = todos los juegos)
+    final asyncConfig =
+        gameId != null ? ref.watch(gameConfigProvider(gameId!)) : null;
+    final config = asyncConfig?.valueOrNull;
+    final isLoadingConfig = asyncConfig?.isLoading ?? false;
+
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
@@ -534,23 +545,39 @@ class _AdvancedFiltersContent extends StatelessWidget {
             _buildFormatWrap(),
             const SizedBox(height: 14),
           ],
-          _FilterSectionLabel(context.l10n.searchLabelColor),
-          const SizedBox(height: 8),
-          _buildColorRow(),
-          const SizedBox(height: 14),
-          _FilterSectionLabel(context.l10n.searchLabelRarity),
-          const SizedBox(height: 8),
-          _buildRarityRow(),
-          const SizedBox(height: 14),
-          _FilterSectionLabel(context.l10n.searchLabelType),
-          const SizedBox(height: 8),
-          _buildTypeWrap(),
-          const SizedBox(height: 14),
-          _FilterSectionLabel(context.l10n.searchLabelCmc),
-          const SizedBox(height: 8),
-          _buildCmcRow(),
+          if (gameId != null && isLoadingConfig)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: LinearProgressIndicator(),
+            ),
+          if (config != null) ...[
+            if (config.colors.isNotEmpty || config.hasManaColor) ...[
+              _FilterSectionLabel(context.l10n.searchLabelColor),
+              const SizedBox(height: 8),
+              _buildColorRow(config),
+              const SizedBox(height: 14),
+            ],
+            if (config.rarities.isNotEmpty) ...[
+              _FilterSectionLabel(context.l10n.searchLabelRarity),
+              const SizedBox(height: 8),
+              _buildRarityRow(config.rarities),
+              const SizedBox(height: 14),
+            ],
+            if (config.cardTypes.isNotEmpty) ...[
+              _FilterSectionLabel(context.l10n.searchLabelType),
+              const SizedBox(height: 8),
+              _buildTypeWrap(config.cardTypes),
+              const SizedBox(height: 14),
+            ],
+            if (config.hasManaColor) ...[
+              _FilterSectionLabel(context.l10n.searchLabelCmc),
+              const SizedBox(height: 8),
+              _buildCmcRow(),
+              const SizedBox(height: 14),
+            ],
+          ],
           if (hasActiveFilters) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
@@ -587,52 +614,50 @@ class _AdvancedFiltersContent extends StatelessWidget {
     );
   }
 
-  Widget _buildColorRow() {
+  Widget _buildColorRow(GameConfig config) {
+    final codes = [...config.colors, if (config.hasManaColor) 'C'];
     return Row(
-      children: _kColorEntries.map((entry) {
-        final (key, label, color) = entry;
+      children: codes.map((code) {
         return Padding(
           padding: const EdgeInsets.only(right: 8),
           child: _ColorPill(
-            code: label,
-            color: color,
-            selected: selectedColors.contains(key),
-            onTap: () => onToggleColor(key),
+            code: code,
+            color: _colorForCode(code),
+            selected: selectedColors.contains(code),
+            onTap: () => onToggleColor(code),
           ),
         );
       }).toList(),
     );
   }
 
-  Widget _buildRarityRow() {
+  Widget _buildRarityRow(List<String> rarities) {
     return Row(
-      children: _kRarityEntries.map((entry) {
-        final (key, label, color) = entry;
+      children: rarities.map((r) {
         return Padding(
           padding: const EdgeInsets.only(right: 8),
           child: _FilterPill(
-            label: label,
-            color: color,
-            selected: selectedRarities.contains(key),
+            label: r[0].toUpperCase(),
+            color: _colorForRarity(r),
+            selected: selectedRarities.contains(r),
             monospace: true,
-            onTap: () => onToggleRarity(key),
+            onTap: () => onToggleRarity(r),
           ),
         );
       }).toList(),
     );
   }
 
-  Widget _buildTypeWrap() {
+  Widget _buildTypeWrap(List<String> types) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: _kTypeEntries.map((entry) {
-        final (label, englishKey) = entry;
+      children: types.map((t) {
         return _FilterPill(
-          label: label,
+          label: _capitalizeFirst(t),
           color: VitrioleColors.vitriolPrimary,
-          selected: selectedTypes.contains(englishKey),
-          onTap: () => onToggleType(englishKey),
+          selected: selectedTypes.contains(t),
+          onTap: () => onToggleType(t),
         );
       }).toList(),
     );

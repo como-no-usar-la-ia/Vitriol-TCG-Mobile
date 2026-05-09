@@ -17,7 +17,7 @@ void showErrorSnackBar(BuildContext context, Object error) {
 void showSuccessSnackBar(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(message),
+      content: Text('✓ $message'),
       backgroundColor: VitrioleColors.vitriolDim,
       behavior: SnackBarBehavior.floating,
     ),

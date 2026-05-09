@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/vitriol_theme.dart';
 
-/// Rareza de carta MTG.
-enum MtgRarity { common, uncommon, rare, mythic }
+/// Rareza canónica de carta (compatible con cualquier juego del catálogo).
+enum CardRarity { common, uncommon, rare, mythic }
 
 /// Badge de rareza: C / U / R / M con color semántico Vitriol.
 class RarityBadge extends StatelessWidget {
-  final MtgRarity rarity;
+  final CardRarity rarity;
   final bool compact;
 
   const RarityBadge({
@@ -18,26 +18,26 @@ class RarityBadge extends StatelessWidget {
   /// Construye el badge desde el string que devuelve la API ("common", "rare", etc).
   factory RarityBadge.fromString(String value, {bool compact = false}) {
     final r = switch (value.toLowerCase()) {
-      'uncommon' => MtgRarity.uncommon,
-      'rare' => MtgRarity.rare,
-      'mythic' || 'mythic rare' => MtgRarity.mythic,
-      _ => MtgRarity.common,
+      'uncommon' => CardRarity.uncommon,
+      'rare' => CardRarity.rare,
+      'mythic' || 'mythic rare' => CardRarity.mythic,
+      _ => CardRarity.common,
     };
     return RarityBadge(rarity: r, compact: compact);
   }
 
   String get _label => switch (rarity) {
-        MtgRarity.common => 'C',
-        MtgRarity.uncommon => 'U',
-        MtgRarity.rare => 'R',
-        MtgRarity.mythic => 'M',
+        CardRarity.common => 'C',
+        CardRarity.uncommon => 'U',
+        CardRarity.rare => 'R',
+        CardRarity.mythic => 'M',
       };
 
   Color get _color => switch (rarity) {
-        MtgRarity.common => VitrioleColors.ash,
-        MtgRarity.uncommon => VitrioleColors.vitriolPrimary,
-        MtgRarity.rare => VitrioleColors.brass,
-        MtgRarity.mythic => VitrioleColors.rustWarning,
+        CardRarity.common => VitrioleColors.ash,
+        CardRarity.uncommon => VitrioleColors.vitriolPrimary,
+        CardRarity.rare => VitrioleColors.brass,
+        CardRarity.mythic => VitrioleColors.rustWarning,
       };
 
   @override

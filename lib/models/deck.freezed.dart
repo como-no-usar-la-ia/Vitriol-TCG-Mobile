@@ -24,6 +24,8 @@ mixin _$Deck {
   String get name => throw _privateConstructorUsedError;
   @JsonKey(name: 'game_id')
   String get gameId => throw _privateConstructorUsedError;
+  @JsonKey(name: 'game_code')
+  String? get gameCode => throw _privateConstructorUsedError;
   @JsonKey(name: 'card_count')
   int get cardCount => throw _privateConstructorUsedError;
   @JsonKey(name: 'is_archived')
@@ -58,6 +60,7 @@ abstract class $DeckCopyWith<$Res> {
       {String id,
       String name,
       @JsonKey(name: 'game_id') String gameId,
+      @JsonKey(name: 'game_code') String? gameCode,
       @JsonKey(name: 'card_count') int cardCount,
       @JsonKey(name: 'is_archived') bool isArchived,
       @JsonKey(name: 'created_at') String createdAt,
@@ -86,6 +89,7 @@ class _$DeckCopyWithImpl<$Res, $Val extends Deck>
     Object? id = null,
     Object? name = null,
     Object? gameId = null,
+    Object? gameCode = freezed,
     Object? cardCount = null,
     Object? isArchived = null,
     Object? createdAt = null,
@@ -108,6 +112,10 @@ class _$DeckCopyWithImpl<$Res, $Val extends Deck>
           ? _value.gameId
           : gameId // ignore: cast_nullable_to_non_nullable
               as String,
+      gameCode: freezed == gameCode
+          ? _value.gameCode
+          : gameCode // ignore: cast_nullable_to_non_nullable
+              as String?,
       cardCount: null == cardCount
           ? _value.cardCount
           : cardCount // ignore: cast_nullable_to_non_nullable
@@ -155,6 +163,7 @@ abstract class _$$DeckImplCopyWith<$Res> implements $DeckCopyWith<$Res> {
       {String id,
       String name,
       @JsonKey(name: 'game_id') String gameId,
+      @JsonKey(name: 'game_code') String? gameCode,
       @JsonKey(name: 'card_count') int cardCount,
       @JsonKey(name: 'is_archived') bool isArchived,
       @JsonKey(name: 'created_at') String createdAt,
@@ -180,6 +189,7 @@ class __$$DeckImplCopyWithImpl<$Res>
     Object? id = null,
     Object? name = null,
     Object? gameId = null,
+    Object? gameCode = freezed,
     Object? cardCount = null,
     Object? isArchived = null,
     Object? createdAt = null,
@@ -202,6 +212,10 @@ class __$$DeckImplCopyWithImpl<$Res>
           ? _value.gameId
           : gameId // ignore: cast_nullable_to_non_nullable
               as String,
+      gameCode: freezed == gameCode
+          ? _value.gameCode
+          : gameCode // ignore: cast_nullable_to_non_nullable
+              as String?,
       cardCount: null == cardCount
           ? _value.cardCount
           : cardCount // ignore: cast_nullable_to_non_nullable
@@ -245,6 +259,7 @@ class _$DeckImpl implements _Deck {
       {required this.id,
       required this.name,
       @JsonKey(name: 'game_id') required this.gameId,
+      @JsonKey(name: 'game_code') this.gameCode,
       @JsonKey(name: 'card_count') required this.cardCount,
       @JsonKey(name: 'is_archived') required this.isArchived,
       @JsonKey(name: 'created_at') required this.createdAt,
@@ -264,6 +279,9 @@ class _$DeckImpl implements _Deck {
   @override
   @JsonKey(name: 'game_id')
   final String gameId;
+  @override
+  @JsonKey(name: 'game_code')
+  final String? gameCode;
   @override
   @JsonKey(name: 'card_count')
   final int cardCount;
@@ -290,7 +308,7 @@ class _$DeckImpl implements _Deck {
 
   @override
   String toString() {
-    return 'Deck(id: $id, name: $name, gameId: $gameId, cardCount: $cardCount, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, formatId: $formatId, description: $description, locationId: $locationId, commanderId: $commanderId)';
+    return 'Deck(id: $id, name: $name, gameId: $gameId, gameCode: $gameCode, cardCount: $cardCount, isArchived: $isArchived, createdAt: $createdAt, updatedAt: $updatedAt, formatId: $formatId, description: $description, locationId: $locationId, commanderId: $commanderId)';
   }
 
   @override
@@ -301,6 +319,8 @@ class _$DeckImpl implements _Deck {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.gameId, gameId) || other.gameId == gameId) &&
+            (identical(other.gameCode, gameCode) ||
+                other.gameCode == gameCode) &&
             (identical(other.cardCount, cardCount) ||
                 other.cardCount == cardCount) &&
             (identical(other.isArchived, isArchived) ||
@@ -326,6 +346,7 @@ class _$DeckImpl implements _Deck {
       id,
       name,
       gameId,
+      gameCode,
       cardCount,
       isArchived,
       createdAt,
@@ -356,6 +377,7 @@ abstract class _Deck implements Deck {
       {required final String id,
       required final String name,
       @JsonKey(name: 'game_id') required final String gameId,
+      @JsonKey(name: 'game_code') final String? gameCode,
       @JsonKey(name: 'card_count') required final int cardCount,
       @JsonKey(name: 'is_archived') required final bool isArchived,
       @JsonKey(name: 'created_at') required final String createdAt,
@@ -374,6 +396,9 @@ abstract class _Deck implements Deck {
   @override
   @JsonKey(name: 'game_id')
   String get gameId;
+  @override
+  @JsonKey(name: 'game_code')
+  String? get gameCode;
   @override
   @JsonKey(name: 'card_count')
   int get cardCount;

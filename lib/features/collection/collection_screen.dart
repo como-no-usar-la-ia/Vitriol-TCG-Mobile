@@ -193,7 +193,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Vitriol TCG'),
+            Text(context.l10n.appTitle),
             if (libraryState.total > 0)
               Text(
                 context.l10n.labelCardCount(libraryState.total),

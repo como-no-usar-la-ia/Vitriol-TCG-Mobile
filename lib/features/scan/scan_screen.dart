@@ -8,6 +8,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/vitriol_theme.dart';
+import '../../models/game.dart';
+import '../../providers/game_provider.dart';
 import '../../providers/scan_provider.dart';
 import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/error_snackbar.dart';
@@ -31,12 +33,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   bool _permissionDenied = false;
   bool _isCapturing = false;
   FlashMode _flashMode = FlashMode.off;
-
-  static const _games = [
-    (null, null),      // labelGameAll
-    ('mtg', 'MTG'),
-    ('lairen', 'Lairen'),
-  ];
 
   @override
   void initState() {
@@ -289,6 +285,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     final scanState = ref.watch(scanNotifierProvider);
     final selectedGame = scanState.selectedGame;
     final notifier = ref.read(scanNotifierProvider.notifier);
+    final games = ref.watch(gamesListProvider).valueOrNull ?? const <Game>[];
 
     return Scaffold(
       appBar: AppBar(
@@ -300,17 +297,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
             initialValue: selectedGame,
             onSelected: notifier.setGame,
             itemBuilder: (_) => [
-              for (final (code, _) in _games)
+              PopupMenuItem(
+                value: null,
+                child: Row(
+                  children: [
+                    if (selectedGame == null)
+                      const Icon(Icons.check, size: 16)
+                    else
+                      const SizedBox(width: 16),
+                    const SizedBox(width: 8),
+                    Text(context.l10n.labelGameAll),
+                  ],
+                ),
+              ),
+              for (final game in games)
                 PopupMenuItem(
-                  value: code,
+                  value: game.code,
                   child: Row(
                     children: [
-                      if (selectedGame == code)
+                      if (selectedGame == game.code)
                         const Icon(Icons.check, size: 16)
                       else
                         const SizedBox(width: 16),
                       const SizedBox(width: 8),
-                      Text(_gameLabel(context, code)),
+                      Text(_gameLabel(context, game.code)),
                     ],
                   ),
                 ),
@@ -320,13 +330,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
               child: Row(
                 children: [
                   Text(
-                    _gameLabel(
-                      context,
-                      _games
-                          .firstWhere((g) => g.$1 == selectedGame,
-                              orElse: () => _games.first)
-                          .$1,
-                    ),
+                    _gameLabel(context, selectedGame),
                     style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                   const Icon(Icons.arrow_drop_down),

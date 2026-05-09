@@ -6,7 +6,9 @@ import '../../../core/theme/vitriol_theme.dart';
 import '../../../models/deck.dart';
 import '../../../models/deck_card.dart';
 import '../../../models/search.dart';
+import '../../../models/game.dart';
 import '../../../providers/deck_provider.dart';
+import '../../../providers/game_provider.dart';
 import '../../../providers/search_provider.dart';
 import '../../shared/widgets/error_snackbar.dart';
 
@@ -49,7 +51,7 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
   final Set<String> _selectedColors = {};
   final Set<String> _selectedTypes = {};
 
-  static const _colors = ['W', 'U', 'B', 'R', 'G', 'C'];
+  // Lookups solo para colores estándar MTG; fallback para códigos desconocidos
   static const _colorSymbols = {
     'W': '☀',
     'U': '💧',
@@ -76,16 +78,8 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
     'C': VitrioleColors.ash,
   };
 
-  static const _types = ['Criatura', 'Instant', 'Sorcery', 'Encantamiento', 'Artefacto', 'Tierra', 'Planeswalker'];
-
-  String _typeLabel(BuildContext context, String t) => switch (t) {
-    'Criatura' => context.l10n.labelTypeCreature,
-    'Encantamiento' => context.l10n.labelTypeEnchantment,
-    'Artefacto' => context.l10n.labelTypeArtifact,
-    'Tierra' => context.l10n.labelTypeLand,
-    'Planeswalker' => context.l10n.labelTypePlaneswalker,
-    _ => t, // Instant, Sorcery se mantienen como términos MTG
-  };
+  static String _capitalizeFirst(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
   @override
   void initState() {
@@ -217,6 +211,8 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final config =
+        ref.watch(gameConfigProvider(widget.deck.gameId)).valueOrNull;
     return Container(
       decoration: const BoxDecoration(
         color: VitrioleColors.surfaceElevated,
@@ -227,7 +223,8 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
       child: Column(
         children: [
           _buildSearchBar(context),
-          if (widget.isExpanded) Expanded(child: _buildExpandedContent(context)),
+          if (widget.isExpanded)
+            Expanded(child: _buildExpandedContent(context, config)),
         ],
       ),
     );
@@ -286,15 +283,15 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
     );
   }
 
-  Widget _buildExpandedContent(BuildContext context) {
+  Widget _buildExpandedContent(BuildContext context, GameConfig? config) {
+    final hasColors = config != null &&
+        (config.colors.isNotEmpty || config.hasManaColor);
+    final hasTypes = config != null && config.cardTypes.isNotEmpty;
     return Column(
       children: [
-        // Filtros de color
-        _buildColorFilters(context),
-        // Filtros de tipo
-        _buildTypeFilters(context),
+        if (hasColors) _buildColorFilters(context, config),
+        if (hasTypes) _buildTypeFilters(context, config),
         const Divider(height: 1, color: VitrioleColors.borderDim),
-        // Resultados
         Expanded(
           child: _selectedName != null
               ? _buildVersionsList(context)
@@ -304,28 +301,27 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
     );
   }
 
-  Widget _buildColorFilters(BuildContext context) {
+  Widget _buildColorFilters(BuildContext context, GameConfig config) {
+    final colors = [...config.colors, if (config.hasManaColor) 'C'];
     return SizedBox(
       height: 36,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        itemCount: _colors.length,
+        itemCount: colors.length,
         separatorBuilder: (_, __) => const SizedBox(width: 6),
         itemBuilder: (_, i) {
-          final c = _colors[i];
+          final c = colors[i];
           final selected = _selectedColors.contains(c);
-          final accent = _colorAccents[c]!;
+          final accent = _colorAccents[c] ?? VitrioleColors.ash;
           return GestureDetector(
             onTap: () => _toggleColor(c),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
               decoration: BoxDecoration(
                 color: selected ? accent.withAlpha(40) : null,
-                borderRadius:
-                    BorderRadius.circular(VitrioleRadius.chip),
+                borderRadius: BorderRadius.circular(VitrioleRadius.chip),
                 border: Border.all(
                   color: selected ? accent : VitrioleColors.borderDim,
                   width: selected ? 1.5 : 1,
@@ -335,7 +331,7 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    _colorSymbols[c]!,
+                    _colorSymbols[c] ?? c,
                     style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(width: 4),
@@ -344,9 +340,8 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
                     style: TextStyle(
                       fontSize: 11,
                       color: selected ? accent : VitrioleColors.textSecondary,
-                      fontWeight: selected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
+                      fontWeight:
+                          selected ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
                 ],
@@ -358,16 +353,16 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
     );
   }
 
-  Widget _buildTypeFilters(BuildContext context) {
+  Widget _buildTypeFilters(BuildContext context, GameConfig config) {
     return SizedBox(
       height: 32,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-        itemCount: _types.length,
+        itemCount: config.cardTypes.length,
         separatorBuilder: (_, __) => const SizedBox(width: 6),
         itemBuilder: (_, i) {
-          final t = _types[i];
+          final t = config.cardTypes[i];
           final selected = _selectedTypes.contains(t);
           return GestureDetector(
             onTap: () => _toggleType(t),
@@ -386,7 +381,7 @@ class _DeckSearchPanelState extends ConsumerState<DeckSearchPanel> {
                 ),
               ),
               child: Text(
-                _typeLabel(context, t),
+                _capitalizeFirst(t),
                 style: TextStyle(
                   fontSize: 11,
                   color: selected

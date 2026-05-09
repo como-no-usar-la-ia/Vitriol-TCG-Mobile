@@ -54,7 +54,6 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
   String? _deckId;
   bool _isSaving = false;
 
-  static const _conditions = cardConditions;
 
   @override
   void initState() {
@@ -397,7 +396,7 @@ class _ItemFormSheetState extends ConsumerState<ItemFormSheet> {
                       EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
                 items: [
-                  for (final (value, label) in _conditions)
+                  for (final (value, label) in buildCardConditions(context))
                     DropdownMenuItem(value: value, child: Text(label)),
                 ],
                 onChanged: (v) => setState(() => _condition = v),

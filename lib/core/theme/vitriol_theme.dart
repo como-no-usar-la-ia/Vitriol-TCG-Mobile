@@ -30,10 +30,10 @@ abstract final class VitrioleColors {
 }
 
 // ============================================================================
-// Colores de maná MTG (representación canónica para filtros y badges)
+// Colores de maná (representación canónica para filtros y badges)
 // ============================================================================
 
-abstract final class MtgManaColors {
+abstract final class MtgColorPalette {
   static const Color white   = Color(0xFFE8D5A0);
   static const Color blue    = Color(0xFF4A9FE8);
   static const Color black   = Color(0xFFB0A8C8);

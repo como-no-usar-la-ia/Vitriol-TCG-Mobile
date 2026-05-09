@@ -33,21 +33,13 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
   DeckAnalysis? _analysis;
   DeckValidation? _validation;
   DeckSuggestions? _suggestions;
-  String _selectedFormat = 'standard';
+  String _selectedFormat = '';
   bool _isLoading = true;
   bool _isValidating = false;
   bool _isLoadingSuggestions = false;
   String? _error;
 
-  final List<String> _formats = [
-    'standard',
-    'modern',
-    'legacy',
-    'vintage',
-    'commander',
-    'pioneer',
-    'pauper'
-  ];
+  List<String> _formats = [];
 
   @override
   void initState() {
@@ -79,18 +71,22 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
     });
 
     try {
-      if (widget.deckFormatId != null && widget.deckGameId != null) {
+      if (widget.deckGameId != null) {
         try {
-          final formats = await ref
+          final gameFormats = await ref
               .read(gameNotifierProvider)
               .loadFormats(widget.deckGameId!);
-          final matched =
-              formats.where((f) => f.id == widget.deckFormatId).firstOrNull;
-          if (matched != null && _formats.contains(matched.code)) {
-            _selectedFormat = matched.code;
+          final formatCodes = gameFormats.map((f) => f.code).toList();
+          String selected = formatCodes.isNotEmpty ? formatCodes.first : '';
+          if (widget.deckFormatId != null) {
+            final matched = gameFormats
+                .where((f) => f.id == widget.deckFormatId)
+                .firstOrNull;
+            if (matched != null) selected = matched.code;
           }
+          if (mounted) setState(() { _formats = formatCodes; _selectedFormat = selected; });
         } catch (e) {
-          debugPrint('[DeckAnalysis] Error resolviendo formato: $e');
+          debugPrint('[DeckAnalysis] Error cargando formatos: $e');
         }
       }
 
@@ -113,6 +109,7 @@ class _DeckAnalysisScreenState extends ConsumerState<DeckAnalysisScreen>
   }
 
   Future<void> _validateDeck() async {
+    if (_selectedFormat.isEmpty) return;
     setState(() => _isValidating = true);
     try {
       final validation = await ref

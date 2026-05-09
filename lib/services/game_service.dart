@@ -35,6 +35,19 @@ class GameService {
       throw parseDioError(e);
     }
   }
+
+  Future<GameConfig> getGameConfig(String gameId) async {
+    try {
+      final response =
+          await _dio.get<Map<String, dynamic>>('/games/$gameId/config');
+      final data = response.data ??
+          (throw const ApiError(
+              message: 'Respuesta vacía del servidor', statusCode: 0));
+      return GameConfig.fromJson(data);
+    } on DioException catch (e) {
+      throw parseDioError(e);
+    }
+  }
 }
 
 final gameServiceProvider = Provider<GameService>((ref) {

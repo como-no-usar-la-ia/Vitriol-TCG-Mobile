@@ -77,7 +77,7 @@ class _AddCardSheetState extends ConsumerState<AddCardSheet> {
     try {
       final futures = await Future.wait([
         ref.read(searchNotifierProvider.notifier).getCardVersions(name),
-        ref.read(deckNotifierProvider.notifier).getCardLegality('mtg', name),
+        ref.read(deckNotifierProvider.notifier).getCardLegality(widget.deck.gameCode ?? widget.deck.gameId, name),
       ]);
       if (mounted) {
         setState(() {

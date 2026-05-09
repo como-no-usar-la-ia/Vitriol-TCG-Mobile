@@ -631,6 +631,186 @@ abstract class _UserResponse implements UserResponse {
       throw _privateConstructorUsedError;
 }
 
+CollectionTimelinePoint _$CollectionTimelinePointFromJson(
+    Map<String, dynamic> json) {
+  return _CollectionTimelinePoint.fromJson(json);
+}
+
+/// @nodoc
+mixin _$CollectionTimelinePoint {
+  String get month => throw _privateConstructorUsedError;
+  @JsonKey(name: 'cards_added')
+  int get cardsAdded => throw _privateConstructorUsedError;
+
+  /// Serializes this CollectionTimelinePoint to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of CollectionTimelinePoint
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $CollectionTimelinePointCopyWith<CollectionTimelinePoint> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $CollectionTimelinePointCopyWith<$Res> {
+  factory $CollectionTimelinePointCopyWith(CollectionTimelinePoint value,
+          $Res Function(CollectionTimelinePoint) then) =
+      _$CollectionTimelinePointCopyWithImpl<$Res, CollectionTimelinePoint>;
+  @useResult
+  $Res call({String month, @JsonKey(name: 'cards_added') int cardsAdded});
+}
+
+/// @nodoc
+class _$CollectionTimelinePointCopyWithImpl<$Res,
+        $Val extends CollectionTimelinePoint>
+    implements $CollectionTimelinePointCopyWith<$Res> {
+  _$CollectionTimelinePointCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of CollectionTimelinePoint
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? month = null,
+    Object? cardsAdded = null,
+  }) {
+    return _then(_value.copyWith(
+      month: null == month
+          ? _value.month
+          : month // ignore: cast_nullable_to_non_nullable
+              as String,
+      cardsAdded: null == cardsAdded
+          ? _value.cardsAdded
+          : cardsAdded // ignore: cast_nullable_to_non_nullable
+              as int,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$CollectionTimelinePointImplCopyWith<$Res>
+    implements $CollectionTimelinePointCopyWith<$Res> {
+  factory _$$CollectionTimelinePointImplCopyWith(
+          _$CollectionTimelinePointImpl value,
+          $Res Function(_$CollectionTimelinePointImpl) then) =
+      __$$CollectionTimelinePointImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({String month, @JsonKey(name: 'cards_added') int cardsAdded});
+}
+
+/// @nodoc
+class __$$CollectionTimelinePointImplCopyWithImpl<$Res>
+    extends _$CollectionTimelinePointCopyWithImpl<$Res,
+        _$CollectionTimelinePointImpl>
+    implements _$$CollectionTimelinePointImplCopyWith<$Res> {
+  __$$CollectionTimelinePointImplCopyWithImpl(
+      _$CollectionTimelinePointImpl _value,
+      $Res Function(_$CollectionTimelinePointImpl) _then)
+      : super(_value, _then);
+
+  /// Create a copy of CollectionTimelinePoint
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? month = null,
+    Object? cardsAdded = null,
+  }) {
+    return _then(_$CollectionTimelinePointImpl(
+      month: null == month
+          ? _value.month
+          : month // ignore: cast_nullable_to_non_nullable
+              as String,
+      cardsAdded: null == cardsAdded
+          ? _value.cardsAdded
+          : cardsAdded // ignore: cast_nullable_to_non_nullable
+              as int,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$CollectionTimelinePointImpl implements _CollectionTimelinePoint {
+  const _$CollectionTimelinePointImpl(
+      {required this.month,
+      @JsonKey(name: 'cards_added') required this.cardsAdded});
+
+  factory _$CollectionTimelinePointImpl.fromJson(Map<String, dynamic> json) =>
+      _$$CollectionTimelinePointImplFromJson(json);
+
+  @override
+  final String month;
+  @override
+  @JsonKey(name: 'cards_added')
+  final int cardsAdded;
+
+  @override
+  String toString() {
+    return 'CollectionTimelinePoint(month: $month, cardsAdded: $cardsAdded)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$CollectionTimelinePointImpl &&
+            (identical(other.month, month) || other.month == month) &&
+            (identical(other.cardsAdded, cardsAdded) ||
+                other.cardsAdded == cardsAdded));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, month, cardsAdded);
+
+  /// Create a copy of CollectionTimelinePoint
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$CollectionTimelinePointImplCopyWith<_$CollectionTimelinePointImpl>
+      get copyWith => __$$CollectionTimelinePointImplCopyWithImpl<
+          _$CollectionTimelinePointImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$CollectionTimelinePointImplToJson(
+      this,
+    );
+  }
+}
+
+abstract class _CollectionTimelinePoint implements CollectionTimelinePoint {
+  const factory _CollectionTimelinePoint(
+          {required final String month,
+          @JsonKey(name: 'cards_added') required final int cardsAdded}) =
+      _$CollectionTimelinePointImpl;
+
+  factory _CollectionTimelinePoint.fromJson(Map<String, dynamic> json) =
+      _$CollectionTimelinePointImpl.fromJson;
+
+  @override
+  String get month;
+  @override
+  @JsonKey(name: 'cards_added')
+  int get cardsAdded;
+
+  /// Create a copy of CollectionTimelinePoint
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$CollectionTimelinePointImplCopyWith<_$CollectionTimelinePointImpl>
+      get copyWith => throw _privateConstructorUsedError;
+}
+
 UserStatsResponse _$UserStatsResponseFromJson(Map<String, dynamic> json) {
   return _UserStatsResponse.fromJson(json);
 }
@@ -647,6 +827,11 @@ mixin _$UserStatsResponse {
   Map<String, int> get colorBreakdown => throw _privateConstructorUsedError;
   @JsonKey(name: 'type_breakdown')
   Map<String, int> get typeBreakdown => throw _privateConstructorUsedError;
+  @JsonKey(name: 'set_breakdown')
+  Map<String, int> get setBreakdown => throw _privateConstructorUsedError;
+  @JsonKey(name: 'collection_timeline')
+  List<CollectionTimelinePoint> get collectionTimeline =>
+      throw _privateConstructorUsedError;
 
   /// Serializes this UserStatsResponse to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -669,7 +854,10 @@ abstract class $UserStatsResponseCopyWith<$Res> {
       @JsonKey(name: 'total_cards') int totalCards,
       @JsonKey(name: 'foil_items') int foilItems,
       @JsonKey(name: 'color_breakdown') Map<String, int> colorBreakdown,
-      @JsonKey(name: 'type_breakdown') Map<String, int> typeBreakdown});
+      @JsonKey(name: 'type_breakdown') Map<String, int> typeBreakdown,
+      @JsonKey(name: 'set_breakdown') Map<String, int> setBreakdown,
+      @JsonKey(name: 'collection_timeline')
+      List<CollectionTimelinePoint> collectionTimeline});
 }
 
 /// @nodoc
@@ -692,6 +880,8 @@ class _$UserStatsResponseCopyWithImpl<$Res, $Val extends UserStatsResponse>
     Object? foilItems = null,
     Object? colorBreakdown = null,
     Object? typeBreakdown = null,
+    Object? setBreakdown = null,
+    Object? collectionTimeline = null,
   }) {
     return _then(_value.copyWith(
       totalItems: null == totalItems
@@ -714,6 +904,14 @@ class _$UserStatsResponseCopyWithImpl<$Res, $Val extends UserStatsResponse>
           ? _value.typeBreakdown
           : typeBreakdown // ignore: cast_nullable_to_non_nullable
               as Map<String, int>,
+      setBreakdown: null == setBreakdown
+          ? _value.setBreakdown
+          : setBreakdown // ignore: cast_nullable_to_non_nullable
+              as Map<String, int>,
+      collectionTimeline: null == collectionTimeline
+          ? _value.collectionTimeline
+          : collectionTimeline // ignore: cast_nullable_to_non_nullable
+              as List<CollectionTimelinePoint>,
     ) as $Val);
   }
 }
@@ -731,7 +929,10 @@ abstract class _$$UserStatsResponseImplCopyWith<$Res>
       @JsonKey(name: 'total_cards') int totalCards,
       @JsonKey(name: 'foil_items') int foilItems,
       @JsonKey(name: 'color_breakdown') Map<String, int> colorBreakdown,
-      @JsonKey(name: 'type_breakdown') Map<String, int> typeBreakdown});
+      @JsonKey(name: 'type_breakdown') Map<String, int> typeBreakdown,
+      @JsonKey(name: 'set_breakdown') Map<String, int> setBreakdown,
+      @JsonKey(name: 'collection_timeline')
+      List<CollectionTimelinePoint> collectionTimeline});
 }
 
 /// @nodoc
@@ -752,6 +953,8 @@ class __$$UserStatsResponseImplCopyWithImpl<$Res>
     Object? foilItems = null,
     Object? colorBreakdown = null,
     Object? typeBreakdown = null,
+    Object? setBreakdown = null,
+    Object? collectionTimeline = null,
   }) {
     return _then(_$UserStatsResponseImpl(
       totalItems: null == totalItems
@@ -774,6 +977,14 @@ class __$$UserStatsResponseImplCopyWithImpl<$Res>
           ? _value._typeBreakdown
           : typeBreakdown // ignore: cast_nullable_to_non_nullable
               as Map<String, int>,
+      setBreakdown: null == setBreakdown
+          ? _value._setBreakdown
+          : setBreakdown // ignore: cast_nullable_to_non_nullable
+              as Map<String, int>,
+      collectionTimeline: null == collectionTimeline
+          ? _value._collectionTimeline
+          : collectionTimeline // ignore: cast_nullable_to_non_nullable
+              as List<CollectionTimelinePoint>,
     ));
   }
 }
@@ -788,9 +999,15 @@ class _$UserStatsResponseImpl implements _UserStatsResponse {
       @JsonKey(name: 'color_breakdown')
       final Map<String, int> colorBreakdown = const {},
       @JsonKey(name: 'type_breakdown')
-      final Map<String, int> typeBreakdown = const {}})
+      final Map<String, int> typeBreakdown = const {},
+      @JsonKey(name: 'set_breakdown')
+      final Map<String, int> setBreakdown = const {},
+      @JsonKey(name: 'collection_timeline')
+      final List<CollectionTimelinePoint> collectionTimeline = const []})
       : _colorBreakdown = colorBreakdown,
-        _typeBreakdown = typeBreakdown;
+        _typeBreakdown = typeBreakdown,
+        _setBreakdown = setBreakdown,
+        _collectionTimeline = collectionTimeline;
 
   factory _$UserStatsResponseImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserStatsResponseImplFromJson(json);
@@ -822,9 +1039,28 @@ class _$UserStatsResponseImpl implements _UserStatsResponse {
     return EqualUnmodifiableMapView(_typeBreakdown);
   }
 
+  final Map<String, int> _setBreakdown;
+  @override
+  @JsonKey(name: 'set_breakdown')
+  Map<String, int> get setBreakdown {
+    if (_setBreakdown is EqualUnmodifiableMapView) return _setBreakdown;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableMapView(_setBreakdown);
+  }
+
+  final List<CollectionTimelinePoint> _collectionTimeline;
+  @override
+  @JsonKey(name: 'collection_timeline')
+  List<CollectionTimelinePoint> get collectionTimeline {
+    if (_collectionTimeline is EqualUnmodifiableListView)
+      return _collectionTimeline;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_collectionTimeline);
+  }
+
   @override
   String toString() {
-    return 'UserStatsResponse(totalItems: $totalItems, totalCards: $totalCards, foilItems: $foilItems, colorBreakdown: $colorBreakdown, typeBreakdown: $typeBreakdown)';
+    return 'UserStatsResponse(totalItems: $totalItems, totalCards: $totalCards, foilItems: $foilItems, colorBreakdown: $colorBreakdown, typeBreakdown: $typeBreakdown, setBreakdown: $setBreakdown, collectionTimeline: $collectionTimeline)';
   }
 
   @override
@@ -841,7 +1077,11 @@ class _$UserStatsResponseImpl implements _UserStatsResponse {
             const DeepCollectionEquality()
                 .equals(other._colorBreakdown, _colorBreakdown) &&
             const DeepCollectionEquality()
-                .equals(other._typeBreakdown, _typeBreakdown));
+                .equals(other._typeBreakdown, _typeBreakdown) &&
+            const DeepCollectionEquality()
+                .equals(other._setBreakdown, _setBreakdown) &&
+            const DeepCollectionEquality()
+                .equals(other._collectionTimeline, _collectionTimeline));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -852,7 +1092,9 @@ class _$UserStatsResponseImpl implements _UserStatsResponse {
       totalCards,
       foilItems,
       const DeepCollectionEquality().hash(_colorBreakdown),
-      const DeepCollectionEquality().hash(_typeBreakdown));
+      const DeepCollectionEquality().hash(_typeBreakdown),
+      const DeepCollectionEquality().hash(_setBreakdown),
+      const DeepCollectionEquality().hash(_collectionTimeline));
 
   /// Create a copy of UserStatsResponse
   /// with the given fields replaced by the non-null parameter values.
@@ -877,8 +1119,11 @@ abstract class _UserStatsResponse implements UserStatsResponse {
       @JsonKey(name: 'total_cards') required final int totalCards,
       @JsonKey(name: 'foil_items') final int foilItems,
       @JsonKey(name: 'color_breakdown') final Map<String, int> colorBreakdown,
-      @JsonKey(name: 'type_breakdown')
-      final Map<String, int> typeBreakdown}) = _$UserStatsResponseImpl;
+      @JsonKey(name: 'type_breakdown') final Map<String, int> typeBreakdown,
+      @JsonKey(name: 'set_breakdown') final Map<String, int> setBreakdown,
+      @JsonKey(name: 'collection_timeline')
+      final List<CollectionTimelinePoint>
+          collectionTimeline}) = _$UserStatsResponseImpl;
 
   factory _UserStatsResponse.fromJson(Map<String, dynamic> json) =
       _$UserStatsResponseImpl.fromJson;
@@ -898,6 +1143,12 @@ abstract class _UserStatsResponse implements UserStatsResponse {
   @override
   @JsonKey(name: 'type_breakdown')
   Map<String, int> get typeBreakdown;
+  @override
+  @JsonKey(name: 'set_breakdown')
+  Map<String, int> get setBreakdown;
+  @override
+  @JsonKey(name: 'collection_timeline')
+  List<CollectionTimelinePoint> get collectionTimeline;
 
   /// Create a copy of UserStatsResponse
   /// with the given fields replaced by the non-null parameter values.

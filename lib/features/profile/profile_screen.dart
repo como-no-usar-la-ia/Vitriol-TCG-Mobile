@@ -167,6 +167,7 @@ class ProfileScreen extends ConsumerWidget {
     );
 
     if (confirmado == true && seleccionado != user.avatarId) {
+      if (!context.mounted) return;
       await _guardarAvatar(context, messenger, ref, seleccionado);
     }
   }
@@ -227,27 +228,30 @@ class ProfileScreen extends ConsumerWidget {
     controller.dispose();
 
     if (confirmado == true) {
+      if (!context.mounted) return;
       await _guardarNombre(context, messenger, ref, nuevoNombre.isEmpty ? null : nuevoNombre);
     }
   }
 
   Future<void> _guardarNombre(BuildContext context, ScaffoldMessengerState messenger, WidgetRef ref, String? nombre) async {
+    final l10n = context.l10n;
     try {
       await ref.read(authNotifierProvider.notifier).updateProfile(fullName: nombre);
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text(context.l10n.msgCouldNotUpdateName('$e'))),
+        SnackBar(content: Text(l10n.msgCouldNotUpdateName('$e'))),
       );
     }
   }
 
   Future<void> _guardarAvatar(BuildContext context, ScaffoldMessengerState messenger, WidgetRef ref, String avatarId) async {
+    final l10n = context.l10n;
     try {
       await ref.read(authNotifierProvider.notifier).updateProfile(avatarId: avatarId);
       ref.invalidate(profileStatsProvider);
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text(context.l10n.msgCouldNotUpdateAvatar('$e'))),
+        SnackBar(content: Text(l10n.msgCouldNotUpdateAvatar('$e'))),
       );
     }
   }
@@ -508,11 +512,11 @@ class _InfoCard extends StatelessWidget {
 
 /// Colores semánticos por código de identidad de color MTG/Lairen.
 const _kChartColors = <String, Color>{
-  'W': MtgManaColors.white,
-  'U': MtgManaColors.blue,
-  'B': MtgManaColors.black,
-  'R': MtgManaColors.red,
-  'G': MtgManaColors.green,
+  'W': MtgColorPalette.white,
+  'U': MtgColorPalette.blue,
+  'B': MtgColorPalette.black,
+  'R': MtgColorPalette.red,
+  'G': MtgColorPalette.green,
   'C': VitrioleColors.ash,
 };
 
@@ -537,7 +541,11 @@ class _StatsChartsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasColors = stats.colorBreakdown.isNotEmpty;
     final hasTypes = stats.typeBreakdown.isNotEmpty;
-    if (!hasColors && !hasTypes) return const SizedBox.shrink();
+    final hasSets = stats.setBreakdown.isNotEmpty;
+    final hasTimeline = stats.collectionTimeline.isNotEmpty;
+    if (!hasColors && !hasTypes && !hasSets && !hasTimeline) {
+      return const SizedBox.shrink();
+    }
 
     return Card(
       child: Padding(
@@ -562,6 +570,13 @@ class _StatsChartsCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (hasTimeline) ...[
+              const SizedBox(height: 16),
+              _TimelineSection(
+                title: context.l10n.profileEvolution,
+                points: stats.collectionTimeline,
+              ),
+            ],
             if (hasColors) ...[
               const SizedBox(height: 16),
               _ChartSection(
@@ -576,6 +591,13 @@ class _StatsChartsCard extends StatelessWidget {
                 title: context.l10n.profileByType,
                 data: stats.typeBreakdown,
                 colorForKey: _colorForKey,
+              ),
+            ],
+            if (hasSets) ...[
+              const SizedBox(height: 16),
+              _SetSection(
+                title: context.l10n.profileBySet,
+                data: stats.setBreakdown,
               ),
             ],
           ],
@@ -686,6 +708,253 @@ class _ChartSection extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ============================================================================
+// _SetSection — Ranking de sets con barras horizontales proporcionales
+// ============================================================================
+
+class _SetSection extends StatelessWidget {
+  final String title;
+  final Map<String, int> data;
+
+  const _SetSection({required this.title, required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = data.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    if (entries.isEmpty) return const SizedBox.shrink();
+
+    final maxCount = entries.first.value;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+        const SizedBox(height: 8),
+        ...entries.map((e) => _SetRow(
+              label: e.key,
+              count: e.value,
+              maxCount: maxCount,
+            )),
+      ],
+    );
+  }
+}
+
+class _SetRow extends StatelessWidget {
+  final String label;
+  final int count;
+  final int maxCount;
+
+  const _SetRow({
+    required this.label,
+    required this.count,
+    required this.maxCount,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fraction = maxCount > 0 ? count / maxCount : 0.0;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 5,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: VitrioleFont.mono,
+                fontSize: 9,
+                color: VitrioleColors.ash,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 4,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(1),
+              child: LinearProgressIndicator(
+                value: fraction,
+                minHeight: 4,
+                backgroundColor: VitrioleColors.borderDim,
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  VitrioleColors.vitriolPrimary,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 32,
+            child: Text(
+              '$count',
+              style: TextStyle(
+                fontFamily: VitrioleFont.mono,
+                fontSize: 9,
+                color: VitrioleColors.ash,
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// _TimelineSection — LineChart de evolución mensual de la colección
+// ============================================================================
+
+class _TimelineSection extends StatelessWidget {
+  final String title;
+  final List<CollectionTimelinePoint> points;
+
+  const _TimelineSection({required this.title, required this.points});
+
+  @override
+  Widget build(BuildContext context) {
+    if (points.isEmpty) {
+      return Text(
+        context.l10n.profileEvolutionEmpty,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: VitrioleColors.ash,
+            ),
+      );
+    }
+
+    final maxY = points
+        .map((p) => p.cardsAdded)
+        .reduce((a, b) => a > b ? a : b)
+        .toDouble();
+    final spots = List<FlSpot>.generate(
+      points.length,
+      (i) => FlSpot(i.toDouble(), points[i].cardsAdded.toDouble()),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 100,
+          child: LineChart(
+            LineChartData(
+              minY: 0,
+              maxY: maxY * 1.3,
+              gridData: FlGridData(
+                show: true,
+                drawVerticalLine: false,
+                horizontalInterval: maxY > 0 ? maxY / 2 : 1,
+                getDrawingHorizontalLine: (_) => const FlLine(
+                  color: VitrioleColors.borderDim,
+                  strokeWidth: 1,
+                ),
+              ),
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                show: true,
+                leftTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false)),
+                rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false)),
+                topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false)),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    interval: (points.length / 4)
+                        .ceilToDouble()
+                        .clamp(1, double.infinity),
+                    getTitlesWidget: (value, _) {
+                      final i = value.toInt();
+                      if (i < 0 || i >= points.length) {
+                        return const SizedBox.shrink();
+                      }
+                      final parts = points[i].month.split('-');
+                      if (parts.length < 2) return const SizedBox.shrink();
+                      final monthNum = int.tryParse(parts[1]) ?? 0;
+                      const abbr = [
+                        '', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+                        'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
+                      ];
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          monthNum > 0 && monthNum <= 12
+                              ? abbr[monthNum]
+                              : parts[1],
+                          style: TextStyle(
+                            fontFamily: VitrioleFont.mono,
+                            fontSize: 8,
+                            color: VitrioleColors.ash,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              lineTouchData: LineTouchData(
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipItems: (spots) => spots.map((s) {
+                    final i = s.spotIndex;
+                    return LineTooltipItem(
+                      '${points[i].month}\n${s.y.toInt()} cartas',
+                      TextStyle(
+                        fontFamily: VitrioleFont.mono,
+                        fontSize: 10,
+                        color: VitrioleColors.vitriolPrimary,
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: spots,
+                  isCurved: true,
+                  curveSmoothness: 0.3,
+                  color: VitrioleColors.vitriolPrimary,
+                  barWidth: 2,
+                  dotData: FlDotData(
+                    show: points.length <= 12,
+                    getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
+                      radius: 3,
+                      color: VitrioleColors.vitriolPrimary,
+                      strokeWidth: 0,
+                    ),
+                  ),
+                  belowBarData: BarAreaData(
+                    show: true,
+                    color: VitrioleColors.vitriolPrimary.withOpacity(0.08),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],

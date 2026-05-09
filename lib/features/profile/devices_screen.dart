@@ -23,7 +23,7 @@ class DevicesScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Actualizar',
+            tooltip: context.l10n.actionRefreshStatus,
             onPressed: () => ref.invalidate(_devicesProvider),
           ),
         ],
@@ -87,6 +87,7 @@ class DevicesScreen extends ConsumerWidget {
     DeviceSession device,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -119,14 +120,14 @@ class DevicesScreen extends ConsumerWidget {
         ref.invalidate(_devicesProvider);
         messenger.showSnackBar(
           SnackBar(
-            content: Text(context.l10n.msgSessionClosed),
+            content: Text(l10n.msgSessionClosed),
             behavior: SnackBarBehavior.floating,
           ),
         );
       } catch (e) {
         messenger.showSnackBar(
           SnackBar(
-            content: Text(context.l10n.msgCouldNotCloseSession('$e')),
+            content: Text(l10n.msgCouldNotCloseSession('$e')),
             behavior: SnackBarBehavior.floating,
           ),
         );

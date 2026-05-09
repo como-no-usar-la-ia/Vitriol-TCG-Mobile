@@ -1,16 +1,16 @@
 import 'package:flutter/widgets.dart';
 import '../extensions/context_extensions.dart';
 
-/// Condiciones de carta y sus labels, compartidas entre filtros, formularios y scan.
-const cardConditions = [
-  (null, 'Sin especificar'),
-  ('mint', 'Mint'),
-  ('near_mint', 'Near Mint'),
-  ('lightly_played', 'Lightly Played'),
-  ('played', 'Mod. Played'),
-  ('heavily_played', 'Heavily Played'),
-  ('damaged', 'Damaged'),
-];
+/// Condiciones de carta con el label "Sin especificar" traducido vía l10n.
+List<(String?, String)> buildCardConditions(BuildContext context) => [
+      (null, context.l10n.labelUnspecified),
+      ('mint', 'Mint'),
+      ('near_mint', 'Near Mint'),
+      ('lightly_played', 'Lightly Played'),
+      ('played', 'Mod. Played'),
+      ('heavily_played', 'Heavily Played'),
+      ('damaged', 'Damaged'),
+    ];
 
 /// Variantes sin el null para filtros (donde "Sin especificar" no aplica).
 const cardConditionsForFilter = [

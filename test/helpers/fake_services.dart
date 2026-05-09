@@ -342,6 +342,8 @@ class FakeDeckService extends DeckService {
 class FakeGameService extends GameService {
   List<Game>? _stubGames;
   List<GameFormat>? _stubFormats;
+  GameConfig? _stubConfig;
+  Object? _stubConfigError;
 
   FakeGameService() : super(_createMockDio());
 
@@ -353,9 +355,21 @@ class FakeGameService extends GameService {
     _stubFormats = formats;
   }
 
+  void stubGameConfig(GameConfig config) {
+    _stubConfig = config;
+    _stubConfigError = null;
+  }
+
+  void stubGameConfigError(Object error) {
+    _stubConfigError = error;
+    _stubConfig = null;
+  }
+
   void reset() {
     _stubGames = null;
     _stubFormats = null;
+    _stubConfig = null;
+    _stubConfigError = null;
   }
 
   @override
@@ -368,5 +382,12 @@ class FakeGameService extends GameService {
   Future<List<GameFormat>> getFormats(String gameId) async {
     if (_stubFormats != null) return _stubFormats!;
     return [];
+  }
+
+  @override
+  Future<GameConfig> getGameConfig(String gameId) async {
+    if (_stubConfigError != null) throw _stubConfigError!;
+    if (_stubConfig != null) return _stubConfig!;
+    throw StateError('FakeGameService.getGameConfig not stubbed');
   }
 }

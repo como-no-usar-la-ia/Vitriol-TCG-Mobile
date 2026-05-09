@@ -9,6 +9,7 @@ class Deck with _$Deck {
     required String id,
     required String name,
     @JsonKey(name: 'game_id') required String gameId,
+    @JsonKey(name: 'game_code') String? gameCode,
     @JsonKey(name: 'card_count') required int cardCount,
     @JsonKey(name: 'is_archived') required bool isArchived,
     @JsonKey(name: 'created_at') required String createdAt,

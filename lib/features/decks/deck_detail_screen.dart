@@ -5,6 +5,7 @@ import '../../core/extensions/context_extensions.dart';
 import '../../models/deck.dart';
 import '../../models/deck_analysis.dart';
 import '../../providers/deck_provider.dart';
+import '../../providers/game_provider.dart';
 import '../shared/widgets/error_snackbar.dart';
 import 'widgets/basic_lands_sheet.dart';
 import 'widgets/deck_cards_list.dart';
@@ -31,7 +32,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 1, vsync: this);
     _loadAnalysis();
   }
 
@@ -70,15 +71,30 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen>
       );
     }
 
+    final config = ref.watch(gameConfigProvider(deck.gameId)).valueOrNull;
+    final hasSideboard = config?.hasSideboard ?? false;
+    final hasCommander = config?.hasCommander ?? false;
+    final newTabCount = 1 + (hasSideboard ? 1 : 0) + (hasCommander ? 1 : 0);
+    if (newTabCount != _tabController.length) {
+      final safeIndex = _tabController.index.clamp(0, newTabCount - 1);
+      _tabController.dispose();
+      _tabController = TabController(
+        length: newTabCount,
+        initialIndex: safeIndex,
+        vsync: this,
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: _EditableTitle(deck: deck),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.terrain_outlined),
-            tooltip: context.l10n.navBasicLands,
-            onPressed: () => _showBasicLandsSheet(context, widget.id),
-          ),
+          if (config?.basicLands.isNotEmpty ?? false)
+            IconButton(
+              icon: const Icon(Icons.terrain_outlined),
+              tooltip: context.l10n.navBasicLands,
+              onPressed: () => _showBasicLandsSheet(context, widget.id),
+            ),
           IconButton(
             icon: const Icon(Icons.picture_as_pdf_outlined),
             tooltip: context.l10n.navGenerateProxyPdf,
@@ -146,8 +162,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen>
                   controller: _tabController,
                   tabs: [
                     Tab(text: context.l10n.deckTabMain),
-                    Tab(text: context.l10n.deckTabSide),
-                    Tab(text: context.l10n.deckTabCommander),
+                    if (hasSideboard) Tab(text: context.l10n.deckTabSide),
+                    if (hasCommander) Tab(text: context.l10n.deckTabCommander),
                   ],
                 ),
                 Expanded(
@@ -160,16 +176,18 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen>
                         analysis: _analysis,
                         onCardAdded: _refreshAnalysis,
                       ),
-                      DeckCardsList(
-                        deckId: widget.id,
-                        section: DeckCardsSection.sideboard,
-                        onCardAdded: _refreshAnalysis,
-                      ),
-                      DeckCardsList(
-                        deckId: widget.id,
-                        section: DeckCardsSection.commander,
-                        onCardAdded: _refreshAnalysis,
-                      ),
+                      if (hasSideboard)
+                        DeckCardsList(
+                          deckId: widget.id,
+                          section: DeckCardsSection.sideboard,
+                          onCardAdded: _refreshAnalysis,
+                        ),
+                      if (hasCommander)
+                        DeckCardsList(
+                          deckId: widget.id,
+                          section: DeckCardsSection.commander,
+                          onCardAdded: _refreshAnalysis,
+                        ),
                     ],
                   ),
                 ),

@@ -12,7 +12,7 @@ class MtcgApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
-      title: 'Vitriol TCG',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       theme: VitrioleTheme.dark,
       darkTheme: VitrioleTheme.dark,
       themeMode: ThemeMode.dark,

@@ -7,6 +7,7 @@ import '../../../models/deck.dart';
 import '../../../models/deck_analysis.dart';
 import '../../../models/deck_card.dart';
 import '../../../providers/deck_provider.dart';
+import '../../../providers/game_provider.dart';
 import '../../shared/widgets/error_snackbar.dart';
 import '../../shared/widgets/card_image_viewer.dart';
 import 'analysis_tab.dart' show ManaCurveChart;
@@ -18,10 +19,24 @@ enum DeckCardsSection { main, sideboard, commander }
 /// Categoría de tipo para agrupar cartas en el main deck.
 enum _CardTypeGroup { creature, land, spell, other }
 
-_CardTypeGroup _groupFromTypeLine(String? typeLine) {
+_CardTypeGroup _groupFromTypeLine(String? typeLine, List<String> cardTypes) {
   if (typeLine == null) return _CardTypeGroup.other;
   final t = typeLine.toLowerCase();
-  if (t.contains('land')) return _CardTypeGroup.land;
+
+  // Tierras: cubre MTG ("land") y posibles juegos en español ("tierra")
+  if (t.contains('land') || t.contains('tierra')) return _CardTypeGroup.land;
+
+  // Primer tipo del config = análogo de criatura (convención de orden del API)
+  if (cardTypes.isNotEmpty && t.contains(cardTypes.first.toLowerCase())) {
+    return _CardTypeGroup.creature;
+  }
+
+  // Tipos restantes del config = hechizos/no-criatura
+  for (final type in cardTypes.skip(1)) {
+    if (t.contains(type.toLowerCase())) return _CardTypeGroup.spell;
+  }
+
+  // Fallback MTG para cartas cuyo tipo no aparece en cardTypes
   if (t.contains('creature')) return _CardTypeGroup.creature;
   if (t.contains('instant') ||
       t.contains('sorcery') ||
@@ -31,6 +46,7 @@ _CardTypeGroup _groupFromTypeLine(String? typeLine) {
       t.contains('battle')) {
     return _CardTypeGroup.spell;
   }
+
   return _CardTypeGroup.other;
 }
 
@@ -271,14 +287,20 @@ class _DeckCardsListState extends ConsumerState<DeckCardsList>
       );
     }
 
+    final deck = _deck;
+    final cardTypes = deck != null
+        ? (ref.watch(gameConfigProvider(deck.gameId)).valueOrNull?.cardTypes ??
+            const <String>[])
+        : const <String>[];
+
     return switch (widget.section) {
-      DeckCardsSection.main      => _buildMainSection(context),
+      DeckCardsSection.main      => _buildMainSection(context, cardTypes),
       DeckCardsSection.sideboard => _buildSideboardSection(context),
       DeckCardsSection.commander => _buildCommanderSection(context),
     };
   }
 
-  Widget _buildMainSection(BuildContext context) {
+  Widget _buildMainSection(BuildContext context, List<String> cardTypes) {
     final deck = _deck;
     final mainDeck = _cards.where((c) => !c.isSideboard).toList();
     if (mainDeck.isEmpty) {
@@ -298,7 +320,7 @@ class _DeckCardsListState extends ConsumerState<DeckCardsList>
     // Agrupar por tipo usando type_line
     final groups = <_CardTypeGroup, List<DeckCard>>{};
     for (final card in mainDeck) {
-      final group = _groupFromTypeLine(card.typeLine);
+      final group = _groupFromTypeLine(card.typeLine, cardTypes);
       groups.putIfAbsent(group, () => []).add(card);
     }
 

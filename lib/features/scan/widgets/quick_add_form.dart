@@ -46,7 +46,6 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
   late String _language;
   bool _isSaving = false;
 
-  static const _conditions = cardConditions;
 
   static List<(String, String)> _languages(BuildContext context) => [
     ('en', context.l10n.labelLanguageEn),
@@ -246,7 +245,7 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
                   EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             items: [
-              for (final (value, label) in _conditions)
+              for (final (value, label) in buildCardConditions(context))
                 DropdownMenuItem(value: value, child: Text(label)),
             ],
             onChanged: (v) => setState(() => _condition = v),

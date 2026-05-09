@@ -52,6 +52,20 @@ Map<String, dynamic> _$$UserResponseImplToJson(_$UserResponseImpl instance) =>
       'last_login_at': instance.lastLoginAt,
     };
 
+_$CollectionTimelinePointImpl _$$CollectionTimelinePointImplFromJson(
+        Map<String, dynamic> json) =>
+    _$CollectionTimelinePointImpl(
+      month: json['month'] as String,
+      cardsAdded: (json['cards_added'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$$CollectionTimelinePointImplToJson(
+        _$CollectionTimelinePointImpl instance) =>
+    <String, dynamic>{
+      'month': instance.month,
+      'cards_added': instance.cardsAdded,
+    };
+
 _$UserStatsResponseImpl _$$UserStatsResponseImplFromJson(
         Map<String, dynamic> json) =>
     _$UserStatsResponseImpl(
@@ -66,6 +80,15 @@ _$UserStatsResponseImpl _$$UserStatsResponseImplFromJson(
             (k, e) => MapEntry(k, (e as num).toInt()),
           ) ??
           const {},
+      setBreakdown: (json['set_breakdown'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, (e as num).toInt()),
+          ) ??
+          const {},
+      collectionTimeline: (json['collection_timeline'] as List<dynamic>?)
+              ?.map((e) =>
+                  CollectionTimelinePoint.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$$UserStatsResponseImplToJson(
@@ -76,6 +99,8 @@ Map<String, dynamic> _$$UserStatsResponseImplToJson(
       'foil_items': instance.foilItems,
       'color_breakdown': instance.colorBreakdown,
       'type_breakdown': instance.typeBreakdown,
+      'set_breakdown': instance.setBreakdown,
+      'collection_timeline': instance.collectionTimeline,
     };
 
 _$DeviceSessionImpl _$$DeviceSessionImplFromJson(Map<String, dynamic> json) =>
