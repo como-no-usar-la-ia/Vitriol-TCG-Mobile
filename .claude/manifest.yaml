@@ -24,7 +24,7 @@ structure:
   migrations_dir: null
   shared_packages_dir: null
 
-# ─── Cómo correr cosas (verificados 2026-09-29) ───
+# ─── Cómo correr cosas (verificados 2026-09-29; flavors 2026-10-10 VIT-100) ───
 commands:
   typecheck: "flutter analyze"     # flutter_lints via analysis_options.yaml
   lint: "flutter analyze"          # mismo comando: analyze cubre lints
@@ -32,7 +32,13 @@ commands:
   test_integration: "flutter test integration_test"   # requiere dispositivo/emulador
   codegen: "dart run build_runner build --delete-conflicting-outputs"   # freezed / json_serializable / riverpod_generator / hive_generator
   deps_install: "flutter pub get"
-  run: "flutter run --dart-define=API_BASE_URL=<url>"   # AppConfig lee API_BASE_URL (lib/core/config/app_config.dart)
+  run: "flutter run --flavor {qa|prod} --dart-define=API_BASE_URL=<url>"   # AppConfig lee API_BASE_URL (lib/core/config/app_config.dart)
+  build: "flutter build apk --flavor {qa|prod} --dart-define=API_BASE_URL=<url>"
+  # flavors (VIT-100): qa → entorno test (applicationId .test, label "Vitriol TCG (Test)",
+  # APK app-qa-debug.apk); prod → producción (app-prod-release.apk). El nombre 'qa' es
+  # forzado por AGP (prohíbe flavors que empiecen con 'test'). Coexisten en un device.
+  # CI: .gitlab-ci.yml → include ci-templates/templates/mobile.yml (analyze+test auto,
+  # builds de APK manuales).
 
 # ─── Dependencias ───
 dependencies:
