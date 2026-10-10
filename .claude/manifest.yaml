@@ -1,0 +1,99 @@
+# .claude/manifest.yaml — repo mobile/ (Vitriol TCG)
+# Mapa del repo para el workflow agencial (kit per-repo, K0.1).
+# Generado con discover-project — 2026-09-29 (VIT-27 K3a).
+# SEED: convenciones del manifest raíz del umbrella (commits/testing) +
+# verificación contra código de ESTE repo. Sin contracts: ver comentario al pie.
+
+project:
+  name: "Vitriol TCG — Mobile"
+  lang: "dart"             # Flutter (fvm 3.24.0; pubspec.yaml environment sdk >=3.5.0)
+  monorepo: false          # repo único: app Flutter multi-plataforma (android/ ios/ web/ linux/ macos/ windows/)
+
+# ─── Dónde están las cosas (paths de ESTE repo) ───
+structure:
+  app_dir: "lib"
+  core_dir: "lib/core"             # config, router, theme, api, auth, prefs, validators, extensions, constants
+  features_dir: "lib/features"     # auth, collection, decks, home, import, locations, onboarding, profile, scan, search, shared
+  models_dir: "lib/models"         # freezed + json_serializable (snake_case) + hive (cached_library_item)
+  services_dir: "lib/services"     # 9 servicios Dio: auth, deck, game, import, library, library_cache, location, ocr, search
+  providers_dir: "lib/providers"   # Riverpod StateNotifier + freezed states
+  l10n_dir: "lib/l10n"             # app_es.arb — l10n.yaml; generate: true (pubspec.yaml:90)
+  test_dir: "test"
+  integration_test_dir: "integration_test"   # flows e2e en dispositivo: auth, collection
+  android_dir: "android"
+  migrations_dir: null
+  shared_packages_dir: null
+
+# ─── Cómo correr cosas (verificados 2026-09-29; flavors 2026-10-10 VIT-100) ───
+commands:
+  typecheck: "flutter analyze"     # flutter_lints via analysis_options.yaml
+  lint: "flutter analyze"          # mismo comando: analyze cubre lints
+  test: "flutter test"             # 2026-09-29: +294 pass / -5 fail (fallos preexistentes en test/widgets/search/)
+  test_integration: "flutter test integration_test"   # requiere dispositivo/emulador
+  codegen: "dart run build_runner build --delete-conflicting-outputs"   # freezed / json_serializable / riverpod_generator / hive_generator
+  deps_install: "flutter pub get"
+  run: "flutter run --flavor {qa|prod} --dart-define=API_BASE_URL=<url>"   # AppConfig lee API_BASE_URL (lib/core/config/app_config.dart)
+  build: "flutter build apk --flavor {qa|prod} --dart-define=API_BASE_URL=<url>"
+  # flavors (VIT-100): qa → entorno test (applicationId .test, label "Vitriol TCG (Test)",
+  # APK app-qa-debug.apk); prod → producción (app-prod-release.apk). El nombre 'qa' es
+  # forzado por AGP (prohíbe flavors que empiecen con 'test'). Coexisten en un device.
+  # CI: .gitlab-ci.yml → include ci-templates/templates/mobile.yml (analyze+test auto,
+  # builds de APK manuales).
+
+# ─── Dependencias ───
+dependencies:
+  dart:
+    manager: "flutter pub"
+    lockfile: pubspec.lock
+    install_cmd: "flutter pub add {package}"
+    install_dev_cmd: "flutter pub add --dev {package}"
+    note: "Flutter vía fvm: /home/desarrollador/fvm/versions/3.24.0/bin/flutter. Tras cambiar deps o anotaciones: build_runner (commands.codegen)"
+
+# ─── Commits (convención del umbrella, sin cambios) ───
+commits:
+  flags: "--no-gpg-sign"
+  format: "{type}: {description}"
+  types: [feat, fix, docs, refactor, test, chore]
+  max_subject_length: 72
+  grouping_hint: "por feature o capa (services / providers / models / features)"
+
+# ─── Testing ───
+testing:
+  mock_policy: "restrict"
+  mock_allowed:
+    - "http_layer"      # http_mock_adapter + mockito sobre Dio: patrón estándar de test/services/
+    - "services"        # fakes propios en test/helpers/fake_services.dart
+  mock_forbidden:
+    - "models"          # los models freezed se testean con JSON real, sin mocks
+    - "providers_state" # los states freezed se testean directos (equality), sin mocks
+  counts:
+    test_files_unit: 30
+    test_files_integration: 2
+    last_run: "2026-09-29 flutter test → +294 pass / -5 fail (fallos preexistentes en test/widgets/search/search_screen_test.dart, zona WIP del board)"
+  note: "0 tests ejecutados NUNCA es éxito: flutter test de los módulos tocados en cada chunk. Fakes disponibles: FakeAuthService (:22), FakeLibraryService (:102), FakeSearchService (:209), FakeDeckService (:310), FakeGameService (:342) en test/helpers/fake_services.dart; TestApp en test/helpers/test_app.dart."
+
+# ─── Contratos ───
+# contracts: AUSENTE (sin sección) — este repo no produce ni consume eventos NATS.
+# Verificado 2026-09-29: grep -rni "nats|jetstream" lib/ test/ → 0 matches.
+# web_socket_channel se usa SOLO para progreso del import
+# (lib/providers/import_provider.dart), no es event bus.
+# Único contrato: HTTP contra el BFF vía AppConfig.baseUrl
+# (lib/core/config/app_config.dart, --dart-define API_BASE_URL,
+# default https://vitrioltcg.com/api/v1). El lado servidor lo declara microservices/bff.
+
+# ─── Boundaries ───
+boundaries:
+  forbidden_imports:
+    - pattern: "import .*(microservices|packages)/"
+      scope: "lib"
+      reason: "Este repo no importa código de otros repos. Solo habla HTTP con el BFF."
+    - pattern: "Dio\\("
+      scope: "lib/features, lib/screens"
+      reason: "No instanciar Dio en UI: usar dioProvider (lib/core/api/client.dart:15), que ya trae AuthInterceptor y timeouts."
+  required_patterns:
+    - pattern: "AppConfig.baseUrl"
+      context: "lib/services/*.dart"
+      reason: "Toda URL del API sale de AppConfig (lib/core/config/app_config.dart) vía dioProvider; nunca hardcodeada."
+    - pattern: "VitrioleColors|VitrioleSpacing|VitrioleRadius"
+      context: "lib/features/**/*.dart (UI)"
+      reason: "Tokens de diseño obligatorios: lib/core/theme/vitriol_theme.dart (VitrioleColors :8, VitrioleSpacing :48, VitrioleRadius :61, VitrioleFont :78, VitrioleTheme :133)."

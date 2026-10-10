@@ -79,14 +79,18 @@ flutter pub get
 flutter pub run build_runner build --delete-conflicting-outputs
 
 # Correr en dispositivo conectado
-flutter run -d <device_id> --dart-define=API_BASE_URL=https://<ngrok-url>/api/v1
+# - Contra el entorno de test (túnel notebook; make tunnel-up en infra/):
+flutter run --flavor qa -d <device_id> --dart-define=API_BASE_URL=https://test.vitrioltcg.com/api/v1
+# - Contra producción (homelab):
+# flutter run --flavor prod -d <device_id> --dart-define=API_BASE_URL=https://vitrioltcg.com/api/v1
 
-# Build APK debug
-flutter build apk --debug --dart-define=API_BASE_URL=https://<ngrok-url>/api/v1
-# APK en: build/app/outputs/flutter-apk/app-debug.apk
+# Build APK debug (flavor qa → entorno de test)
+flutter build apk --debug --flavor qa --dart-define=API_BASE_URL=https://test.vitrioltcg.com/api/v1
+# APK en: build/app/outputs/flutter-apk/app-qa-debug.apk
 
-# Build APK release
-flutter build apk --release --dart-define=API_BASE_URL=<production-url>/api/v1
+# Build APK release (flavor prod → producción; firmado con debug key hasta tener keystore)
+flutter build apk --release --flavor prod --dart-define=API_BASE_URL=https://vitrioltcg.com/api/v1
+# APK en: build/app/outputs/flutter-apk/app-prod-release.apk
 
 # Análisis estático
 flutter analyze
@@ -97,6 +101,29 @@ flutter test
 # Ver logs de la app
 adb logcat -s ScanScreen:V flutter:V
 ```
+
+## Flavors y ambientes
+
+La app tiene dos flavors (dimension `environment`, en `android/app/build.gradle`):
+
+| Flavor | Entorno | applicationId | Label | Versión |
+|--------|---------|---------------|-------|---------|
+| `qa` | test (`test.vitrioltcg.com`) | `com.mtcg.mtcg_mobile.test` | Vitriol TCG (Test) | `-test` |
+| `prod` | producción (`vitrioltcg.com`) | `com.mtcg.mtcg_mobile` | Vitriol TCG | — |
+
+- **El ambiente se fija en compile-time** vía `--dart-define=API_BASE_URL` (lo lee `AppConfig` en `lib/core/config/app_config.dart`). El par (flavor, API_BASE_URL) va siempre junto: el flavor empaqueta la identidad, el dart-define fija el backend.
+- **Coexistencia:** al tener `applicationId` distinto, ambos APKs pueden instalarse lado a lado en el mismo dispositivo.
+- El flavor del entorno de test se llama `qa` y no `test` porque AGP prohíbe nombres de flavor que empiecen con `test` (`ProductFlavor names cannot start with 'test'`).
+
+## CI/CD
+
+El pipeline vive en el template compartido `ci-templates/templates/mobile.yml` (incluido desde `.gitlab-ci.yml` de este repo, ref master):
+
+- `analyze` + `test`: automáticos en cada push/MR (`flutter analyze`, `flutter test test/`).
+- `build:debug-test`: manual — APK debug del flavor `qa` apuntando a test (`app-qa-debug.apk`).
+- `build:release-prod`: manual y solo si el grupo tiene keystore configurado (variables `KEYSTORE_B64`, `KEY_ALIAS`, `KEY_PASSWORD`, `STORE_PASSWORD`); sin keystore el job ni aparece, para no generar nunca un release debug-firmado por accidente.
+
+Los builds manuales se disparan desde GitLab (CI/CD → Pipelines → job ▶) o por API (`POST /projects/:id/pipeline` + `POST /projects/:id/jobs/:job_id/play`).
 
 ## Estructura del proyecto
 
