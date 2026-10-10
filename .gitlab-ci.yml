@@ -1,0 +1,9 @@
+# Pipeline del repo mobile (app Flutter Vitriol TCG).
+# Los jobs viven en el template compartido de ci-templates.
+# NOTA: requiere templates/mobile.yml en master de ci-templates (issue hermano
+# de VIT-98); mientras no esté mergeado, este pipeline falla por include
+# inexistente. No tocar este archivo por eso: el fix es el merge del template.
+include:
+  - project: '$CI_PROJECT_NAMESPACE/ci-templates'
+    file: '/templates/mobile.yml'
+    ref: master
