@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
@@ -89,6 +90,13 @@ void main() {
     });
 
     test('returns false on network error', () async {
+      // Silenciar debugPrint: el servicio loguea la excepción esperada y
+      // DioException.toString() imprime "Error: ..." en línea propia, lo que
+      // contamina la salida de la suite (y los logs de CI).
+      final originalPrint = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) {};
+      addTearDown(() => debugPrint = originalPrint);
+
       // No mock registered → error
       final dio2 = Dio(BaseOptions(baseUrl: 'https://unreachable.invalid'));
       final service2 = OcrService(dio2);
