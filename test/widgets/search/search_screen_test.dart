@@ -1,12 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mtcg_mobile/features/search/search_screen.dart';
+import 'package:mtcg_mobile/models/game.dart';
 import 'package:mtcg_mobile/models/search.dart';
 import 'package:mtcg_mobile/providers/search_provider.dart';
 import 'package:mtcg_mobile/services/search_service.dart';
 import 'package:mtcg_mobile/services/game_service.dart';
 import '../../helpers/fake_services.dart';
 import '../../helpers/test_app.dart';
+
+/// Juego MTG stubbeado para que la pantalla muestre el chip de juego.
+const _mtgGame = Game(
+  id: 'game-mtg',
+  code: 'mtg',
+  name: 'Magic: The Gathering',
+  isActive: true,
+);
+
+/// Config MTG completa: habilita secciones COLOR, RAREZA, TIPO y CMC.
+const _mtgConfig = GameConfig(
+  gameId: 'game-mtg',
+  gameCode: 'mtg',
+  colors: ['W', 'U', 'B', 'R', 'G'],
+  cardTypes: ['Creature', 'Sorcery', 'Instant', 'Artifact', 'Enchantment'],
+  rarities: ['common', 'uncommon', 'rare', 'mythic'],
+  basicLands: ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'],
+  hasManaColor: true,
+  hasSideboard: true,
+  hasCommander: true,
+);
 
 void main() {
   late FakeSearchService fakeSearchService;
@@ -29,6 +51,18 @@ void main() {
           gameServiceProvider.overrideWithValue(fakeGameService),
         ],
       );
+
+  /// Pump con el juego MTG stubbeado y su chip seleccionado.
+  /// Sin juego seleccionado la pantalla no muestra COLOR/RAREZA/TIPO/CMC
+  /// (las secciones dependen de la config del juego elegido).
+  Future<void> pumpWithMtg(WidgetTester tester) async {
+    fakeGameService.stubGames([_mtgGame]);
+    fakeGameService.stubGameConfig(_mtgConfig);
+    await tester.pumpWidget(buildSearch());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Magic: The Gathering'));
+    await tester.pumpAndSettle();
+  }
 
   group('SearchScreen — UI básica', () {
     testWidgets('muestra el campo de búsqueda', (tester) async {
@@ -108,8 +142,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(400, 1100));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(buildSearch());
-      await tester.pumpAndSettle();
+      await pumpWithMtg(tester);
 
       await tester.tap(find.text('FILTROS AVANZADOS'));
       await tester.pumpAndSettle();
@@ -125,8 +158,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(400, 1100));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(buildSearch());
-      await tester.pumpAndSettle();
+      await pumpWithMtg(tester);
 
       await tester.tap(find.text('FILTROS AVANZADOS'));
       await tester.pumpAndSettle();
@@ -138,6 +170,10 @@ void main() {
     });
 
     testWidgets('filtro CMC oculta cartas que no coinciden', (tester) async {
+      // Pantalla más alta: chips de juego + panel expandido no caben en 800x600
+      await tester.binding.setSurfaceSize(const Size(400, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
       fakeSearchService.stubCatalogSearch(
         const HybridSearchResponse(
           query: 'creature',
@@ -168,8 +204,7 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(buildSearch());
-      await tester.pumpAndSettle();
+      await pumpWithMtg(tester);
 
       await tester.enterText(find.byType(TextField), 'creature');
       await tester.pump(const Duration(milliseconds: 500));
@@ -191,6 +226,10 @@ void main() {
     });
 
     testWidgets('filtro CMC 7+ incluye cartas con CMC >= 7', (tester) async {
+      // Pantalla más alta: chips de juego + panel expandido no caben en 800x600
+      await tester.binding.setSurfaceSize(const Size(400, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
       fakeSearchService.stubCatalogSearch(
         const HybridSearchResponse(
           query: 'big',
@@ -221,8 +260,7 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(buildSearch());
-      await tester.pumpAndSettle();
+      await pumpWithMtg(tester);
 
       await tester.enterText(find.byType(TextField), 'big');
       await tester.pump(const Duration(milliseconds: 500));
@@ -271,8 +309,7 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(buildSearch());
-      await tester.pumpAndSettle();
+      await pumpWithMtg(tester);
 
       await tester.enterText(find.byType(TextField), 'test');
       await tester.pump(const Duration(milliseconds: 500));
