@@ -33,6 +33,24 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions "environment"
+    productFlavors {
+        // AGP prohíbe nombres de flavor que empiecen con 'test'
+        // (reservado para test tasks), por eso el flavor del entorno de
+        // test se llama 'qa': applicationId/label/versionName sí llevan
+        // el vocabulario "test" (.test / Vitriol TCG (Test) / -test).
+        qa {
+            dimension "environment"
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+            resValue "string", "app_name", "Vitriol TCG (Test)"
+        }
+        prod {
+            dimension "environment"
+            resValue "string", "app_name", "Vitriol TCG"
+        }
+    }
+
     signingConfigs {
         release {
             if (keystorePropertiesFile.exists()) {
