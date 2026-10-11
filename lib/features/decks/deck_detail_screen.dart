@@ -24,7 +24,7 @@ class DeckDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late TabController _tabController;
   DeckAnalysis? _analysis;
   bool _searchExpanded = false;
@@ -76,11 +76,14 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen>
     final hasCommander = config?.hasCommander ?? false;
     final newTabCount = 1 + (hasSideboard ? 1 : 0) + (hasCommander ? 1 : 0);
     if (newTabCount != _tabController.length) {
-      final safeIndex = _tabController.index.clamp(0, newTabCount - 1);
-      _tabController.dispose();
+      // No disponer acá: TabBar/TabBarView siguen suscriptos al controller
+      // viejo hasta su didUpdateWidget. Disponerlo en post-frame evita el
+      // "used after being disposed" en el removeListener de ese detach.
+      final oldController = _tabController;
+      WidgetsBinding.instance.addPostFrameCallback((_) => oldController.dispose());
       _tabController = TabController(
         length: newTabCount,
-        initialIndex: safeIndex,
+        initialIndex: _tabController.index.clamp(0, newTabCount - 1),
         vsync: this,
       );
     }
