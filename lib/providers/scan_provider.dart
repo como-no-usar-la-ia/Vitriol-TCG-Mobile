@@ -84,6 +84,17 @@ class ScanNotifier extends StateNotifier<ScanState> {
     }
   }
 
+  /// Consenso del stream multi-frame: el match ya está resuelto server-side.
+  /// Registra la lectura en la sesión sin pasar por el OCR de nuevo.
+  void processStreamConsensus(OcrResponse result) {
+    state = state.copyWith(
+      stage: ProcessingStage.done,
+      ocrResult: result,
+      ocrError: null,
+      sessionScanned: state.sessionScanned + 1,
+    );
+  }
+
   /// Llamar al iniciar la captura de foto
   void startCapture() {
     state = state.copyWith(stage: ProcessingStage.capturing);
