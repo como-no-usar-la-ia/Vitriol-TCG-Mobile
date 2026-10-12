@@ -1,6 +1,54 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:camera/camera.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mtcg_mobile/features/scan/utils/frame_quality.dart';
 import 'package:mtcg_mobile/features/scan/utils/stream_scanner.dart';
+
+/// Plano Y sintético con varianza del Laplaciano conocida sobre la franja
+/// del nombre: mitad izquierda plana (respuesta 0) + mitad derecha tablero
+/// 2px de amplitud entera `a` → respuestas {0, ±8a}, varianza ≈ 32a².
+/// Con amplitud entera el valor es reproducible sin dependencias de image.
+Uint8List _yPlane({
+  required int width,
+  required int height,
+  required int checkerAmplitude,
+  int? bytesPerRow,
+  int baseLuma = 128,
+}) {
+  final stride = bytesPerRow ?? width;
+  final plane = Uint8List(stride * height)..fillRange(0, stride * height, baseLuma);
+  final band = (height * 0.13).round();
+  final half = width ~/ 2;
+  for (var y = 1; y < band - 1; y++) {
+    for (var x = 1; x < width - 1; x++) {
+      if (x < half) continue;
+      final hi = (x + y) % 2 == 0;
+      plane[y * stride + x] = baseLuma + (hi ? checkerAmplitude : -checkerAmplitude);
+    }
+  }
+  return plane;
+}
+
+FrameQuality _qualityAt(
+  int width,
+  int height,
+  int checkerAmplitude, {
+  int? bytesPerRow,
+}) {
+  return evaluateFrameQuality(
+    yPlane: _yPlane(
+      width: width,
+      height: height,
+      checkerAmplitude: checkerAmplitude,
+      bytesPerRow: bytesPerRow,
+    ),
+    width: width,
+    height: height,
+    bytesPerRow: bytesPerRow ?? width,
+  );
+}
 
 void main() {
   group('StreamScanner voting', () {
@@ -112,6 +160,89 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(reasons, contains('session_timeout'));
       expect(scanner.isRunning, isFalse);
+    });
+  });
+
+  group('filtro de nitidez y calibración por resolución (VIT-107)', () {
+    // Varianza ≈ 32a² (a entero): a=1 → ~32, a=2 → ~128, plana → ~0.
+    const corpusWidth = 1728;
+
+    test('umbral normalizado: fórmula s² con clamp al base y piso mínimo', () {
+      expect(
+        normalizedSharpnessThreshold(baseThreshold: 120, frameWidth: 720),
+        closeTo(120 * math.pow(720 / corpusWidth, 2), 0.01),
+      );
+      expect(
+        normalizedSharpnessThreshold(baseThreshold: 120, frameWidth: corpusWidth),
+        120,
+      );
+      // Más ancho que el corpus: no se exige más que el umbral calibrado.
+      expect(
+        normalizedSharpnessThreshold(baseThreshold: 120, frameWidth: 2400),
+        120,
+      );
+      // Muy chico: el piso evita aceptar ruido puro.
+      expect(
+        normalizedSharpnessThreshold(baseThreshold: 120, frameWidth: 320),
+        minSharpnessThreshold,
+      );
+    });
+
+    test('frame legible a resolución del corpus pasa con el umbral base', () {
+      final q = _qualityAt(corpusWidth, 2419, 2); // varianza ~128
+      expect(q.sharpness, closeTo(128, 7));
+      expect(q.rejectionReason, isNull);
+      expect(q.effectiveThreshold, 120);
+    });
+
+    test('frame legible a 720 px pasa con umbral normalizado y NO pasaba con el fijo', () {
+      // La prueba del board 12/10: previews reales medían 22-25 contra el
+      // umbral fijo 120 (calibrado a ~1728 px) → 100% de rechazo.
+      final q = _qualityAt(720, 480, 1); // varianza ~32: carta legible en preview
+      expect(q.sharpness, closeTo(32, 2));
+      expect(q.sharpness, lessThan(120)); // el umbral fijo viejo lo rechazaba
+      expect(q.effectiveThreshold, closeTo(120 * math.pow(720 / corpusWidth, 2), 0.01));
+      expect(q.rejectionReason, isNull); // el normalizado lo acepta
+    });
+
+    test('frame borroso se rechaza en cualquier resolución', () {
+      final blur720 = _qualityAt(720, 480, 0); // varianza ~0 < umbral ~20.8
+      expect(blur720.rejectionReason, 'sharpness');
+      final blurCorpus = _qualityAt(corpusWidth, 2419, 0);
+      expect(blurCorpus.rejectionReason, 'sharpness');
+    });
+
+    test('brillo extremo se rechaza antes de medir nitidez', () {
+      FrameQuality qualityAt(int luma) => evaluateFrameQuality(
+            yPlane: Uint8List(320 * 240)..fillRange(0, 320 * 240, luma),
+            width: 320,
+            height: 240,
+            bytesPerRow: 320,
+          );
+      expect(qualityAt(30).rejectionReason, 'brightness');
+      expect(qualityAt(30).sharpness, 0); // nitidez ni se mide
+      expect(qualityAt(240).rejectionReason, 'brightness');
+      // Gris medio con contenido: aceptado.
+      final legible = evaluateFrameQuality(
+        yPlane: _yPlane(width: 320, height: 240, checkerAmplitude: 1),
+        width: 320,
+        height: 240,
+        bytesPerRow: 320,
+      );
+      expect(legible.rejectionReason, isNull);
+    });
+
+    test('respeta bytesPerRow con padding (stride > width)', () {
+      final tight = _qualityAt(720, 480, 1);
+      final padded = _qualityAt(720, 480, 1, bytesPerRow: 784);
+      expect(padded.sharpness, closeTo(tight.sharpness, 2));
+      expect(padded.rejectionReason, isNull);
+    });
+
+    test('frames 4K se muestrean cada 2 columnas sin rechazar contenido nítido', () {
+      final q = _qualityAt(3840, 2160, 2); // varianza ~128 >= umbral clamp 120
+      expect(q.rejectionReason, isNull);
+      expect(q.sharpness, closeTo(128, 7));
     });
   });
 }
