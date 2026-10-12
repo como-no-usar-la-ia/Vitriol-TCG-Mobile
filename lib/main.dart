@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'app.dart';
 import 'core/prefs/app_prefs.dart';
 import 'providers/auth_provider.dart';
@@ -10,6 +12,14 @@ import 'services/library_cache_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // VIT-108: galería vía Android Photo Picker scoped (sin acceso amplio a
+  // medios). En Android 13+ el picker nativo ya es el default del plugin;
+  // este flag lo habilita también en Android 11/12 vía backport.
+  final imagePickerImplementation = ImagePickerPlatform.instance;
+  if (imagePickerImplementation is ImagePickerAndroid) {
+    imagePickerImplementation.useAndroidPhotoPicker = true;
+  }
 
   // Inicializar servicios de persistencia
   final cacheService = LibraryCacheService();

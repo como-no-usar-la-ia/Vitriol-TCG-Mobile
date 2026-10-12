@@ -1,9 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <!-- VIT-108: sin permisos amplios de medios (READ_MEDIA_IMAGES /
+         READ_EXTERNAL_STORAGE). La galería entra por Android Photo Picker
+         scoped: la app solo recibe la URI de lo que el usuario elige. -->
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
