@@ -46,20 +46,19 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
   late String _language;
   bool _isSaving = false;
 
-
   static List<(String, String)> _languages(BuildContext context) => [
-    ('en', context.l10n.labelLanguageEn),
-    ('es', context.l10n.labelLanguageEs),
-    ('fr', context.l10n.labelLanguageFr),
-    ('de', context.l10n.labelLanguageDe),
-    ('it', context.l10n.labelLanguageIt),
-    ('pt', context.l10n.labelLanguagePt),
-    ('ja', context.l10n.labelLanguageJa),
-    ('ko', context.l10n.labelLanguageKo),
-    ('ru', context.l10n.labelLanguageRu),
-    ('zhs', context.l10n.labelLanguageZhs),
-    ('zht', context.l10n.labelLanguageZht),
-  ];
+        ('en', context.l10n.labelLanguageEn),
+        ('es', context.l10n.labelLanguageEs),
+        ('fr', context.l10n.labelLanguageFr),
+        ('de', context.l10n.labelLanguageDe),
+        ('it', context.l10n.labelLanguageIt),
+        ('pt', context.l10n.labelLanguagePt),
+        ('ja', context.l10n.labelLanguageJa),
+        ('ko', context.l10n.labelLanguageKo),
+        ('ru', context.l10n.labelLanguageRu),
+        ('zhs', context.l10n.labelLanguageZhs),
+        ('zht', context.l10n.labelLanguageZht),
+      ];
 
   @override
   void initState() {
@@ -210,7 +209,8 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
           const SizedBox(height: 8),
 
           // Cantidad
-          Text(context.l10n.labelQuantity, style: Theme.of(context).textTheme.labelLarge),
+          Text(context.l10n.labelQuantity,
+              style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -224,9 +224,8 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(width: 16),
               IconButton.outlined(
-                onPressed: _quantity < 100
-                    ? () => setState(() => _quantity++)
-                    : null,
+                onPressed:
+                    _quantity < 100 ? () => setState(() => _quantity++) : null,
                 icon: const Icon(Icons.add),
               ),
             ],
@@ -235,14 +234,14 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
           const SizedBox(height: 16),
 
           // Condición
-          Text(context.l10n.labelCondition, style: Theme.of(context).textTheme.labelLarge),
+          Text(context.l10n.labelCondition,
+              style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             value: _condition,
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
-              contentPadding:
-                  EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             items: [
               for (final (value, label) in buildCardConditions(context))
@@ -260,14 +259,14 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
           ),
 
           // Idioma
-          Text(context.l10n.labelLanguage, style: Theme.of(context).textTheme.labelLarge),
+          Text(context.l10n.labelLanguage,
+              style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             value: _language,
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
-              contentPadding:
-                  EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             items: [
               for (final (value, label) in _languages(context))
@@ -279,7 +278,8 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
 
           // Ubicación
           if (locations.isNotEmpty) ...[
-            Text(context.l10n.labelLocation, style: Theme.of(context).textTheme.labelLarge),
+            Text(context.l10n.labelLocation,
+                style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
             DropdownButtonFormField<String?>(
               value: _locationId,
@@ -304,7 +304,8 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
 
           // Mazo
           if (decks.isNotEmpty) ...[
-            Text(context.l10n.labelDeck, style: Theme.of(context).textTheme.labelLarge),
+            Text(context.l10n.labelDeck,
+                style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
             DropdownButtonFormField<String?>(
               value: _deckId,
@@ -314,7 +315,8 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
                     EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
               items: [
-                DropdownMenuItem(value: null, child: Text(context.l10n.labelNoDeck)),
+                DropdownMenuItem(
+                    value: null, child: Text(context.l10n.labelNoDeck)),
                 for (final deck in decks)
                   DropdownMenuItem(value: deck.id, child: Text(deck.name)),
               ],
@@ -340,7 +342,11 @@ class _QuickAddFormState extends ConsumerState<QuickAddForm> {
                           strokeWidth: 2, color: VitrioleColors.surfaceDeepest),
                     )
                   : const Icon(Icons.add),
-              label: Text(context.l10n.actionAddToCollection),
+              label: Text(
+                _isSaving
+                    ? context.l10n.actionAdding
+                    : context.l10n.actionAddToCollection,
+              ),
             ),
           ),
         ],

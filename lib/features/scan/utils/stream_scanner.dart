@@ -32,6 +32,7 @@ class StreamScanner {
     required this.onConsensus,
     required this.onFrameRejected,
     this.onFrameAccepted,
+    this.onReadingSubmitted,
     this.minFrames = 3,
     this.sharpnessThreshold = defaultSharpnessThreshold,
     this.analysisInterval = const Duration(milliseconds: 350),
@@ -39,10 +40,17 @@ class StreamScanner {
   });
 
   /// Consenso alcanzado: display name ganador, score promedio y lecturas.
-  final void Function(String displayName, double score, List<String> readings) onConsensus;
+  final void Function(String displayName, double score, List<String> readings)
+      onConsensus;
 
   /// Telemetría de descarte (debug + calibración de umbral).
   final void Function(String reason, double value) onFrameRejected;
+
+  /// Progreso del consenso: lecturas válidas acumuladas vs requeridas.
+  /// El host lo usa para el estado "Leyendo carta... N/3" del overlay.
+  /// No se dispara cuando la lectura alcanzó el consenso: en ese caso avisa
+  /// onConsensus.
+  final void Function(int readings, int required)? onReadingSubmitted;
 
   /// Frame que pasó el filtro de calidad: el host lo codifica, llama a
   /// /ocr/extract y devuelve la lectura via submitReading().
@@ -221,12 +229,19 @@ class StreamScanner {
 
   /// Hook de lectura: en producción codifica el frame y llama al endpoint;
   /// los tests inyectan lecturas determinísticas.
-  Future<void> submitReading(String ocrText, double score, String? display) async {
+  Future<void> submitReading(
+      String ocrText, double score, String? display) async {
     if (_resolved) return;
-    if (display == null || display.isEmpty) return; // lectura sin match: descartada
+    // lectura sin match: descartada
+    if (display == null || display.isEmpty) {
+      return;
+    }
     _readings.add(_Reading(ocrText, score, display));
     if (_readings.length >= minFrames) {
       _vote();
+    }
+    if (!_resolved) {
+      onReadingSubmitted?.call(_readings.length, minFrames);
     }
   }
 
@@ -256,10 +271,12 @@ class StreamScanner {
       }
     });
     // Consenso: mayoría absoluta de las lecturas acumuladas
-    if (winnerVotes >= (minFrames / 2).ceil() && winnerVotes / _readings.length >= 0.5) {
+    if (winnerVotes >= (minFrames / 2).ceil() &&
+        winnerVotes / _readings.length >= 0.5) {
       _resolved = true;
       stop();
-      onConsensus(winner, winnerScore, _readings.map((r) => r.ocrText).toList());
+      onConsensus(
+          winner, winnerScore, _readings.map((r) => r.ocrText).toList());
     }
   }
 }

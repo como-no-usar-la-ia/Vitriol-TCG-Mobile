@@ -42,6 +42,9 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
   Timer? _debounce;
   List<CardSearchResult> _searchResults = [];
   bool _isSearching = false;
+  // VIT-108: el match exacto post-OCR (~0.3-0.8s) antes era mudo: el usuario
+  // veía el sheet estático sin saber que algo pasaba.
+  bool _isConfirming = false;
 
   // Selected card/version
   CardSearchResult? _selectedCard;
@@ -63,7 +66,8 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
     final setCode = widget.ocrResult.setInfo?.setCode;
     final collectorNum = widget.ocrResult.setInfo?.collectorNumber;
     if (setCode != null && collectorNum != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _tryExactMatch(setCode, collectorNum));
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _tryExactMatch(setCode, collectorNum));
     } else if (prefill.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _search(prefill));
     }
@@ -77,6 +81,7 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
   }
 
   Future<void> _tryExactMatch(String setCode, String collectorNumber) async {
+    setState(() => _isConfirming = true);
     try {
       final version = await ref
           .read(searchNotifierProvider.notifier)
@@ -90,6 +95,8 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
       }
     } catch (e) {
       debugPrint('[ScanResult] Error buscando match exacto: $e');
+    } finally {
+      if (mounted) setState(() => _isConfirming = false);
     }
     // Exact match fallido → buscar por nombre
     final query = widget.ocrResult.canonicalName ?? widget.ocrResult.text;
@@ -249,7 +256,8 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
 
   String get _viewTitle => switch (_view) {
         _SheetView.search => context.l10n.scanTitleIdentifyCard,
-        _SheetView.versions => _selectedCard?.name ?? context.l10n.scanTitleVersions,
+        _SheetView.versions =>
+          _selectedCard?.name ?? context.l10n.scanTitleVersions,
         _SheetView.quickAdd => context.l10n.actionAddToCollection,
       };
 
@@ -312,10 +320,31 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
               widget.ocrResult.detectedLanguage != 'en') ...[
             const SizedBox(height: 6),
             Text(
-              context.l10n.scanMsgDetectedLanguage(widget.ocrResult.detectedLanguage!),
+              context.l10n
+                  .scanMsgDetectedLanguage(widget.ocrResult.detectedLanguage!),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
+            ),
+          ],
+
+          if (_isConfirming) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  context.l10n.scanMsgConfirming,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
             ),
           ],
 
@@ -366,7 +395,9 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
       itemBuilder: (context, i) {
         final version = _versions[i];
         final isSelected = _selectedVersion?.id == version.id;
-        final cardName = _selectedCard?.name ?? widget.ocrResult.canonicalName ?? widget.ocrResult.text;
+        final cardName = _selectedCard?.name ??
+            widget.ocrResult.canonicalName ??
+            widget.ocrResult.text;
         return ListTile(
           selected: isSelected,
           leading: GestureDetector(
@@ -411,8 +442,8 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
                   )
                 : const Icon(Icons.style_outlined),
           ),
-          title:
-              Text('${version.setCode.toUpperCase()} · #${version.collectorNumber}'),
+          title: Text(
+              '${version.setCode.toUpperCase()} · #${version.collectorNumber}'),
           subtitle: Text(version.setName ?? ''),
           trailing: Text(
             version.rarity ?? '',
@@ -431,8 +462,9 @@ class _ScanResultSheetState extends ConsumerState<ScanResultSheet> {
     if (_selectedVersion == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final cardName =
-        _selectedCard?.name ?? widget.ocrResult.canonicalName ?? widget.ocrResult.text;
+    final cardName = _selectedCard?.name ??
+        widget.ocrResult.canonicalName ??
+        widget.ocrResult.text;
     return QuickAddForm(
       version: _selectedVersion!,
       cardName: cardName,

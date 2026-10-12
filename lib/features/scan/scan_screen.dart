@@ -21,6 +21,7 @@ import '../shared/widgets/vitriol_symbol.dart';
 import 'utils/frame_encoder.dart';
 import 'utils/image_crop.dart';
 import 'utils/stream_scanner.dart';
+import 'utils/sustained_hint_tracker.dart';
 import 'widgets/batch_config_sheet.dart';
 import 'widgets/scan_overlay.dart';
 import 'widgets/scan_result_sheet.dart';
@@ -42,6 +43,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   StreamScanner? _streamScanner;
   bool _streamMode = false;
   String _streamStatus = '';
+  // VIT-108: hint sostenido de luz/distancia — no parpadea con cada frame
+  // rechazado, solo cuando el problema persiste (~2s de racha).
+  final SustainedRejectionTracker _hintTracker = SustainedRejectionTracker();
+  String? _sustainedHint;
 
   @override
   void initState() {
@@ -111,12 +116,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         .toList();
 
     if (backCameras.isEmpty) {
-      developer.log('No hay cámaras traseras, usando primera disponible', name: 'ScanScreen');
+      developer.log('No hay cámaras traseras, usando primera disponible',
+          name: 'ScanScreen');
       return cameras.first;
     }
 
     if (backCameras.length == 1) {
-      developer.log('Una sola cámara trasera: ${backCameras.first.name}', name: 'ScanScreen');
+      developer.log('Una sola cámara trasera: ${backCameras.first.name}',
+          name: 'ScanScreen');
       return backCameras.first;
     }
 
@@ -124,7 +131,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     // Las cámaras secundarias a veces tienen valores diferentes
     for (final camera in backCameras) {
       if (camera.sensorOrientation == 90) {
-        developer.log('Seleccionada por sensorOrientation=90: ${camera.name}', name: 'ScanScreen');
+        developer.log('Seleccionada por sensorOrientation=90: ${camera.name}',
+            name: 'ScanScreen');
         return camera;
       }
     }
@@ -144,12 +152,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     }
 
     if (mainCamera != null) {
-      developer.log('Seleccionada por ID más bajo: ${mainCamera.name}', name: 'ScanScreen');
+      developer.log('Seleccionada por ID más bajo: ${mainCamera.name}',
+          name: 'ScanScreen');
       return mainCamera;
     }
 
     // Fallback
-    developer.log('Fallback: primera cámara trasera: ${backCameras.first.name}', name: 'ScanScreen');
+    developer.log('Fallback: primera cámara trasera: ${backCameras.first.name}',
+        name: 'ScanScreen');
     return backCameras.first;
   }
 
@@ -160,7 +170,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     // Si es la primera vez (notDetermined) o hay razón para mostrar rationale,
     // mostrar la pantalla custom antes del diálogo del sistema.
     if (currentStatus.isDenied) {
-      final shouldShowRationale = await Permission.camera.shouldShowRequestRationale;
+      final shouldShowRationale =
+          await Permission.camera.shouldShowRequestRationale;
       if (shouldShowRationale && mounted) {
         final confirmed = await _showCameraRationale();
         if (!mounted || !confirmed) return;
@@ -185,7 +196,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
       final controller = CameraController(
         backCamera,
-        ResolutionPreset.ultraHigh, // 4K si el dispositivo lo soporta, fallback automático
+        ResolutionPreset
+            .ultraHigh, // 4K si el dispositivo lo soporta, fallback automático
         enableAudio: false,
         // yuv420: los planos entregan luma real para el filtro de calidad y
         // son el formato que encodeFrameToJpeg convierte. Con jpeg el plano
@@ -243,9 +255,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
     // prender: no puede convivir con takePicture en algunos devices
     if (_isCapturing) return;
+    _hintTracker.reset();
     setState(() {
       _streamMode = true;
       _streamStatus = 'Buscando carta...';
+      _sustainedHint = null;
     });
 
     final ocrService = ref.read(ocrServiceProvider);
@@ -257,16 +271,31 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       },
       onFrameRejected: (reason, value) {
         if (!mounted) return;
+        // El rechazo individual no toca el estado (antes parpadeaba con cada
+        // frame): solo el problema sostenido muestra hint.
+        if (reason == 'session_timeout') {
+          _hintTracker.reset();
+          setState(() {
+            _streamStatus = 'Sin lectura estable. Probá con la foto manual.';
+            _sustainedHint = null;
+          });
+          return;
+        }
+        setState(() => _sustainedHint = _hintTracker.register(reason));
+      },
+      onReadingSubmitted: (readings, required) {
+        if (!mounted) return;
         setState(() {
-          _streamStatus = switch (reason) {
-            'sharpness' => 'Acercá / enfocá (nitidez ${value.round()})',
-            'brightness' => 'Ajustá la luz (brillo ${value.round()})',
-            'session_timeout' => 'Sin lectura estable. Probá con la foto manual.',
-            _ => 'Frame descartado',
-          };
+          _streamStatus = context.l10n.scanMsgReadingCard(readings, required);
         });
       },
-      onFrameAccepted: (frame) => _ocrFrame(frame, ocrService),
+      onFrameAccepted: (frame) {
+        _hintTracker.reset();
+        if (mounted && _sustainedHint != null) {
+          setState(() => _sustainedHint = null);
+        }
+        return _ocrFrame(frame, ocrService);
+      },
     );
     _streamScanner = scanner;
     scanner.start(controller);
@@ -305,7 +334,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
   /// Consenso del stream: navegar al resultado con el match ya resuelto.
   Future<void> _onStreamConsensus(String displayName, double score) async {
-    setState(() => _streamStatus = '✓ $displayName');
+    _hintTracker.reset();
+    setState(() {
+      _streamStatus = '✓ $displayName';
+      _sustainedHint = null;
+    });
     // El result sheet espera un OcrResponse; armamos uno sintético con el
     // display matcheado para reusar el flujo de selección/quick-add. El
     // nombre canonico viaja en canonical_name: el sheet lo usa para el
@@ -518,7 +551,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         // Estado del modo stream en vivo
         if (_streamMode)
           Positioned(
-            bottom: 120,
+            bottom: _sustainedHint != null ? 170 : 120,
             left: 24,
             right: 24,
             child: Center(
@@ -539,22 +572,68 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
             ),
           ),
 
+        // Hint sostenido de luz/distancia: aparece solo si el problema
+        // persiste (~2s), para guiar sin parpadear con cada frame.
+        if (_streamMode && _sustainedHint != null)
+          Positioned(
+            bottom: 120,
+            left: 24,
+            right: 24,
+            child: Center(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: VitrioleColors.vitriolDim.withOpacity(0.25),
+                  borderRadius: BorderRadius.circular(VitrioleRadius.chip),
+                  border: Border.all(
+                    color: VitrioleColors.vitriolPrimary.withOpacity(0.5),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _sustainedHint == 'brightness'
+                          ? Icons.light_mode
+                          : Icons.center_focus_weak,
+                      size: 16,
+                      color: VitrioleColors.vitriolPrimary,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _sustainedHint == 'brightness'
+                          ? context.l10n.scanHintBrightness
+                          : context.l10n.scanHintSharpness,
+                      style: const TextStyle(
+                        color: VitrioleColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
         // Stats de sesión
         Positioned(
           top: 8,
           left: 0,
           right: 0,
           child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: VitrioleColors.surfaceElevated.withOpacity(0.85),
-                    borderRadius: BorderRadius.circular(VitrioleRadius.chip),
-                    border: Border.all(color: VitrioleColors.borderDim),
-                  ),
-                  child: Text(
-                    context.l10n.scanSessionStats(scanState.sessionScanned, scanState.sessionAdded),
-                    style: const TextStyle(color: VitrioleColors.ash, fontSize: 12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: VitrioleColors.surfaceElevated.withOpacity(0.85),
+                borderRadius: BorderRadius.circular(VitrioleRadius.chip),
+                border: Border.all(color: VitrioleColors.borderDim),
+              ),
+              child: Text(
+                context.l10n.scanSessionStats(
+                    scanState.sessionScanned, scanState.sessionAdded),
+                style: const TextStyle(color: VitrioleColors.ash, fontSize: 12),
               ),
             ),
           ),
@@ -582,7 +661,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
             tooltip: context.l10n.scanTooltipRefocus,
             backgroundColor: VitrioleColors.surfaceElevated.withOpacity(0.85),
             onPressed: _refocus,
-            child: const Icon(Icons.center_focus_strong, color: VitrioleColors.textPrimary),
+            child: const Icon(Icons.center_focus_strong,
+                color: VitrioleColors.textPrimary),
           ),
         ),
 
@@ -710,7 +790,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         decoration: BoxDecoration(
           color: VitrioleColors.vitriolDim.withOpacity(0.20),
           borderRadius: BorderRadius.circular(VitrioleRadius.chip),
-          border: Border.all(color: VitrioleColors.vitriolPrimary.withOpacity(0.50)),
+          border: Border.all(
+              color: VitrioleColors.vitriolPrimary.withOpacity(0.50)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
