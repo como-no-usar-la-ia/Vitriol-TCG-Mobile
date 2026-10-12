@@ -133,4 +133,70 @@ void main() {
       expect(jpeg, isNull);
     });
   });
+
+  group('rotación por sensorOrientation', () {
+    /// YUV420 con mitad izquierda roja (Y=82, Cb=90, Cr=240) y mitad
+    /// derecha azul (Y=29, Cb=255, Cr=107), para verificar el mapeo de la
+    /// rotación en el JPEG resultante.
+    List<FramePlane> _yuvSplitVertical(int width, int height) {
+      final y = Uint8List(width * height);
+      final uvW = width ~/ 2;
+      final uvH = height ~/ 2;
+      final u = Uint8List(uvW * uvH);
+      final v = Uint8List(uvW * uvH);
+      for (var row = 0; row < height; row++) {
+        for (var col = 0; col < width; col++) {
+          y[row * width + col] = col < width ~/ 2 ? 82 : 29;
+        }
+      }
+      for (var row = 0; row < uvH; row++) {
+        for (var col = 0; col < uvW; col++) {
+          // cada muestra de croma cubre 2 px: roja si su par cae a la izquierda
+          final red = col * 2 < width ~/ 2;
+          u[row * uvW + col] = red ? 90 : 255;
+          v[row * uvW + col] = red ? 240 : 107;
+        }
+      }
+      return [
+        _plane(y, width),
+        _plane(u, uvW),
+        _plane(v, uvW),
+      ];
+    }
+
+    test('90° horario: 64x48 pasa a 48x64 y columnas del src quedan como filas', () {
+      // dst(x,y) = src(y, H-1-x): la fila y del destino barre la columna y
+      // del source → el split vertical rojo|azul queda horizontal arriba|abajo.
+      final jpeg = encodeFrameDataToJpeg(
+        width: 64,
+        height: 48,
+        group: ImageFormatGroup.yuv420,
+        planes: _yuvSplitVertical(64, 48),
+        sensorOrientation: 90,
+      );
+
+      final decoded = img.decodeJpg(jpeg!);
+      expect(decoded!.width, 48);
+      expect(decoded.height, 64);
+      final top = decoded.getPixel(24, 16);
+      expect(top.r, greaterThan(150));
+      final bottom = decoded.getPixel(24, 48);
+      expect(bottom.b, greaterThan(150));
+    });
+
+    test('sensorOrientation 0 deja el frame como viene', () {
+      final jpeg = encodeFrameDataToJpeg(
+        width: 64,
+        height: 48,
+        group: ImageFormatGroup.yuv420,
+        planes: _yuvSplitVertical(64, 48),
+      );
+
+      final decoded = img.decodeJpg(jpeg!);
+      expect(decoded!.width, 64);
+      expect(decoded.height, 48);
+      expect(decoded.getPixel(16, 24).r, greaterThan(150));
+      expect(decoded.getPixel(48, 24).b, greaterThan(150));
+    });
+  });
 }

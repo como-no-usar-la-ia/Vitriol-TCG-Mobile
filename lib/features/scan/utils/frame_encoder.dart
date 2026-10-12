@@ -14,12 +14,21 @@ import 'package:image/image.dart' as img;
 /// Formatos: yuv420 de 3 planos (default Android) y bgra8888 (default iOS).
 /// Downsample x2 si el lado largo es >= 2000 px (4K → ~1080p): el OCR del
 /// nombre no necesita más resolución y son 4x menos píxeles.
-Future<Uint8List?> encodeFrameToJpeg(CameraImage frame) async {
+///
+/// [sensorOrientation]: ángulo horario (valor de CameraDescription en
+/// Android) para dejar el frame en orientación de display, igual que lo que
+/// produce takePicture. Sin rotación, los frames de stream llegan en
+/// orientación de sensor (landscape) y el OCR server no lee texto lateral.
+Future<Uint8List?> encodeFrameToJpeg(
+  CameraImage frame, {
+  int sensorOrientation = 0,
+}) async {
   try {
     final data = _FrameData(
       width: frame.width,
       height: frame.height,
       group: frame.format.group,
+      sensorOrientation: sensorOrientation,
       planes: frame.planes
           .map(
             (p) => FramePlane(
@@ -59,11 +68,13 @@ Uint8List? encodeFrameDataToJpeg({
   required int height,
   required ImageFormatGroup group,
   required List<FramePlane> planes,
+  int sensorOrientation = 0,
 }) {
   return _encodeTask(_FrameData(
     width: width,
     height: height,
     group: group,
+    sensorOrientation: sensorOrientation,
     planes: planes,
   ));
 }
@@ -74,23 +85,31 @@ class _FrameData {
     required this.height,
     required this.group,
     required this.planes,
+    this.sensorOrientation = 0,
   });
 
   final int width;
   final int height;
   final ImageFormatGroup group;
+  final int sensorOrientation;
   final List<FramePlane> planes;
 }
 
 Uint8List? _encodeTask(_FrameData d) {
   try {
-    final img.Image image;
+    img.Image image;
     if (d.group == ImageFormatGroup.bgra8888) {
       image = _fromBgra(d);
     } else if (d.group == ImageFormatGroup.yuv420) {
       image = _fromYuv420(d);
     } else {
       return null;
+    }
+    // copyRotate con ángulo positivo = horario (misma convención de
+    // sensorOrientation en Android: ángulo a girar la imagen del sensor
+    // para mostrarla derecha).
+    if (d.sensorOrientation % 360 != 0) {
+      image = img.copyRotate(image, angle: d.sensorOrientation);
     }
     return Uint8List.fromList(img.encodeJpg(image, quality: 85));
   } catch (e) {

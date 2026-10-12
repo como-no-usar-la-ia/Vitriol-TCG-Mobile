@@ -187,7 +187,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         backCamera,
         ResolutionPreset.ultraHigh, // 4K si el dispositivo lo soporta, fallback automático
         enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.jpeg,
+        // yuv420: los planos entregan luma real para el filtro de calidad y
+        // son el formato que encodeFrameToJpeg convierte. Con jpeg el plano
+        // 0 son bytes comprimidos: la nitidez medía ruido de compresión y el
+        // encode devolvía null → cero llamadas OCR en modo stream (VIT-107).
+        imageFormatGroup: ImageFormatGroup.yuv420,
       );
 
       await controller.initialize();
@@ -273,7 +277,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   Future<void> _ocrFrame(CameraImage frame, OcrService ocrService) async {
     try {
       final game = ref.read(scanNotifierProvider).selectedGame;
-      final jpeg = await encodeFrameToJpeg(frame);
+      // Los frames del stream llegan en orientación de sensor; se rotan
+      // igual que takePicture para que el OCR vea el nombre horizontal.
+      final sensorOrientation = _cameraController?.description.sensorOrientation ?? 0;
+      final jpeg = await encodeFrameToJpeg(frame, sensorOrientation: sensorOrientation);
       if (jpeg == null) return;
       final cropped = cropToCardRegion(jpeg);
       final b64 = base64Encode(cropped);
