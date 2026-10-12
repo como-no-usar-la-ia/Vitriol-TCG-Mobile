@@ -31,7 +31,8 @@ class ItemCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       elevation: 0,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(VitrioleRadius.physCard)),
+        borderRadius:
+            BorderRadius.all(Radius.circular(VitrioleRadius.physCard)),
         side: BorderSide(color: VitrioleColors.borderDim),
       ),
       child: InkWell(
@@ -68,7 +69,8 @@ class ItemCard extends StatelessWidget {
           padding: const EdgeInsets.only(right: 16),
           decoration: const BoxDecoration(
             color: VitrioleColors.rustWarning,
-            borderRadius: BorderRadius.all(Radius.circular(VitrioleRadius.physCard)),
+            borderRadius:
+                BorderRadius.all(Radius.circular(VitrioleRadius.physCard)),
           ),
           child: const Icon(Icons.delete, color: Colors.white),
         ),
@@ -206,7 +208,8 @@ class _CardImage extends StatelessWidget {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.auto_awesome, size: 12, color: VitrioleColors.brass),
+                  Icon(Icons.auto_awesome,
+                      size: 12, color: VitrioleColors.brass),
                   SizedBox(width: 4),
                   Text(
                     'Foil',
@@ -264,77 +267,95 @@ class _CardInfo extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           decoration: BoxDecoration(
             color: scheme.surface.withOpacity(0.85),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                _first.cardName,
-                style: textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Row(
-                children: [
-                  Text(
-                    'x$_totalQuantity',
-                    style: textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 11,
-                    ),
-                  ),
-                  if (items.length == 1) ...[
-                    if (_first.condition != null) ...[
-                      const SizedBox(width: 6),
-                      ConditionBadge(condition: _first.condition!),
-                    ],
-                    if (_first.isFoil) ...[
-                      const SizedBox(width: 4),
-                      const Icon(Icons.auto_awesome,
-                          size: 10, color: Colors.amber),
-                    ],
-                  ] else ...[
-                    const SizedBox(width: 6),
-                    Text(
-                      _languages.join(' · '),
-                      style: textTheme.labelSmall?.copyWith(
-                        fontSize: 10,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              if (locationLabel != null)
-                Row(
-                  children: [
-                    Icon(
-                      _locationIcon,
-                      size: 11,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 3),
-                    Expanded(
-                      child: Text(
-                        locationLabel,
+          // El contenido puede no entrar en los 80px de info (font scale alto
+          // del dispositivo + fila de ubicación): scaleDown encoge el bloque
+          // en vez de overflowear. A escala 1.0 renderiza 1:1.
+          child: LayoutBuilder(
+            builder: (context, constraints) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.topLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _first.cardName,
                         style: textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                      Row(
+                        children: [
+                          Text(
+                            'x$_totalQuantity',
+                            style: textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 11,
+                            ),
+                          ),
+                          if (items.length == 1) ...[
+                            if (_first.condition != null) ...[
+                              const SizedBox(width: 6),
+                              ConditionBadge(condition: _first.condition!),
+                            ],
+                            if (_first.isFoil) ...[
+                              const SizedBox(width: 4),
+                              const Icon(Icons.auto_awesome,
+                                  size: 10, color: Colors.amber),
+                            ],
+                          ] else ...[
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                _languages.join(' · '),
+                                style: textTheme.labelSmall?.copyWith(
+                                  fontSize: 10,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (locationLabel != null)
+                        Row(
+                          children: [
+                            Icon(
+                              _locationIcon,
+                              size: 11,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 3),
+                            Expanded(
+                              child: Text(
+                                locationLabel,
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                  fontSize: 10,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ),
