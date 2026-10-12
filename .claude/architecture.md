@@ -23,6 +23,7 @@
 | Widgets compartidos | `lib/features/shared/widgets/` — `EmptyState` (empty_state.dart:7), `SkeletonBox` (skeleton_box.dart:6), `KpiCard` (kpi_card.dart:6), `RarityBadge` (rarity_badge.dart:8), `LanguageBadge` (language_badge.dart:5), `DeckChip` (deck_chip.dart:16), `SimilarityBadge` (similarity_badge.dart:6), app_scaffold, app_drawer, card_image_viewer, error_snackbar, password_checklist, splash_screen, vitriol_symbol | Revisar acá ANTES de crear cualquier widget transversal |
 | Fakes de test | `test/helpers/fake_services.dart` — FakeAuthService :22, FakeLibraryService :102, FakeSearchService :209, FakeDeckService :310, FakeGameService :342 + `test_app.dart` | Tests de widgets/providers: extender los fakes existentes, no crear mocks nuevos |
 | l10n | `lib/l10n/app_es.arb` + `l10n.yaml` | Strings de UI en .arb (`generate: true` en pubspec.yaml:90); tras editar correr codegen |
+| Calidad de frame (scan) | `lib/features/scan/utils/frame_quality.dart` — `evaluateFrameQuality`, `normalizedSharpnessThreshold` | ÚNICO evaluador de nitidez/brillo de frames del preview (VIT-107): umbral de nitidez SIEMPRE normalizado por resolución (s² contra `sharpnessCalibrationWidth`); indexar el plano Y con `bytesPerRow` (stride), nunca con width. Funciones puras testeables; StreamScanner delega acá |
 
 ## Rutas (GoRouter — lib/core/router/app_router.dart:94-190)
 
