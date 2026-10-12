@@ -1,14 +1,19 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
+
+import 'frame_quality.dart';
 
 /// StreamScanner: escaneo continuo multi-frame para el loop cerrado.
 ///
 /// Reemplaza la captura única (takePicture) por un agente de stream:
 /// - Analiza cada frame del preview en vivo (throttled, ~3 fps de análisis).
 /// - Descarta frames con nitidez insuficiente (varianza del Laplaciano sobre
-///   el crop del nombre; umbral calibrado con las fotos del corpus).
+///   el crop del nombre, con el umbral normalizado a la resolución del
+///   frame: ver frame_quality.dart — el umbral fijo del corpus rechazaba el
+///   100% de los previews legibles, VIT-107).
 /// - Acumula lecturas OCR válidas; con N lecturas (default 3) resuelve por
 ///   voto mayoritario sobre el match top-1 del léxico (server-side).
 /// - Auto-captura cuando hay consenso: la app ya no espera que el usuario
@@ -18,13 +23,17 @@ import 'package:flutter/foundation.dart';
 /// score + brillo). Las lecturas OCR salen de llamadas al /ocr/extract con
 /// la imagen del frame recortada (cropToCardRegion), así el matcher del
 /// server ve exactamente lo que el usuario ve en el overlay.
+///
+/// Diagnóstico: cada session_timeout loguea scanner.stats + la última
+/// medición (nitidez medida vs umbral efectivo) via developer.log, así la
+/// calibración del umbral se ajusta con datos de device y no a ciegas.
 class StreamScanner {
   StreamScanner({
     required this.onConsensus,
     required this.onFrameRejected,
     this.onFrameAccepted,
     this.minFrames = 3,
-    this.sharpnessThreshold = 120.0,
+    this.sharpnessThreshold = defaultSharpnessThreshold,
     this.analysisInterval = const Duration(milliseconds: 350),
     this.maxSessionMs = 15000,
   });
@@ -42,7 +51,8 @@ class StreamScanner {
   /// Lecturas necesarias para votar.
   final int minFrames;
 
-  /// Varianza del Laplaciano mínima para aceptar el frame.
+  /// Varianza del Laplaciano mínima a la resolución de calibración del
+  /// corpus (sharpnessCalibrationWidth). Por frame se aplica la escala s².
   final double sharpnessThreshold;
 
   /// Cada cuánto se analiza un frame del stream.
@@ -64,6 +74,14 @@ class StreamScanner {
   int _framesSeen = 0;
   int _framesAnalyzed = 0;
   int _framesRejected = 0;
+
+  // Última medición + datos del frame: alimentan el log de session_timeout
+  // (calibración del umbral con datos reales de device).
+  FrameQuality? _lastQuality;
+  int _lastFrameWidth = 0;
+  int _lastFrameHeight = 0;
+  ImageFormatGroup _lastFrameGroup = ImageFormatGroup.unknown;
+  bool _frameInfoLogged = false;
 
   bool get isRunning => _running;
 
@@ -90,6 +108,11 @@ class StreamScanner {
     _framesSeen = 0;
     _framesAnalyzed = 0;
     _framesRejected = 0;
+    _lastQuality = null;
+    _lastFrameWidth = 0;
+    _lastFrameHeight = 0;
+    _lastFrameGroup = ImageFormatGroup.unknown;
+    _frameInfoLogged = false;
     _sessionTimer = Timer(Duration(milliseconds: maxSessionMs), _giveUp);
     _running = true;
     try {
@@ -120,6 +143,15 @@ class StreamScanner {
     if (_resolved) return;
     _resolved = true;
     stop();
+    final q = _lastQuality;
+    developer.log(
+      '[StreamScanner] session_timeout stats=$stats '
+      'ultimo_frame=${_lastFrameWidth}x$_lastFrameHeight/$_lastFrameGroup '
+      'nitidez=${q?.sharpness.toStringAsFixed(1)} '
+      'umbral_efectivo=${q?.effectiveThreshold.toStringAsFixed(1)} '
+      'brillo=${q?.brightness.toStringAsFixed(0)}',
+      name: 'StreamScanner',
+    );
     onFrameRejected('session_timeout', 0);
   }
 
@@ -131,24 +163,30 @@ class StreamScanner {
     _lastAnalysis = now;
     _framesAnalyzed++;
 
-    // Filtro de calidad sobre el crop del nombre (franja superior ~13%).
-    // Plano Y (luminancia) del primer plano del frame YUV.
-    final yPlane = frame.planes.first.bytes;
-    final width = frame.width;
-    final height = frame.height;
-    final cropH = (height * 0.13).round();
-
-    final brightness = _avgBrightness(yPlane, width, height);
-    if (brightness < 40 || brightness > 235) {
-      _framesRejected++;
-      onFrameRejected('brightness', brightness);
-      return;
+    final quality = _evaluate(frame);
+    _lastQuality = quality;
+    _lastFrameWidth = frame.width;
+    _lastFrameHeight = frame.height;
+    _lastFrameGroup = frame.format.group;
+    if (!_frameInfoLogged) {
+      // Un solo log por sesión con los datos de calibración: resolución y
+      // stride reales del stream en este device (pueden diferir del preset).
+      _frameInfoLogged = true;
+      developer.log(
+        '[StreamScanner] primer frame ${frame.width}x${frame.height} '
+        'stride=${frame.planes.first.bytesPerRow} '
+        'formato=${frame.format.group} '
+        'umbral_efectivo=${quality.effectiveThreshold.toStringAsFixed(1)}',
+        name: 'StreamScanner',
+      );
     }
 
-    final sharpness = _laplacianVariance(yPlane, width, cropH);
-    if (sharpness < sharpnessThreshold) {
+    if (!quality.accepted) {
       _framesRejected++;
-      onFrameRejected('sharpness', sharpness);
+      onFrameRejected(
+        quality.rejectionReason!,
+        quality.rejectionReason == 'brightness' ? quality.brightness : quality.sharpness,
+      );
       return;
     }
 
@@ -164,6 +202,22 @@ class StreamScanner {
       _processing = false;
     }
   }
+
+  FrameQuality _evaluate(CameraImage frame) {
+    final plane = frame.planes.first;
+    return evaluateFrameQuality(
+      yPlane: plane.bytes,
+      width: frame.width,
+      height: frame.height,
+      bytesPerRow: plane.bytesPerRow,
+      baseSharpnessThreshold: sharpnessThreshold,
+    );
+  }
+
+  /// Evaluación del filtro sobre un frame sintético sin tocar sesión ni
+  /// contadores: tests de calibración (frames multi-resolución, VIT-107).
+  @visibleForTesting
+  FrameQuality evaluateFrameForTesting(CameraImage frame) => _evaluate(frame);
 
   /// Hook de lectura: en producción codifica el frame y llama al endpoint;
   /// los tests inyectan lecturas determinísticas.
@@ -207,45 +261,6 @@ class StreamScanner {
       stop();
       onConsensus(winner, winnerScore, _readings.map((r) => r.ocrText).toList());
     }
-  }
-
-  // ---------------------------------------------------------------- visión
-  double _avgBrightness(Uint8List yPlane, int width, int height) {
-    // muestreo de cada 4 px para no bloquear el UI thread de más
-    var sum = 0.0;
-    var n = 0;
-    for (var y = 0; y < height; y += 4) {
-      for (var x = 0; x < width; x += 4) {
-        sum += yPlane[y * width + x];
-        n++;
-      }
-    }
-    return n == 0 ? 0 : sum / n;
-  }
-
-  double _laplacianVariance(Uint8List yPlane, int width, int cropH) {
-    // Varianza de la respuesta Laplaciana (convolución 3x3 clásica) sobre la
-    // franja del nombre. Alta varianza = bordes nítidos = texto legible.
-    if (cropH < 4 || width < 4) return 0;
-    final responses = <double>[];
-    for (var y = 1; y < cropH - 1; y++) {
-      for (var x = 1; x < width - 1; x++) {
-        final c = yPlane[y * width + x].toDouble();
-        final up = yPlane[(y - 1) * width + x].toDouble();
-        final dn = yPlane[(y + 1) * width + x].toDouble();
-        final lt = yPlane[y * width + (x - 1)].toDouble();
-        final rt = yPlane[y * width + (x + 1)].toDouble();
-        responses.add(4 * c - up - dn - lt - rt);
-      }
-    }
-    if (responses.isEmpty) return 0;
-    final mean = responses.reduce((a, b) => a + b) / responses.length;
-    var varSum = 0.0;
-    for (final r in responses) {
-      final d = r - mean;
-      varSum += d * d;
-    }
-    return varSum / responses.length;
   }
 }
 

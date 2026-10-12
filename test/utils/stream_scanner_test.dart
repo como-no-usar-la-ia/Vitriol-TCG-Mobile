@@ -245,4 +245,74 @@ void main() {
       expect(q.sharpness, closeTo(128, 7));
     });
   });
+
+  group('wiring del scanner con frames sintéticos (VIT-107)', () {
+    // fromPlatformInterface exige importar camera_platform_interface (no
+    // re-exportada por package:camera); el mapa de fromPlatformData arma el
+    // mismo frame sin dependencias nuevas. raw 35 = YUV_420_888 en Android.
+    CameraImage cameraImage(int width, int height, int checkerAmplitude) {
+      // ignore: deprecated_member_use
+      return CameraImage.fromPlatformData({
+        'format': 35,
+        'width': width,
+        'height': height,
+        'planes': [
+          {
+            'bytes': _yPlane(width: width, height: height, checkerAmplitude: checkerAmplitude),
+            'bytesPerRow': width,
+          },
+        ],
+      });
+    }
+
+    test('evaluateFrameForTesting aplica el umbral normalizado del scanner', () {
+      final scanner = StreamScanner(
+        onConsensus: (_, __, ___) {},
+        onFrameRejected: (_, __) {},
+      );
+      final q = scanner.evaluateFrameForTesting(cameraImage(720, 480, 1));
+      expect(q.sharpness, closeTo(32, 2));
+      expect(q.effectiveThreshold, closeTo(120 * math.pow(720 / 1728, 2), 0.01));
+      expect(q.accepted, isTrue);
+    });
+
+    test('sharpnessThreshold custom del scanner se respeta tras la escala', () {
+      // Base 40 → a 720 el umbral efectivo es ~8.2: la varianza ~32 pasa.
+      final lenient = StreamScanner(
+        onConsensus: (_, __, ___) {},
+        onFrameRejected: (_, __) {},
+        sharpnessThreshold: 40,
+      );
+      expect(lenient.evaluateFrameForTesting(cameraImage(720, 480, 1)).accepted, isTrue);
+      // Base 200 → a 720 el umbral efectivo es ~41.2: la varianza ~32 falla.
+      final strict = StreamScanner(
+        onConsensus: (_, __, ___) {},
+        onFrameRejected: (_, __) {},
+        sharpnessThreshold: 200,
+      );
+      expect(strict.evaluateFrameForTesting(cameraImage(720, 480, 1)).rejectionReason, 'sharpness');
+    });
+
+    test('session_timeout expone stats de la sesión', () async {
+      final scanner = StreamScanner(
+        onConsensus: (_, __, ___) {},
+        onFrameRejected: (_, __) {},
+        minFrames: 2,
+      );
+      scanner.start(
+        CameraController(
+          const CameraDescription(
+            name: '0',
+            lensDirection: CameraLensDirection.back,
+            sensorOrientation: 0,
+          ),
+          ResolutionPreset.low,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(scanner.stats.keys,
+          containsAll(['frames_seen', 'frames_analyzed', 'frames_rejected', 'readings']));
+      expect(scanner.stats['readings'], 0);
+    });
+  });
 }
