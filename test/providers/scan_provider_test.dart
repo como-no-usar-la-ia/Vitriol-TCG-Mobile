@@ -98,6 +98,19 @@ void main() {
       expect(notifier.state.sessionAdded, 2);
     });
 
+    test('processStreamConsensus registra el match sin re-OCR', () {
+      const consensus = OcrResponse(
+        text: 'Lightning Bolt',
+        confidence: 0.94,
+        canonicalName: 'Lightning Bolt',
+      );
+      notifier.processStreamConsensus(consensus);
+
+      expect(notifier.state.ocrResult, consensus);
+      expect(notifier.state.ocrError, isNull);
+      expect(notifier.state.sessionScanned, 1);
+    });
+
     test('clearOcr clears ocrResult, capturedImage and ocrError', () async {
       stubService.stubExtract(fakeResponse);
       await notifier.processCapture(fakeBytes);

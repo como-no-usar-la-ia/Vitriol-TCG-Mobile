@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
@@ -9,12 +11,16 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../core/extensions/context_extensions.dart';
 import '../../core/theme/vitriol_theme.dart';
 import '../../models/game.dart';
+import '../../models/ocr.dart';
 import '../../providers/game_provider.dart';
+import '../../services/ocr_service.dart';
 import '../../providers/scan_provider.dart';
 import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/error_snackbar.dart';
 import '../shared/widgets/vitriol_symbol.dart';
+import 'utils/frame_encoder.dart';
 import 'utils/image_crop.dart';
+import 'utils/stream_scanner.dart';
 import 'widgets/batch_config_sheet.dart';
 import 'widgets/scan_overlay.dart';
 import 'widgets/scan_result_sheet.dart';
@@ -33,6 +39,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   bool _permissionDenied = false;
   bool _isCapturing = false;
   FlashMode _flashMode = FlashMode.off;
+  StreamScanner? _streamScanner;
+  bool _streamMode = false;
+  String _streamStatus = '';
 
   @override
   void initState() {
@@ -49,6 +58,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _streamScanner?.stop();
     _cameraController?.dispose();
     // Restaurar orientación normal al salir
     SystemChrome.setPreferredOrientations([
@@ -177,7 +187,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         backCamera,
         ResolutionPreset.ultraHigh, // 4K si el dispositivo lo soporta, fallback automático
         enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.jpeg,
+        // yuv420: los planos entregan luma real para el filtro de calidad y
+        // son el formato que encodeFrameToJpeg convierte. Con jpeg el plano
+        // 0 son bytes comprimidos: la nitidez medía ruido de compresión y el
+        // encode devolvía null → cero llamadas OCR en modo stream (VIT-107).
+        imageFormatGroup: ImageFormatGroup.yuv420,
       );
 
       await controller.initialize();
@@ -208,6 +222,117 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     } catch (e) {
       if (mounted) setState(() => _permissionDenied = true);
     }
+  }
+
+  /// Alterna el modo de escaneo continuo (multi-frame voting) contra el
+  /// clásico de foto única. El stream requiere OCR server-side: cada frame
+  /// aceptado viaja a /ocr/extract y el matcher del léxico vota.
+  Future<void> _toggleStreamMode() async {
+    final controller = _cameraController;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    if (_streamMode) {
+      // apagar
+      _streamScanner?.stop();
+      setState(() {
+        _streamMode = false;
+        _streamStatus = '';
+      });
+      return;
+    }
+
+    // prender: no puede convivir con takePicture en algunos devices
+    if (_isCapturing) return;
+    setState(() {
+      _streamMode = true;
+      _streamStatus = 'Buscando carta...';
+    });
+
+    final ocrService = ref.read(ocrServiceProvider);
+    final scanner = StreamScanner(
+      onConsensus: (display, score, readings) {
+        if (!mounted) return;
+        HapticFeedback.mediumImpact();
+        _onStreamConsensus(display, score);
+      },
+      onFrameRejected: (reason, value) {
+        if (!mounted) return;
+        setState(() {
+          _streamStatus = switch (reason) {
+            'sharpness' => 'Acercá / enfocá (nitidez ${value.round()})',
+            'brightness' => 'Ajustá la luz (brillo ${value.round()})',
+            'session_timeout' => 'Sin lectura estable. Probá con la foto manual.',
+            _ => 'Frame descartado',
+          };
+        });
+      },
+      onFrameAccepted: (frame) => _ocrFrame(frame, ocrService),
+    );
+    _streamScanner = scanner;
+    scanner.start(controller);
+  }
+
+  /// Frame aceptado por el scanner: encode + OCR server-side + submit de la
+  /// lectura al votador. Los errores individuales no frenan la sesión.
+  Future<void> _ocrFrame(CameraImage frame, OcrService ocrService) async {
+    try {
+      final game = ref.read(scanNotifierProvider).selectedGame;
+      // Los frames del stream llegan en orientación de sensor; se rotan
+      // igual que takePicture para que el OCR vea el nombre horizontal.
+      final sensorOrientation = _cameraController?.description.sensorOrientation ?? 0;
+      final jpeg = await encodeFrameToJpeg(frame, sensorOrientation: sensorOrientation);
+      if (jpeg == null) return;
+      final cropped = cropToCardRegion(jpeg);
+      final b64 = base64Encode(cropped);
+      final res = await ocrService.extractText(
+        b64,
+        region: 'auto',
+        game: game,
+      );
+      // El voto corre sobre el match del léxico (canonical_name): votar el
+      // texto crudo partiría el consenso con cada typo del OCR. Si el server
+      // no matcheó, caemos al texto crudo: el consenso simplemente no llega
+      // y la sesión termina en timeout (falla segura, nunca carta equivocada).
+      await _streamScanner?.submitReading(
+        res.text,
+        res.confidence ?? 0,
+        res.canonicalName ?? (res.text.isEmpty ? null : res.text),
+      );
+    } catch (e) {
+      debugPrint('[StreamMode] frame OCR falló (se ignora): $e');
+    }
+  }
+
+  /// Consenso del stream: navegar al resultado con el match ya resuelto.
+  Future<void> _onStreamConsensus(String displayName, double score) async {
+    setState(() => _streamStatus = '✓ $displayName');
+    // El result sheet espera un OcrResponse; armamos uno sintético con el
+    // display matcheado para reusar el flujo de selección/quick-add. El
+    // nombre canonico viaja en canonical_name: el sheet lo usa para el
+    // prefill y la busqueda exacta (scan_result_sheet.dart).
+    final synthetic = OcrResponse(
+      text: displayName,
+      confidence: score,
+      canonicalName: displayName,
+      processingTimeMs: 0,
+      regionUsed: 'auto',
+      setInfo: null,
+      detectedLanguage: null,
+    );
+    final notifier = ref.read(scanNotifierProvider.notifier);
+    notifier.processStreamConsensus(synthetic);
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => ScanResultSheet(
+        ocrResult: synthetic,
+        capturedImage: null,
+        batchConfig: ref.read(scanNotifierProvider).batchConfig,
+        onScanAnother: () => notifier.clearOcr(),
+      ),
+    );
   }
 
   Future<void> _capture() async {
@@ -291,6 +416,15 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       appBar: AppBar(
         title: Text(context.l10n.scanTitleDestilacion),
         actions: [
+          // Toggle modo stream (escaneo continuo con voting)
+          IconButton(
+            tooltip: _streamMode ? 'Modo foto' : 'Modo continuo',
+            icon: Icon(
+              _streamMode ? Icons.camera_alt : Icons.auto_awesome,
+              color: _streamMode ? VitrioleColors.vitriolPrimary : null,
+            ),
+            onPressed: _toggleStreamMode,
+          ),
           // Selector de juego
           PopupMenuButton<String?>(
             tooltip: context.l10n.scanTooltipFilterGame,
@@ -380,6 +514,30 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
         // Overlay con marco 5:7
         const ScanOverlay(),
+
+        // Estado del modo stream en vivo
+        if (_streamMode)
+          Positioned(
+            bottom: 120,
+            left: 24,
+            right: 24,
+            child: Center(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: VitrioleColors.surfaceElevated.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(VitrioleRadius.chip),
+                  border: Border.all(color: VitrioleColors.borderDim),
+                ),
+                child: Text(
+                  _streamStatus.isEmpty ? 'Buscando carta...' : _streamStatus,
+                  style:
+                      const TextStyle(color: VitrioleColors.ash, fontSize: 13),
+                ),
+              ),
+            ),
+          ),
 
         // Stats de sesión
         Positioned(
