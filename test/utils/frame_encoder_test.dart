@@ -138,7 +138,7 @@ void main() {
     /// YUV420 con mitad izquierda roja (Y=82, Cb=90, Cr=240) y mitad
     /// derecha azul (Y=29, Cb=255, Cr=107), para verificar el mapeo de la
     /// rotación en el JPEG resultante.
-    List<FramePlane> _yuvSplitVertical(int width, int height) {
+    List<FramePlane> yuvSplitVertical(int width, int height) {
       final y = Uint8List(width * height);
       final uvW = width ~/ 2;
       final uvH = height ~/ 2;
@@ -171,7 +171,7 @@ void main() {
         width: 64,
         height: 48,
         group: ImageFormatGroup.yuv420,
-        planes: _yuvSplitVertical(64, 48),
+        planes: yuvSplitVertical(64, 48),
         sensorOrientation: 90,
       );
 
@@ -189,7 +189,7 @@ void main() {
         width: 64,
         height: 48,
         group: ImageFormatGroup.yuv420,
-        planes: _yuvSplitVertical(64, 48),
+        planes: yuvSplitVertical(64, 48),
       );
 
       final decoded = img.decodeJpg(jpeg!);
