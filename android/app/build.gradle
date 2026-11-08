@@ -27,7 +27,10 @@ android {
 
     defaultConfig {
         applicationId = "com.mtcg.mtcg_mobile"
-        minSdk = flutter.minSdkVersion
+        // opencv_dart (detección de carta del escaneo) exige minSdk 24;
+        // flutter.minSdkVersion da 21. Devices de prueba del proyecto:
+        // Android 10+ (GX290 API 29, Edge 50 Pro API 34).
+        minSdk = Math.max(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
