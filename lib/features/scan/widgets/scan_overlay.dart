@@ -2,18 +2,21 @@ import 'package:flutter/material.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../core/theme/vitriol_theme.dart';
 import '../utils/card_quad.dart';
+import '../utils/overlay_sweep.dart';
 
-/// Overlay del escáner: marco guía 5:7 fijo + quad dinámico que sigue a
-/// la carta cuando el detector la encuentra.
+/// Overlay del escáner: barrido de búsqueda + quad con lock.
 ///
-/// - Sin quad: marco fijo histórico como guía ("alineá la carta acá").
+/// Estados visuales:
+/// - Sin quad (buscando): marco guía 5:7 fijo + un rect que barre desde el
+///   centro hasta los límites del guía, siempre en proporción de carta.
+///   Constante: la pantalla nunca queda sin referencia de encuadre.
 /// - Quad crudo inválido (naranja, solo debug): qué ve el detector y por
 ///   qué no sirve (área chica, aspect incorrecto).
 /// - Quad recortable inestable (amarillo): esquinas sobre el contorno real.
-/// - Quad estable/válido (verde): encuadre listo para capturar.
+/// - Quad estable/válido (verde): FRENÓ — encuadre listo para capturar.
 ///
 /// [debugInfo] (opcional, modo debug) pinta un panel de telemetría.
-class ScanOverlay extends StatelessWidget {
+class ScanOverlay extends StatefulWidget {
   const ScanOverlay({
     super.key,
     this.quad,
@@ -30,15 +33,56 @@ class ScanOverlay extends StatelessWidget {
   final String? debugInfo;
 
   @override
+  State<ScanOverlay> createState() => _ScanOverlayState();
+}
+
+class _ScanOverlayState extends State<ScanOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _sweep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.quad == null) _sweep.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant ScanOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // El barrido solo anima buscando: con quad la detección ya frenó.
+    final searching = widget.quad == null;
+    if (searching && !_sweep.isAnimating) {
+      _sweep.repeat();
+    } else if (!searching && _sweep.isAnimating) {
+      _sweep
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _ScanOverlayPainter(
-        hintText: context.l10n.hintAlignCard,
-        quad: quad,
-        quadStable: quadStable,
-        debugInfo: debugInfo,
+    return AnimatedBuilder(
+      animation: _sweep,
+      builder: (context, _) => CustomPaint(
+        painter: _ScanOverlayPainter(
+          hintText: context.l10n.hintAlignCard,
+          quad: widget.quad,
+          quadStable: widget.quadStable,
+          debugInfo: widget.debugInfo,
+          sweepProgress: widget.quad == null ? _sweep.value : null,
+        ),
+        child: const SizedBox.expand(),
       ),
-      child: const SizedBox.expand(),
     );
   }
 }
@@ -49,6 +93,7 @@ class _ScanOverlayPainter extends CustomPainter {
     this.quad,
     required this.quadStable,
     this.debugInfo,
+    this.sweepProgress,
   });
 
   final String hintText;
@@ -58,6 +103,9 @@ class _ScanOverlayPainter extends CustomPainter {
   final bool quadStable;
 
   final String? debugInfo;
+
+  /// Progreso del barrido de búsqueda (null = hay quad: no se pinta).
+  final double? sweepProgress;
 
   static const double _cornerLen = 28.0;
   static const double _cornerWidth = 4.0;
@@ -101,6 +149,7 @@ class _ScanOverlayPainter extends CustomPainter {
       _paintDetectedQuad(canvas, size, quad!);
     } else {
       _paintCorners(canvas, cardRect, VitrioleColors.vitriolPrimary);
+      _paintSearchSweep(canvas, cardRect, sweepProgress);
     }
 
     // Texto guía debajo del marco
@@ -124,6 +173,19 @@ class _ScanOverlayPainter extends CustomPainter {
         (size.width - textPainter.width) / 2,
         cardY + cardH + 16,
       ),
+    );
+  }
+
+  /// Barrido de búsqueda: rect en proporción de carta que crece desde el
+  /// centro hasta los límites del marco guía (easeOutCubic: desacelera al
+  /// llegar). El alpha crece con el progreso para guiar la mirada.
+  void _paintSearchSweep(Canvas canvas, Rect guide, double? progress) {
+    if (progress == null) return;
+    final rect = sweepRect(guide: guide, t: progress);
+    _paintCorners(
+      canvas,
+      rect,
+      VitrioleColors.vitriolPrimary.withOpacity(0.35 + 0.65 * progress),
     );
   }
 
@@ -204,7 +266,7 @@ class _ScanOverlayPainter extends CustomPainter {
 
     // Bottom-right
     canvas.drawLine(Offset(rect.right - _cornerLen, rect.bottom), Offset(rect.right, rect.bottom), cornerPaint);
-    canvas.drawLine(Offset(rect.right, rect.bottom - _cornerLen), Offset(rect.right, rect.bottom), cornerPaint);
+    canvas.drawLine(Offset(rect.right, rect.bottom), Offset(rect.right, rect.bottom - _cornerLen), cornerPaint);
   }
 
   /// Panel de telemetría del modo debug: monoespaciado, esquina superior
@@ -246,6 +308,7 @@ class _ScanOverlayPainter extends CustomPainter {
       hintText != old.hintText ||
       quadStable != old.quadStable ||
       debugInfo != old.debugInfo ||
+      sweepProgress != old.sweepProgress ||
       quad?.points.join() != old.quad?.points.join();
 }
 

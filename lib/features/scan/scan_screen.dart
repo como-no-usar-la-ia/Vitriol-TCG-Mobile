@@ -322,8 +322,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     if (controller == null || !controller.value.isInitialized) return;
 
     if (_streamMode) {
-      // apagar
+      // apagar: el analyzer attach muere con el stream del scanner; hay
+      // que recrearlo como dueño del stream (modo foto).
       _streamScanner?.stop();
+      _streamScanner = null;
+      await _stopQuadAnalyzer();
+      if (!mounted) return;
       setState(() {
         _streamMode = false;
         _streamStatus = '';

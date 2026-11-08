@@ -261,7 +261,13 @@ void main() {
       expect(h, closeTo(420, 0.001));
     });
   });
-  group('CardDetector detailed (telemetría debug)', () {
+  group(
+    'CardDetector detailed (telemetría debug)',
+    skip: opencvDisponible
+        ? null
+        : 'Requiere DARTCV_LIB_PATH con la lib nativa compilada '
+            '(README mobile, sección escaneo)',
+    () {
     const detector = CardDetector();
 
     test('test_carta_lejana_reporta_quad_crudo_con_motivo', () {
