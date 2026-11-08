@@ -229,6 +229,32 @@ La pantalla de escaneo (`scan_screen.dart`) tiene configuración especial:
 ### Resolución
 - `ResolutionPreset.max` para máxima calidad OCR
 
+### Recuadro de encuadre (barrido + lock)
+El overlay (`scan_overlay.dart`) tiene dos estados constantes, en ambos modos:
+
+- **Buscando:** un rect en proporción de carta (5:7) barre desde el centro
+  hasta los límites del marco guía en loop (`overlay_sweep.dart`). Nunca
+  falta referencia de encuadre en pantalla.
+- **Lock:** cuando la detección encuentra la carta, el rect frena sobre
+  ella — amarillo ganando estabilidad, verde cuando es estable (3 frames
+  con IoU ≥ 0.8). Al perder la carta hay una gracia de ~700ms (2 frames
+  sin detección) antes de volver a barrer.
+
+Detección con defensa en profundidad (`card_detector.dart`):
+1. **Contornos** (Canny + findContours, OpenCV FFI): quad preciso con
+   perspectiva. El gate de aspect es orientación-aware: en el plano
+   landscape del sensor la carta se ve acostada (7:5).
+2. **Alineador centrado** (`card_aligner.dart`, puro Dart): barrido de un
+   rect 5:7 desde el centro con offsets ±8% midiendo energía de gradiente
+   en el perímetro (integral image). Fallback cuando el contorno no
+   cierra: fondo ruidoso, sleeve brillante, contraste bajo.
+
+Plomería del analyzer (`preview_quad_analyzer.dart`): en modo foto es
+dueño del image stream; en modo stream se alimenta del tap `onRawFrame`
+del `StreamScanner` (el plugin camera permite un solo consumidor). Se
+detiene y rearranca con el lifecycle — si no, quedaba "running" sobre un
+controller dispuesto y el feedback moría con el primer background.
+
 ### Selección de cámara
 Heurística para elegir cámara principal en dispositivos multi-cámara:
 1. sensorOrientation == 90 (típico de cámara principal Android)
