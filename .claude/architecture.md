@@ -78,16 +78,21 @@ server-side (`microservices/ocr` `_detect_card_region`):
 
 | Pieza | Rol |
 |-------|-----|
-| `card_quad.dart` | Modelo inmutable del quad + geometría pura compartida (`cornersTlBr`, `quadDimensions`, `quadArea`, `isConvexQuad`). Mismos rangos de aspect/área que el OCR |
-| `card_detector.dart` | Canny+findContours+approxPolyDP vía `opencv_dart` sobre plano Y downsamplado (stream) o bytes de imagen (foto/galería). Score área·cercanía-al-aspect |
+| `card_quad.dart` | Modelo inmutable del quad + geometría pura compartida (`cornersTlBr`, `quadDimensions`, `quadArea`, `isConvexQuad`). Mismos rangos de aspect/área que el OCR (semántica display: evaluar sobre el quad ROTADO a portrait) |
+| `card_detector.dart` | Canny+findContours+approxPolyDP vía `opencv_dart` sobre plano Y downsamplado (stream) o bytes de imagen (foto/galería). Score área·cercanía-al-aspect. **Gate orientación-aware**: en plano landscape (sensor) la carta se ve acostada (7:5). Fallback al alineador cuando el contorno no cierra (`CardDetection.method` = contour/align/none) |
+| `card_aligner.dart` | Motor centrado (puro Dart, sin FFI): barre un rect de carta desde el centro (offsets ±8%) midiendo energía de gradiente del perímetro (integral image); cobertura por lado (carta cortada no lockea) y confianza pico/mediana |
 | `card_quad_tracker.dart` | Estabilidad temporal (IoU ≥0.8 en 3 frames consecutivos) para el gate de captura |
-| `preview_quad_analyzer.dart` | Stream liviano del preview para el overlay dinámico del modo foto (sin OCR) |
+| `preview_quad_analyzer.dart` | Análisis del preview para el overlay en AMBOS modos (sin OCR): dueño del stream en foto, attach+`feed` desde el tap `onRawFrame` del StreamScanner en stream (plugin camera: un solo consumidor). Gracia de 2 frames nulos antes de reportar pérdida |
+| `overlay_sweep.dart` | `sweepRect`: rect del barrido de búsqueda (centro → límites del guía, siempre en proporción de carta, easeOutCubic) |
 | `image_crop.dart` | `cropToCardRegionWithQuad`: recorte por bounding+margen 2% y quad re-expresado en px del JPEG (`card_quad` del contrato); sin detección → recorte fijo histórico |
 
 Flujo: foto/galería detectan sobre la imagen FINAL (no el preview —
 discrepancia documentada); el stream detecta sobre el JPEG encodeado y los
 frames sin carta no viajan al server (hint `no_card`). El contrato
 `card_quad` es opcional end-to-end (mobile→BFF→OCR, backward compatible).
+El overlay (`scan_overlay.dart`) tiene dos estados constantes: barrido de
+búsqueda animado (sin quad) y lock sobre el quad detectado (amarillo
+inestable / verde estable).
 
 ⚠️ Deps: `opencv_dart ^1.3.3` + pin exacto `dartcv4: 1.0.1` (los bindings
 deben matchear el tag nativo que el paquete compila; con 1.1.7 crashea el
@@ -99,4 +104,5 @@ FFI). Tests FFI del detector requieren lib nativa host: `DARTCV_LIB_PATH`
 - Flutter vía fvm: `/home/desarrollador/fvm/versions/3.24.0/bin/flutter` (analysis_options.yaml incluye flutter_lints).
 - Estado 2026-09-29: `flutter analyze` → 4 issues en archivos del WIP del board (scan_screen.dart, stream_scanner.dart); `flutter test` → +294 / -5 (fallos preexistentes en test/widgets/search/search_screen_test.dart). No son deuda de este manifest; se citan como línea de base.
 - Estado 2026-11-08 (detección de carta): `flutter analyze` → 0 issues; `flutter test` → +370 / -1 (el fallo es `OcrService.checkHealth returns false on network error`, que cuelga 30s sin DNS en sandbox — preexistente, pasa con red).
+- Estado 2026-11-08 (recuadro continuo + alineador): `flutter analyze` → 0 issues; `flutter test` → +388 / ~12 skip (FFI sin lib en CI) / -1 (el mismo preexistente de checkHealth).
 - Integration tests (integration_test/: auth_flow_test.dart, collection_flow_test.dart) requieren dispositivo/emulador: `flutter test integration_test`.
