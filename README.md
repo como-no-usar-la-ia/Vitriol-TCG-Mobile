@@ -92,6 +92,21 @@ flutter build apk --debug --flavor qa --dart-define=API_BASE_URL=https://test.vi
 flutter build apk --release --flavor prod --dart-define=API_BASE_URL=https://vitrioltcg.com/api/v1
 # APK en: build/app/outputs/flutter-apk/app-prod-release.apk
 
+# Build sin Android SDK local (Docker con la imagen de la CI; útil si el SDK
+# no está instalado o el runner del homelab está apagado). El sed neutraliza
+# org.gradle.java.home del gradle.properties (apunta al JBR de Android Studio,
+# inexistente en la imagen). Volúmenes nombrados = NDK/CMake y caches persisten.
+docker run --rm \
+  -v "$PWD":/app -w /app \
+  -v mtcg-android-sdk:/opt/android-sdk-linux \
+  -v mtcg-gradle-cache:/root/.gradle \
+  -v mtcg-pub-cache:/root/.pub-cache \
+  ghcr.io/cirruslabs/flutter:3.24.0 \
+  sh -c 'cp android/gradle.properties /tmp/gp.bak && sed -i "/org.gradle.java.home/d" android/gradle.properties && flutter build apk --debug --flavor qa --dart-define=API_BASE_URL=https://test.vitrioltcg.com/api/v1; BUILD=$?; cp /tmp/gp.bak android/gradle.properties; exit $BUILD'
+# APK en la misma ruta; los archivos que deja el container (root) se corrigen con:
+# docker run --rm -v "$PWD":/app alpine chown -R $(id -u):$(id -g) /app/build /app/.dart_tool
+# APK más liviano (solo arm64, ~1/3 del tamaño): agregar --target-platform android-arm64
+
 # Análisis estático
 flutter analyze
 
