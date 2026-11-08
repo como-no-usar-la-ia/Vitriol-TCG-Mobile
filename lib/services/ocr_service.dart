@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api/api_error.dart';
 import '../core/api/client.dart';
+import '../features/scan/utils/card_quad.dart';
 import '../models/ocr.dart';
 
 class OcrService {
@@ -13,10 +14,15 @@ class OcrService {
   /// POST /ocr/extract
   /// La imagen se envía como data URL: "data:image/jpeg;base64,<b64>"
   /// Timeout extendido a 90s: el pipeline OCR + resolución semántica puede tardar.
+  ///
+  /// [cardQuad]: contorno de la carta detectado on-device, en píxeles de
+  /// la imagen enviada. El OCR lo usa para rectificar perspectiva sin
+  /// correr su detección propia (campo opcional del contrato).
   Future<OcrResponse> extractText(
     String base64Image, {
     String region = 'auto',
     String? game,
+    CardQuad? cardQuad,
   }) async {
     try {
       final body = <String, dynamic>{
@@ -24,6 +30,7 @@ class OcrService {
         'region': region,
       };
       if (game != null) body['game'] = game;
+      if (cardQuad != null) body['card_quad'] = cardQuad.toPixelList();
 
       final response = await _dio.post<Map<String, dynamic>>(
         '/ocr/extract',

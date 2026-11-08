@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../features/scan/utils/card_quad.dart';
 import '../models/ocr.dart';
 import '../services/ocr_service.dart';
 
@@ -55,8 +56,9 @@ class ScanNotifier extends StateNotifier<ScanState> {
 
   ScanNotifier(this._ocrService) : super(const ScanState());
 
-  /// Recibe los bytes ya recortados, convierte a base64 y llama al OCR service.
-  Future<void> processCapture(Uint8List bytes) async {
+  /// Recibe los bytes ya recortados (con su quad si hubo detección),
+  /// convierte a base64 y llama al OCR service.
+  Future<void> processCapture(Uint8List bytes, {CardQuad? cardQuad}) async {
     // Etapa 1: Imagen capturada, procesando
     state = state.copyWith(
       stage: ProcessingStage.processing,
@@ -70,6 +72,7 @@ class ScanNotifier extends StateNotifier<ScanState> {
         b64,
         region: 'auto',
         game: state.selectedGame,
+        cardQuad: cardQuad,
       );
       state = state.copyWith(
         stage: ProcessingStage.done,

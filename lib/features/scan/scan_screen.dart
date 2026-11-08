@@ -18,8 +18,11 @@ import '../../providers/scan_provider.dart';
 import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/error_snackbar.dart';
 import '../shared/widgets/vitriol_symbol.dart';
+import 'utils/card_detector.dart';
+import 'utils/card_quad.dart';
 import 'utils/frame_encoder.dart';
 import 'utils/image_crop.dart';
+import 'utils/preview_quad_analyzer.dart';
 import 'utils/stream_scanner.dart';
 import 'utils/sustained_hint_tracker.dart';
 import 'widgets/batch_config_sheet.dart';
@@ -43,6 +46,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   StreamScanner? _streamScanner;
   bool _streamMode = false;
   String _streamStatus = '';
+  // Feedback de encuadre del modo foto: quad del preview + estabilidad.
+  PreviewQuadAnalyzer? _quadAnalyzer;
+  CardQuad? _previewQuad;
+  bool _quadStable = false;
+  // Detector compartido por foto/galería (detección sobre la imagen final).
+  static const CardDetector _cardDetector = CardDetector();
   // VIT-108: hint sostenido de luz/distancia — no parpadea con cada frame
   // rechazado, solo cuando el problema persiste (~2s de racha).
   final SustainedRejectionTracker _hintTracker = SustainedRejectionTracker();
@@ -63,6 +72,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _quadAnalyzer?.stop();
     _streamScanner?.stop();
     _cameraController?.dispose();
     // Restaurar orientación normal al salir
@@ -231,8 +241,41 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         _cameraInitialized = true;
         _permissionDenied = false;
       });
+
+      // Feedback de encuadre en modo foto (en stream lo da el scanner).
+      _startQuadAnalyzer();
     } catch (e) {
       if (mounted) setState(() => _permissionDenied = true);
+    }
+  }
+
+  /// Arranca el análisis de quad del preview si corresponde por modo.
+  void _startQuadAnalyzer() {
+    final controller = _cameraController;
+    if (controller == null || !controller.value.isInitialized) return;
+    if (_streamMode || _quadAnalyzer?.isRunning == true) return;
+    final analyzer = PreviewQuadAnalyzer(
+      onQuad: (quad, stable) {
+        if (!mounted) return;
+        setState(() {
+          _previewQuad = quad;
+          _quadStable = stable;
+        });
+      },
+    );
+    _quadAnalyzer = analyzer;
+    analyzer.start(controller, controller.description.sensorOrientation);
+  }
+
+  Future<void> _stopQuadAnalyzer() async {
+    final analyzer = _quadAnalyzer;
+    _quadAnalyzer = null;
+    await analyzer?.stop();
+    if (mounted) {
+      setState(() {
+        _previewQuad = null;
+        _quadStable = false;
+      });
     }
   }
 
@@ -250,11 +293,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         _streamMode = false;
         _streamStatus = '';
       });
+      _startQuadAnalyzer();
       return;
     }
 
     // prender: no puede convivir con takePicture en algunos devices
     if (_isCapturing) return;
+    // Solo un consumidor del image stream a la vez.
+    await _stopQuadAnalyzer();
     _hintTracker.reset();
     setState(() {
       _streamMode = true;
@@ -301,8 +347,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     scanner.start(controller);
   }
 
-  /// Frame aceptado por el scanner: encode + OCR server-side + submit de la
-  /// lectura al votador. Los errores individuales no frenan la sesión.
+  /// Frame aceptado por el scanner: encode + detección de carta + OCR
+  /// server-side + submit de la lectura al votador. Los errores
+  /// individuales no frenan la sesión.
   Future<void> _ocrFrame(CameraImage frame, OcrService ocrService) async {
     try {
       final game = ref.read(scanNotifierProvider).selectedGame;
@@ -311,12 +358,28 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       final sensorOrientation = _cameraController?.description.sensorOrientation ?? 0;
       final jpeg = await encodeFrameToJpeg(frame, sensorOrientation: sensorOrientation);
       if (jpeg == null) return;
-      final cropped = cropToCardRegion(jpeg);
-      final b64 = base64Encode(cropped);
+
+      // Detección sobre el JPEG final (mismo path que foto/galería): el
+      // quad vive en las coords exactas de la imagen que viaja al OCR.
+      final quad = _cardDetector.detectFromImageBytes(jpeg);
+      if (quad == null || !quad.isValidForCard) {
+        // Frame sin carta localizable: no gastar el round-trip de 90s.
+        if (mounted) {
+          setState(() => _sustainedHint = _hintTracker.register('no_card'));
+        }
+        return;
+      }
+      if (mounted && _sustainedHint != null) {
+        setState(() => _sustainedHint = null);
+      }
+
+      final crop = cropToCardRegionWithQuad(jpeg, quad: quad);
+      final b64 = base64Encode(crop.jpeg);
       final res = await ocrService.extractText(
         b64,
         region: 'auto',
         game: game,
+        cardQuad: crop.quad,
       );
       // El voto corre sobre el match del léxico (canonical_name): votar el
       // texto crudo partiría el consenso con cada typo del OCR. Si el server
@@ -378,6 +441,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     ref.read(scanNotifierProvider.notifier).startCapture();
 
     try {
+      // El image stream no convive con takePicture en algunos devices:
+      // frenar el análisis de preview antes de disparar.
+      await _stopQuadAnalyzer();
       final file = await controller.takePicture();
       final raw = await file.readAsBytes();
 
@@ -385,9 +451,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       HapticFeedback.mediumImpact();
 
       await _processImage(raw);
+
+      // Volver al feedback de encuadre para la próxima carta.
+      _startQuadAnalyzer();
     } catch (e) {
       ref.read(scanNotifierProvider.notifier).cancelCapture();
       if (mounted) showErrorSnackBar(context, e);
+      _startQuadAnalyzer();
     } finally {
       if (mounted) setState(() => _isCapturing = false);
     }
@@ -410,10 +480,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     }
   }
 
+  /// Procesa la imagen cruda (foto o galería): detecta la carta sobre la
+  /// imagen FINAL (no el preview — elimina la discrepancia de encuadre
+  /// documentada), recorta por quad y envía al OCR con el card_quad.
   Future<void> _processImage(Uint8List raw) async {
-    final cropped = cropToCardRegion(raw);
+    final quad = _cardDetector.detectFromImageBytes(raw);
+    final crop = cropToCardRegionWithQuad(
+      raw,
+      quad: (quad != null && quad.isValidForCard) ? quad : null,
+    );
     final notifier = ref.read(scanNotifierProvider.notifier);
-    await notifier.processCapture(cropped);
+    await notifier.processCapture(crop.jpeg, cardQuad: crop.quad);
 
     final scanState = ref.read(scanNotifierProvider);
     if (!mounted) return;
@@ -545,8 +622,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
           ),
         ),
 
-        // Overlay con marco 5:7
-        const ScanOverlay(),
+        // Overlay con marco 5:7 + quad dinámico de la detección
+        ScanOverlay(quad: _previewQuad, quadStable: _quadStable),
 
         // Estado del modo stream en vivo
         if (_streamMode)
@@ -594,17 +671,21 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      _sustainedHint == 'brightness'
-                          ? Icons.light_mode
-                          : Icons.center_focus_weak,
+                      switch (_sustainedHint) {
+                        'brightness' => Icons.light_mode,
+                        'no_card' => Icons.crop_free,
+                        _ => Icons.center_focus_weak,
+                      },
                       size: 16,
                       color: VitrioleColors.vitriolPrimary,
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      _sustainedHint == 'brightness'
-                          ? context.l10n.scanHintBrightness
-                          : context.l10n.scanHintSharpness,
+                      switch (_sustainedHint) {
+                        'brightness' => context.l10n.scanHintBrightness,
+                        'no_card' => context.l10n.scanHintNoCard,
+                        _ => context.l10n.scanHintSharpness,
+                      },
                       style: const TextStyle(
                         color: VitrioleColors.textPrimary,
                         fontSize: 13,

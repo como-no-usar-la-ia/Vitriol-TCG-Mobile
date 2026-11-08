@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
+import 'package:mtcg_mobile/features/scan/utils/card_quad.dart';
 import 'package:mtcg_mobile/services/ocr_service.dart';
 import 'package:mtcg_mobile/models/ocr.dart';
 
@@ -55,6 +56,57 @@ void main() {
       );
 
       final result = await ocrService.extractText(b64);
+      expect(result.text, 'Counterspell');
+    });
+
+    test('sends card_quad in body when provided', () async {
+      dioAdapter.onPost(
+        '/ocr/extract',
+        (server) => server.reply(200, {
+          'text': 'Lightning Bolt',
+          'candidates': [],
+        }),
+        data: {
+          'image': 'data:image/jpeg;base64,$b64',
+          'region': 'auto',
+          'card_quad': [
+            [10.0, 20.0],
+            [300.0, 20.0],
+            [300.0, 440.0],
+            [10.0, 440.0],
+          ],
+        },
+      );
+
+      final quad = CardQuad.fromPixels(
+        [
+          [10.0, 20.0],
+          [300.0, 20.0],
+          [300.0, 440.0],
+          [10.0, 440.0],
+        ],
+        sourceWidth: 480,
+        sourceHeight: 640,
+      );
+
+      final result = await ocrService.extractText(b64, cardQuad: quad);
+      expect(result.text, 'Lightning Bolt');
+    });
+
+    test('omits card_quad from body when not detected', () async {
+      dioAdapter.onPost(
+        '/ocr/extract',
+        (server) => server.reply(200, {
+          'text': 'Counterspell',
+          'candidates': [],
+        }),
+        data: {
+          'image': 'data:image/jpeg;base64,$b64',
+          'region': 'auto',
+        },
+      );
+
+      final result = await ocrService.extractText(b64, cardQuad: null);
       expect(result.text, 'Counterspell');
     });
 

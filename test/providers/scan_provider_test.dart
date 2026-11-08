@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mtcg_mobile/features/scan/utils/card_quad.dart';
 import 'package:mtcg_mobile/models/ocr.dart';
 import 'package:mtcg_mobile/providers/scan_provider.dart';
 import 'package:mtcg_mobile/services/ocr_service.dart';
@@ -7,6 +8,7 @@ import 'package:mtcg_mobile/services/ocr_service.dart';
 class StubOcrService extends Fake implements OcrService {
   OcrResponse? _response;
   Exception? _error;
+  CardQuad? _lastCardQuad;
 
   void stubExtract(OcrResponse r) => _response = r;
   void stubExtractError(Exception e) => _error = e;
@@ -16,7 +18,9 @@ class StubOcrService extends Fake implements OcrService {
     String base64Image, {
     String region = 'auto',
     String? game,
+    CardQuad? cardQuad,
   }) async {
+    _lastCardQuad = cardQuad;
     if (_error != null) throw _error!;
     return _response!;
   }
@@ -133,6 +137,32 @@ void main() {
       expect(notifier.state.selectedGame, 'lairen');
       expect(notifier.state.sessionAdded, 1);
       expect(notifier.state.sessionScanned, 1);
+    });
+
+    test('processCapture propaga el cardQuad al OCR service', () async {
+      stubService.stubExtract(fakeResponse);
+      final quad = CardQuad.fromPixels(
+        [
+          [10.0, 20.0],
+          [300.0, 20.0],
+          [300.0, 440.0],
+          [10.0, 440.0],
+        ],
+        sourceWidth: 480,
+        sourceHeight: 640,
+      );
+
+      await notifier.processCapture(fakeBytes, cardQuad: quad);
+
+      expect(stubService._lastCardQuad, same(quad));
+    });
+
+    test('processCapture sin quad manda cardQuad null', () async {
+      stubService.stubExtract(fakeResponse);
+
+      await notifier.processCapture(fakeBytes);
+
+      expect(stubService._lastCardQuad, isNull);
     });
   });
 }

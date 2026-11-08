@@ -403,6 +403,7 @@
   "@scanMsgReadingCard": { "placeholders": { "count": { "type": "int" }, "total": { "type": "int" } } },
   "scanHintSharpness": "Acercá la carta o esperá el enfoque",
   "scanHintBrightness": "Iluminá mejor la carta",
+  "scanHintNoCard": "No detecto la carta — centrarla en el marco",
   "scanMsgCameraSealed": "La cámara está sellada",
   "scanMsgCameraDisabled": "La cámara está desactivada para Vitriol.\nActivala desde Configuración para escanear cartas.",
   "scanMsgCameraRationale": "Para destilar cartas necesitás la cámara.\nVitriol la usa solo para leer el nombre de la carta — nunca guarda las imágenes.",
