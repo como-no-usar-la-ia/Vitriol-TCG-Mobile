@@ -33,6 +33,7 @@ class StreamScanner {
     required this.onFrameRejected,
     this.onFrameAccepted,
     this.onReadingSubmitted,
+    this.onRawFrame,
     this.minFrames = 3,
     this.sharpnessThreshold = defaultSharpnessThreshold,
     this.analysisInterval = const Duration(milliseconds: 350),
@@ -55,6 +56,12 @@ class StreamScanner {
   /// Frame que pasó el filtro de calidad: el host lo codifica, llama a
   /// /ocr/extract y devuelve la lectura via submitReading().
   final Future<void> Function(CameraImage frame)? onFrameAccepted;
+
+  /// Tap de frames crudos ANTES del throttle de análisis: alimenta al
+  /// PreviewQuadAnalyzer en modo stream sin romper la restricción del
+  /// plugin camera de un único consumidor del image stream (el analyzer
+  /// conserva su propia cadencia de análisis).
+  final void Function(CameraImage frame)? onRawFrame;
 
   /// Lecturas necesarias para votar.
   final int minFrames;
@@ -165,6 +172,7 @@ class StreamScanner {
 
   Future<void> _onFrame(CameraImage frame) async {
     if (_resolved) return;
+    onRawFrame?.call(frame);
     _framesSeen++;
     final now = DateTime.now();
     if (now.difference(_lastAnalysis) < analysisInterval) return;
@@ -226,6 +234,12 @@ class StreamScanner {
   /// contadores: tests de calibración (frames multi-resolución, VIT-107).
   @visibleForTesting
   FrameQuality evaluateFrameForTesting(CameraImage frame) => _evaluate(frame);
+
+  /// Bombea un frame por el camino real de _onFrame (tap onRawFrame +
+  /// throttle incluidos): tests del analyzer en modo stream sin depender
+  /// del image stream real.
+  @visibleForTesting
+  Future<void> pumpFrameForTesting(CameraImage frame) => _onFrame(frame);
 
   /// Hook de lectura: en producción codifica el frame y llama al endpoint;
   /// los tests inyectan lecturas determinísticas.

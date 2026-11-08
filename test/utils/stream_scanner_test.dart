@@ -293,6 +293,22 @@ void main() {
       expect(strict.evaluateFrameForTesting(cameraImage(720, 480, 1)).rejectionReason, 'sharpness');
     });
 
+    test('onRawFrame recibe cada frame antes del throttle', () async {
+      final crudos = <CameraImage>[];
+      final scanner = StreamScanner(
+        onConsensus: (_, __, ___) {},
+        onFrameRejected: (_, __) {},
+        onRawFrame: (frame) => crudos.add(frame),
+      );
+      await scanner.pumpFrameForTesting(cameraImage(720, 480, 1));
+      await scanner.pumpFrameForTesting(cameraImage(720, 480, 1));
+
+      // El tap ve TODOS los frames (el analyzer conserva su cadencia
+      // propia); el análisis del scanner sigue throttleado a 350ms.
+      expect(crudos, hasLength(2));
+      expect(scanner.stats['frames_analyzed'], 1);
+    });
+
     test('session_timeout expone stats de la sesión', () async {
       final scanner = StreamScanner(
         onConsensus: (_, __, ___) {},

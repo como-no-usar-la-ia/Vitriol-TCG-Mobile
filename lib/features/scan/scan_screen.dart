@@ -93,16 +93,34 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive) {
-      // Liberar cámara al ir a background
-      _cameraController?.dispose();
-      _cameraController = null;
-      if (mounted) setState(() => _cameraInitialized = false);
+      // Liberar cámara y análisis al ir a background
+      _releaseCamera();
     } else if (state == AppLifecycleState.resumed) {
       // Reinicializar cámara al volver
       if (!_cameraInitialized) {
         _initCamera();
       }
     }
+  }
+
+  /// Libera cámara + análisis al ir a background. Sin esto el analyzer
+  /// quedaba "running" sobre un controller dispuesto y el guard de
+  /// _startQuadAnalyzer lo saltaba para siempre: el feedback de encuadre
+  /// moría con el primer background (bug del modo foto no continuo).
+  Future<void> _releaseCamera() async {
+    await _stopQuadAnalyzer();
+    _streamScanner?.stop();
+    _streamScanner = null;
+    _cameraController?.dispose();
+    _cameraController = null;
+    if (!mounted) return;
+    setState(() {
+      _cameraInitialized = false;
+      // El resume vuelve en modo foto: la sesión de stream murió con el
+      // controller y reactivarla sola sorprendería al usuario.
+      _streamMode = false;
+      _streamStatus = '';
+    });
   }
 
   /// Selecciona la cámara trasera principal, evitando ultra-wide y macro.
@@ -254,12 +272,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     }
   }
 
-  /// Arranca el análisis de quad del preview si corresponde por modo.
-  void _startQuadAnalyzer() {
-    final controller = _cameraController;
-    if (controller == null || !controller.value.isInitialized) return;
-    if (_streamMode || _quadAnalyzer?.isRunning == true) return;
-    final analyzer = PreviewQuadAnalyzer(
+  /// Analyzer nuevo con los callbacks del overlay/panel debug.
+  PreviewQuadAnalyzer _newQuadAnalyzer() {
+    return PreviewQuadAnalyzer(
       onQuad: (quad, stable) {
         if (!mounted) return;
         setState(() {
@@ -272,6 +287,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         setState(() => _quadStats = stats);
       },
     );
+  }
+
+  /// Arranca el análisis de quad del preview en modo foto (dueño del
+  /// image stream). En modo stream el analyzer se crea en attach junto
+  /// con el scanner (ver _toggleStreamMode): un solo consumidor del
+  /// stream a la vez.
+  void _startQuadAnalyzer() {
+    final controller = _cameraController;
+    if (controller == null || !controller.value.isInitialized) return;
+    if (_streamMode || _quadAnalyzer?.isRunning == true) return;
+    final analyzer = _newQuadAnalyzer();
     _quadAnalyzer = analyzer;
     analyzer.start(controller, controller.description.sensorOrientation);
   }
@@ -308,7 +334,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
     // prender: no puede convivir con takePicture en algunos devices
     if (_isCapturing) return;
-    // Solo un consumidor del image stream a la vez.
+    // Solo un consumidor del image stream a la vez: el scanner es el dueño
+    // y el analyzer pasa a modo attach alimentado por su tap onRawFrame.
     await _stopQuadAnalyzer();
     _hintTracker.reset();
     setState(() {
@@ -316,6 +343,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       _streamStatus = 'Buscando carta...';
       _sustainedHint = null;
     });
+
+    final analyzer = _newQuadAnalyzer()
+      ..attach(sensorOrientation: controller.description.sensorOrientation);
+    _quadAnalyzer = analyzer;
 
     final ocrService = ref.read(ocrServiceProvider);
     final scanner = StreamScanner(
@@ -351,6 +382,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         }
         return _ocrFrame(frame, ocrService);
       },
+      onRawFrame: analyzer.feed,
     );
     _streamScanner = scanner;
     scanner.start(controller);
@@ -382,13 +414,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         setState(() => _sustainedHint = null);
       }
 
-      // Feedback en vivo también en stream: el quad del frame que viajó.
-      if (mounted) {
-        setState(() {
-          _previewQuad = quad;
-          _quadStable = false;
-        });
-      }
+      // El feedback del overlay en stream lo da el analyzer (modo attach,
+      // alimentado por el mismo image stream): este quad es solo el gate
+      // de "hay carta" para no gastar el round-trip de OCR.
 
       final crop = cropToCardRegionWithQuad(jpeg, quad: quad);
       final b64 = base64Encode(crop.jpeg);
@@ -466,8 +494,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
 
     try {
       // El image stream no convive con takePicture en algunos devices:
-      // frenar el análisis de preview antes de disparar.
-      await _stopQuadAnalyzer();
+      // frenar el análisis de preview antes de disparar (solo modo foto:
+      // en stream el dueño del stream es el scanner).
+      if (!_streamMode) await _stopQuadAnalyzer();
       final file = await controller.takePicture();
       final raw = await file.readAsBytes();
 
@@ -475,14 +504,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       HapticFeedback.mediumImpact();
 
       await _processImage(raw);
-
-      // Volver al feedback de encuadre para la próxima carta.
-      _startQuadAnalyzer();
     } catch (e) {
       ref.read(scanNotifierProvider.notifier).cancelCapture();
       if (mounted) showErrorSnackBar(context, e);
-      _startQuadAnalyzer();
     } finally {
+      // Feedback de encuadre garantizado al terminar (éxito, error o
+      // cierre del result sheet): antes quedaba atado al camino feliz.
+      if (!_streamMode) _startQuadAnalyzer();
       if (mounted) setState(() => _isCapturing = false);
     }
   }
