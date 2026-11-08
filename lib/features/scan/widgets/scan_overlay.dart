@@ -7,19 +7,27 @@ import '../utils/card_quad.dart';
 /// la carta cuando el detector la encuentra.
 ///
 /// - Sin quad: marco fijo histórico como guía ("alineá la carta acá").
-/// - Quad detectado (amarillo): esquinas sobre el contorno real.
-/// - Quad estable/ válido (verde): encuadre listo para capturar.
+/// - Quad crudo inválido (naranja, solo debug): qué ve el detector y por
+///   qué no sirve (área chica, aspect incorrecto).
+/// - Quad recortable inestable (amarillo): esquinas sobre el contorno real.
+/// - Quad estable/válido (verde): encuadre listo para capturar.
+///
+/// [debugInfo] (opcional, modo debug) pinta un panel de telemetría.
 class ScanOverlay extends StatelessWidget {
   const ScanOverlay({
     super.key,
     this.quad,
     this.quadStable = false,
+    this.debugInfo,
   });
 
   /// Quad en píxeles de la imagen display (preview ya rotado) o null.
   final CardQuad? quad;
 
   final bool quadStable;
+
+  /// Líneas de telemetría para el panel debug (null lo oculta).
+  final String? debugInfo;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +36,7 @@ class ScanOverlay extends StatelessWidget {
         hintText: context.l10n.hintAlignCard,
         quad: quad,
         quadStable: quadStable,
+        debugInfo: debugInfo,
       ),
       child: const SizedBox.expand(),
     );
@@ -39,6 +48,7 @@ class _ScanOverlayPainter extends CustomPainter {
     required this.hintText,
     this.quad,
     required this.quadStable,
+    this.debugInfo,
   });
 
   final String hintText;
@@ -47,12 +57,17 @@ class _ScanOverlayPainter extends CustomPainter {
 
   final bool quadStable;
 
+  final String? debugInfo;
+
   static const double _cornerLen = 28.0;
   static const double _cornerWidth = 4.0;
   static const double _borderWidth = 1.0;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (debugInfo != null) {
+      _paintDebugPanel(canvas, size, debugInfo!);
+    }
     // Marco proporcional 5:7 (proporción de una carta Magic)
     final cardW = size.width * 0.80;
     final cardH = cardW * 7 / 5;
@@ -113,12 +128,17 @@ class _ScanOverlayPainter extends CustomPainter {
   }
 
   /// Quad dinámico: esquinas siguiendo el contorno detectado.
-  /// Amarillo mientras gana estabilidad, verde cuando el encuadre es
-  /// válido para capturar.
+  /// Naranja si el contorno no sirve para recortar (debug), amarillo
+  /// mientras gana estabilidad, verde cuando el encuadre es válido.
   void _paintDetectedQuad(Canvas canvas, Size size, CardQuad quad) {
-    final color = quadStable
-        ? const Color(0xFF7BD88F)
-        : const Color(0xFFE8C547);
+    final Color color;
+    if (!quad.isCropableForCard) {
+      color = const Color(0xFFE8894A); // candidato crudo: no recortable
+    } else if (quadStable) {
+      color = const Color(0xFF7BD88F); // estable: listo para capturar
+    } else {
+      color = const Color(0xFFE8C547); // recortable, ganando estabilidad
+    }
     final mapeo = _FrameToWidgetMapper(
       frameWidth: quad.sourceWidth.toDouble(),
       frameHeight: quad.sourceHeight.toDouble(),
@@ -187,10 +207,45 @@ class _ScanOverlayPainter extends CustomPainter {
     canvas.drawLine(Offset(rect.right, rect.bottom - _cornerLen), Offset(rect.right, rect.bottom), cornerPaint);
   }
 
+  /// Panel de telemetría del modo debug: monoespaciado, esquina superior
+  /// derecha (debajo de los chips), fondo semitransparente.
+  void _paintDebugPanel(Canvas canvas, Size size, String info) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: info,
+        style: const TextStyle(
+          color: Color(0xFF7BD88F),
+          fontSize: 10,
+          fontFamily: 'monospace',
+          height: 1.35,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    );
+    painter.layout(maxWidth: 260);
+    const padding = 8.0;
+    const top = 96.0;
+    final panelRect = Rect.fromLTWH(
+      size.width - painter.width - padding - 12,
+      top,
+      painter.width + padding * 2,
+      painter.height + padding * 2,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(panelRect, const Radius.circular(6)),
+      Paint()..color = Colors.black.withOpacity(0.65),
+    );
+    painter.paint(
+      canvas,
+      Offset(panelRect.left + padding, panelRect.top + padding),
+    );
+  }
+
   @override
   bool shouldRepaint(_ScanOverlayPainter old) =>
       hintText != old.hintText ||
       quadStable != old.quadStable ||
+      debugInfo != old.debugInfo ||
       quad?.points.join() != old.quad?.points.join();
 }
 

@@ -43,6 +43,7 @@ _$OcrResponseImpl _$$OcrResponseImplFromJson(Map<String, dynamic> json) =>
       canonicalName: json['canonical_name'] as String?,
       regionUsed: json['region_used'] as String?,
       processingTimeMs: (json['processing_time_ms'] as num?)?.toInt(),
+      cardDetected: json['card_detected'] as bool?,
       candidates: (json['candidates'] as List<dynamic>?)
               ?.map((e) => OcrCandidate.fromJson(e as Map<String, dynamic>))
               .toList() ??
@@ -62,6 +63,7 @@ Map<String, dynamic> _$$OcrResponseImplToJson(_$OcrResponseImpl instance) =>
       'canonical_name': instance.canonicalName,
       'region_used': instance.regionUsed,
       'processing_time_ms': instance.processingTimeMs,
+      'card_detected': instance.cardDetected,
       'candidates': instance.candidates,
       'semantic_candidates': instance.semanticCandidates,
     };

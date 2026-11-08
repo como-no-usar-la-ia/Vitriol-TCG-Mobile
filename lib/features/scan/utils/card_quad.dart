@@ -35,6 +35,24 @@ class CardQuad {
   static const double minAreaRatio = 0.30;
   static const double maxAreaRatio = 0.98;
 
+  /// Piso de área para RECORTAR por quad (no para validar encuadre): una
+  /// carta lejana (el caso original del bug) ocupa <30% del frame y aún así
+  /// el recorte pegado la normaliza — el server la rectifica con el quad.
+  static const double minCropAreaRatio = 0.12;
+
+  /// Solo el aspect es de carta (sin exigir tamaño): suficiente para
+  /// recortar cuando la detección es confiable por forma.
+  bool get hasCardAspect {
+    final a = aspect;
+    return cardAspectMin <= a && a <= cardAspectMax;
+  }
+
+  /// Sirve como base de recorte: forma de carta + área mínima de recorte.
+  bool get isCropableForCard =>
+      hasCardAspect &&
+      minCropAreaRatio <= areaRatio &&
+      areaRatio <= maxAreaRatio;
+
   factory CardQuad.fromPixels(
     List<List<double>> pixels, {
     required int sourceWidth,

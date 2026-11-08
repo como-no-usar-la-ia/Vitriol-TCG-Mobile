@@ -400,6 +400,8 @@ mixin _$OcrResponse {
   String? get regionUsed => throw _privateConstructorUsedError;
   @JsonKey(name: 'processing_time_ms')
   int? get processingTimeMs => throw _privateConstructorUsedError;
+  @JsonKey(name: 'card_detected')
+  bool? get cardDetected => throw _privateConstructorUsedError;
   List<OcrCandidate> get candidates => throw _privateConstructorUsedError;
   @JsonKey(name: 'semantic_candidates')
   List<Map<String, dynamic>> get semanticCandidates =>
@@ -429,6 +431,7 @@ abstract class $OcrResponseCopyWith<$Res> {
       @JsonKey(name: 'canonical_name') String? canonicalName,
       @JsonKey(name: 'region_used') String? regionUsed,
       @JsonKey(name: 'processing_time_ms') int? processingTimeMs,
+      @JsonKey(name: 'card_detected') bool? cardDetected,
       List<OcrCandidate> candidates,
       @JsonKey(name: 'semantic_candidates')
       List<Map<String, dynamic>> semanticCandidates});
@@ -458,6 +461,7 @@ class _$OcrResponseCopyWithImpl<$Res, $Val extends OcrResponse>
     Object? canonicalName = freezed,
     Object? regionUsed = freezed,
     Object? processingTimeMs = freezed,
+    Object? cardDetected = freezed,
     Object? candidates = null,
     Object? semanticCandidates = null,
   }) {
@@ -490,6 +494,10 @@ class _$OcrResponseCopyWithImpl<$Res, $Val extends OcrResponse>
           ? _value.processingTimeMs
           : processingTimeMs // ignore: cast_nullable_to_non_nullable
               as int?,
+      cardDetected: freezed == cardDetected
+          ? _value.cardDetected
+          : cardDetected // ignore: cast_nullable_to_non_nullable
+              as bool?,
       candidates: null == candidates
           ? _value.candidates
           : candidates // ignore: cast_nullable_to_non_nullable
@@ -532,6 +540,7 @@ abstract class _$$OcrResponseImplCopyWith<$Res>
       @JsonKey(name: 'canonical_name') String? canonicalName,
       @JsonKey(name: 'region_used') String? regionUsed,
       @JsonKey(name: 'processing_time_ms') int? processingTimeMs,
+      @JsonKey(name: 'card_detected') bool? cardDetected,
       List<OcrCandidate> candidates,
       @JsonKey(name: 'semantic_candidates')
       List<Map<String, dynamic>> semanticCandidates});
@@ -560,6 +569,7 @@ class __$$OcrResponseImplCopyWithImpl<$Res>
     Object? canonicalName = freezed,
     Object? regionUsed = freezed,
     Object? processingTimeMs = freezed,
+    Object? cardDetected = freezed,
     Object? candidates = null,
     Object? semanticCandidates = null,
   }) {
@@ -592,6 +602,10 @@ class __$$OcrResponseImplCopyWithImpl<$Res>
           ? _value.processingTimeMs
           : processingTimeMs // ignore: cast_nullable_to_non_nullable
               as int?,
+      cardDetected: freezed == cardDetected
+          ? _value.cardDetected
+          : cardDetected // ignore: cast_nullable_to_non_nullable
+              as bool?,
       candidates: null == candidates
           ? _value._candidates
           : candidates // ignore: cast_nullable_to_non_nullable
@@ -615,6 +629,7 @@ class _$OcrResponseImpl implements _OcrResponse {
       @JsonKey(name: 'canonical_name') this.canonicalName,
       @JsonKey(name: 'region_used') this.regionUsed,
       @JsonKey(name: 'processing_time_ms') this.processingTimeMs,
+      @JsonKey(name: 'card_detected') this.cardDetected,
       final List<OcrCandidate> candidates = const [],
       @JsonKey(name: 'semantic_candidates')
       final List<Map<String, dynamic>> semanticCandidates = const []})
@@ -643,6 +658,9 @@ class _$OcrResponseImpl implements _OcrResponse {
   @override
   @JsonKey(name: 'processing_time_ms')
   final int? processingTimeMs;
+  @override
+  @JsonKey(name: 'card_detected')
+  final bool? cardDetected;
   final List<OcrCandidate> _candidates;
   @override
   @JsonKey()
@@ -664,7 +682,7 @@ class _$OcrResponseImpl implements _OcrResponse {
 
   @override
   String toString() {
-    return 'OcrResponse(text: $text, confidence: $confidence, setInfo: $setInfo, detectedLanguage: $detectedLanguage, canonicalName: $canonicalName, regionUsed: $regionUsed, processingTimeMs: $processingTimeMs, candidates: $candidates, semanticCandidates: $semanticCandidates)';
+    return 'OcrResponse(text: $text, confidence: $confidence, setInfo: $setInfo, detectedLanguage: $detectedLanguage, canonicalName: $canonicalName, regionUsed: $regionUsed, processingTimeMs: $processingTimeMs, cardDetected: $cardDetected, candidates: $candidates, semanticCandidates: $semanticCandidates)';
   }
 
   @override
@@ -684,6 +702,8 @@ class _$OcrResponseImpl implements _OcrResponse {
                 other.regionUsed == regionUsed) &&
             (identical(other.processingTimeMs, processingTimeMs) ||
                 other.processingTimeMs == processingTimeMs) &&
+            (identical(other.cardDetected, cardDetected) ||
+                other.cardDetected == cardDetected) &&
             const DeepCollectionEquality()
                 .equals(other._candidates, _candidates) &&
             const DeepCollectionEquality()
@@ -701,6 +721,7 @@ class _$OcrResponseImpl implements _OcrResponse {
       canonicalName,
       regionUsed,
       processingTimeMs,
+      cardDetected,
       const DeepCollectionEquality().hash(_candidates),
       const DeepCollectionEquality().hash(_semanticCandidates));
 
@@ -729,6 +750,7 @@ abstract class _OcrResponse implements OcrResponse {
       @JsonKey(name: 'canonical_name') final String? canonicalName,
       @JsonKey(name: 'region_used') final String? regionUsed,
       @JsonKey(name: 'processing_time_ms') final int? processingTimeMs,
+      @JsonKey(name: 'card_detected') final bool? cardDetected,
       final List<OcrCandidate> candidates,
       @JsonKey(name: 'semantic_candidates')
       final List<Map<String, dynamic>> semanticCandidates}) = _$OcrResponseImpl;
@@ -755,6 +777,9 @@ abstract class _OcrResponse implements OcrResponse {
   @override
   @JsonKey(name: 'processing_time_ms')
   int? get processingTimeMs;
+  @override
+  @JsonKey(name: 'card_detected')
+  bool? get cardDetected;
   @override
   List<OcrCandidate> get candidates;
   @override

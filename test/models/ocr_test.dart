@@ -93,5 +93,14 @@ void main() {
       final response = OcrResponse.fromJson(json);
       expect(response.candidates, isEmpty);
     });
+
+    test('card_detected maps from snake_case (telemetría del OCR)', () {
+      final json = {
+        'text': 'Lightning Bolt',
+        'card_detected': true,
+      };
+      final response = OcrResponse.fromJson(json);
+      expect(response.cardDetected, isTrue);
+    });
   });
 }

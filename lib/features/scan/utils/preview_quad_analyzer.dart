@@ -7,6 +7,25 @@ import 'card_detector.dart';
 import 'card_quad.dart';
 import 'card_quad_tracker.dart';
 
+/// Telemetría del analyzer para el panel de debug.
+class PreviewQuadStats {
+  const PreviewQuadStats({
+    required this.framesAnalyzed,
+    required this.framesWithContour,
+    required this.lastDetection,
+    required this.stable,
+  });
+
+  final int framesAnalyzed;
+
+  final int framesWithContour;
+
+  /// Última detección detallada (null si aún no llegó ningún frame).
+  final CardDetection? lastDetection;
+
+  final bool stable;
+}
+
 /// Analiza el preview en vivo para el feedback de encuadre del modo foto:
 /// detecta la carta sobre el plano Y (throttled) y reporta el quad en
 /// orientación display + estabilidad temporal.
@@ -18,13 +37,18 @@ import 'card_quad_tracker.dart';
 class PreviewQuadAnalyzer {
   PreviewQuadAnalyzer({
     required this.onQuad,
+    this.onStats,
     this.analysisInterval = const Duration(milliseconds: 350),
     CardDetector? detector,
   }) : _detector = detector ?? const CardDetector();
 
   /// Quad detectado en coords display (ya rotado por sensorOrientation) +
-  /// estabilidad acumulada. null = sin carta en el frame.
+  /// estabilidad acumulada. null = sin carta en el frame. En modo debug el
+  /// quad llega aunque no sea válido para capturar (se pinta naranja).
   final void Function(CardQuad? quad, bool stable) onQuad;
+
+  /// Telemetría por frame analizado (panel de debug).
+  final void Function(PreviewQuadStats stats)? onStats;
 
   final Duration analysisInterval;
 
@@ -34,9 +58,15 @@ class PreviewQuadAnalyzer {
 
   bool _running = false;
 
+  int _sensorOrientation = 0;
+
   DateTime _lastAnalysis = DateTime.fromMillisecondsSinceEpoch(0);
 
   final CardQuadTracker _tracker = CardQuadTracker();
+
+  int _framesAnalyzed = 0;
+
+  int _framesWithContour = 0;
 
   bool get isRunning => _running;
 
@@ -45,12 +75,11 @@ class PreviewQuadAnalyzer {
   void start(CameraController controller, int sensorOrientation) {
     if (_running) return;
     _controller = controller;
+    _sensorOrientation = sensorOrientation;
     _tracker.reset();
     _running = true;
     unawaited(
-      controller.startImageStream((frame) {
-        _onFrame(frame, sensorOrientation);
-      }).catchError((Object e) {
+      controller.startImageStream(_onFrame).catchError((Object e) {
         debugPrint('[PreviewQuadAnalyzer] startImageStream falló: $e');
         _running = false;
       }),
@@ -70,7 +99,7 @@ class PreviewQuadAnalyzer {
     }
   }
 
-  Future<void> _onFrame(CameraImage frame, int sensorOrientation) async {
+  Future<void> _onFrame(CameraImage frame) async {
     if (!_running) return;
     final now = DateTime.now();
     if (now.difference(_lastAnalysis) < analysisInterval) return;
@@ -78,16 +107,31 @@ class PreviewQuadAnalyzer {
 
     try {
       final plane = frame.planes.first;
-      final quad = _detector
-          .detectFromYPlane(
-            plane.bytes,
-            width: frame.width,
-            height: frame.height,
-            bytesPerRow: plane.bytesPerRow,
-          )
-          ?.rotate(sensorOrientation);
-      _tracker.update(quad);
-      onQuad(quad, _tracker.isStable);
+      final detection = _detector.detectFromYPlaneDetailed(
+        plane.bytes,
+        width: frame.width,
+        height: frame.height,
+        bytesPerRow: plane.bytesPerRow,
+      );
+      _framesAnalyzed++;
+      final quadSensor = detection.quad;
+      if (quadSensor != null) _framesWithContour++;
+
+      // La estabilidad se computa sobre el quad CROPABLE (el que viajaría
+      // al capturar); el crudo solo se reporta para pintarlo en debug.
+      final cropable = detection.cropable ? quadSensor : null;
+      _tracker.update(cropable?.rotate(_sensorOrientation));
+
+      final quadDisplay = quadSensor?.rotate(_sensorOrientation);
+      onQuad(quadDisplay, _tracker.isStable);
+      onStats?.call(
+        PreviewQuadStats(
+          framesAnalyzed: _framesAnalyzed,
+          framesWithContour: _framesWithContour,
+          lastDetection: detection,
+          stable: _tracker.isStable,
+        ),
+      );
     } catch (e) {
       // Un frame fallido no mata el análisis: la cámara sigue entregando.
       debugPrint('[PreviewQuadAnalyzer] frame descartado: $e');

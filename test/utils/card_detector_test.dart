@@ -208,4 +208,80 @@ void main() {
       expect(h, closeTo(420, 0.001));
     });
   });
+  group('CardDetector detailed (telemetría debug)', () {
+    const detector = CardDetector();
+
+    test('test_carta_lejana_reporta_quad_crudo_con_motivo', () {
+      // Área ~200x280/640x480 = 0.18: bajo el gate de captura (0.30) pero
+      // encima del piso de recorte (0.12). El detector la ve y explica.
+      final plano = _planoConCartaLejana(width: 640, height: 480);
+
+      final det = detector.detectFromYPlaneDetailed(
+        plano,
+        width: 640,
+        height: 480,
+      );
+
+      expect(det.quad, isNotNull, reason: 'el contorno existe, no debe desaparecer');
+      expect(det.areaRatio, closeTo(0.18, 0.03));
+      expect(det.aspect, closeTo(5 / 7, 0.06));
+      expect(det.rejectionReason, isNull, reason: 'área 0.18 >= minCrop 0.12: recortable');
+      expect(det.cropable, isTrue);
+      expect(det.validForCapture, isFalse, reason: 'para el gate UX exige 0.30');
+      expect(det.contoursSeen, greaterThan(0));
+    });
+
+    test('test_contorno_alargado_reporta_aspect_out_of_range', () {
+      final plano = _planoConCarta(
+        width: 640,
+        height: 480,
+        carta: const Rect.fromLTWH(60, 120, 520, 240), // 2.2:1
+      );
+
+      final det = detector.detectFromYPlaneDetailed(
+        plano,
+        width: 640,
+        height: 480,
+      );
+
+      expect(det.quad, isNotNull);
+      expect(det.rejectionReason, 'aspect_out_of_range');
+      expect(det.cropable, isFalse);
+    });
+
+    test('test_plano_uniforme_sin_contornos', () {
+      final plano = Uint8List(640 * 480);
+      plano.fillRange(0, plano.length, 128);
+
+      final det = detector.detectFromYPlaneDetailed(
+        plano,
+        width: 640,
+        height: 480,
+      );
+
+      expect(det.quad, isNull);
+      expect(det.rejectionReason, 'no_contour');
+      expect(det.cropable, isFalse);
+    });
+
+    test('test_detectFromYPlane_devuelve_solo_cropable', () {
+      // Wrapper de producción: la carta lejana (cropable pero no válida
+      // para capturar) SÍ se devuelve — es la base del recorte.
+      final plano = _planoConCartaLejana(width: 640, height: 480);
+
+      final quad = detector.detectFromYPlane(plano, width: 640, height: 480);
+
+      expect(quad, isNotNull);
+      expect(quad!.isCropableForCard, isTrue);
+    });
+  });
+}
+
+/// Carta lejana: rect 5:7 con área ~20% del frame (caso del bug original).
+Uint8List _planoConCartaLejana({required int width, required int height}) {
+  return _planoConCarta(
+    width: width,
+    height: height,
+    carta: const Rect.fromLTWH(220, 100, 200, 280),
+  );
 }

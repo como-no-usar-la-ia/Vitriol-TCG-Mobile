@@ -9,10 +9,43 @@ import 'card_quad.dart';
 /// Epsilon relativo del approxPolyDP (2% del perímetro, igual que server).
 const double _contourApproxEpsilon = 0.02;
 
-/// Cota de error de aspect para aceptar un contorno como carta (~±35%
-/// alrededor de 5:7). Recorta candidatos claramente alargados/cuadrados
-/// antes del scoring fino.
-const double _maxAspectError = 0.35;
+/// Resultado de una detección con telemetría de diagnóstico.
+///
+/// [quad] es el MEJOR candidato encontrado aunque no sirva para recortar:
+/// el modo debug lo pinta igual para ver qué "ve" el detector. Los flags
+/// separan dos decisiones: [cropable] (sirve como base de recorte) y
+/// [validForCapture] (encuadre bueno: área suficiente para el gate UX).
+class CardDetection {
+  const CardDetection({
+    required this.quad,
+    required this.rejectionReason,
+    required this.areaRatio,
+    required this.aspect,
+    required this.contoursSeen,
+    required this.candidatesSeen,
+  });
+
+  /// Mejor contorno candidato en coords de la imagen analizada, o null.
+  final CardQuad? quad;
+
+  /// null si el quad es recortable; si no, el motivo:
+  /// 'no_contour' | 'aspect_out_of_range' | 'area_too_small' | 'area_too_large'.
+  final String? rejectionReason;
+
+  final double areaRatio;
+
+  final double aspect;
+
+  /// Contornos totales encontrados por Canny (antes de filtrar).
+  final int contoursSeen;
+
+  /// Contornos que pasaron forma (área de ruido + 4-6 vértices + convexos).
+  final int candidatesSeen;
+
+  bool get cropable => quad != null && quad!.isCropableForCard;
+
+  bool get validForCapture => quad != null && quad!.isValidForCard;
+}
 
 /// Detector del contorno de la carta sobre luminancia.
 ///
@@ -43,12 +76,25 @@ class CardDetector {
   /// Piso de contorno (fracción del área analizada) para descartar ruido.
   final double minContourAreaRatio;
 
-  /// Detecta sobre el plano Y de un frame del stream.
-  ///
-  /// [bytesPerRow] puede incluir padding del device (stride): se respeta
-  /// al muestrear. El quad vuelve en píxeles del frame completo
-  /// ([width]x[height]), listo para rotar con sensorOrientation.
+  /// Detecta sobre el plano Y de un frame del stream (resultado recortable
+  /// o null). Para telemetría usar [detectFromYPlaneDetailed].
   CardQuad? detectFromYPlane(
+    Uint8List yPlane, {
+    required int width,
+    required int height,
+    int bytesPerRow = 0,
+  }) {
+    final detection = detectFromYPlaneDetailed(
+      yPlane,
+      width: width,
+      height: height,
+      bytesPerRow: bytesPerRow,
+    );
+    return detection.cropable ? detection.quad : null;
+  }
+
+  /// Igual que [detectFromYPlane] con telemetría completa (modo debug).
+  CardDetection detectFromYPlaneDetailed(
     Uint8List yPlane, {
     required int width,
     required int height,
@@ -58,7 +104,16 @@ class CardDetector {
     final step = math.max(1, width ~/ maxAnalysisWidth);
     final outW = width ~/ step;
     final outH = height ~/ step;
-    if (outW < 16 || outH < 16) return null;
+    if (outW < 16 || outH < 16) {
+      return const CardDetection(
+        quad: null,
+        rejectionReason: 'no_contour',
+        areaRatio: 0,
+        aspect: 0,
+        contoursSeen: 0,
+        candidatesSeen: 0,
+      );
+    }
 
     final sampled = Uint8List(outW * outH);
     var i = 0;
@@ -69,7 +124,7 @@ class CardDetector {
       }
     }
     return _detectOnLuma(sampled, width: outW, height: outH)
-        ?.scaleTo(width: width, height: height);
+        .scaleTo(width: width, height: height);
   }
 
   /// Detecta sobre los bytes de una imagen (foto de takePicture / galería).
@@ -82,29 +137,33 @@ class CardDetector {
       if (gray.cols < 16 || gray.rows < 16) return null;
       // .data es una view sobre memoria nativa: copiar antes de dispose.
       final luma = Uint8List.fromList(gray.data);
-      return _detectOnLuma(luma, width: gray.cols, height: gray.rows);
+      final detection =
+          _detectOnLuma(luma, width: gray.cols, height: gray.rows);
+      return detection.cropable ? detection.quad : null;
     } finally {
       gray.dispose();
     }
   }
 
-  /// Núcleo sobre luma compacta (sin stride): mejor quad de carta o null.
-  CardQuad? _detectOnLuma(Uint8List luma, {required int width, required int height}) {
+  /// Núcleo sobre luma compacta (sin stride).
+  CardDetection _detectOnLuma(
+    Uint8List luma, {
+    required int width,
+    required int height,
+  }) {
     final src = cv.Mat.fromList(height, width, cv.MatType.CV_8UC1, luma);
     try {
-      final quad = _findCardQuad(src, width * height);
-      if (quad == null) return null;
-      return CardQuad(
-        corners: quad,
-        sourceWidth: width,
-        sourceHeight: height,
-      );
+      return _findCardQuad(src, width: width, height: height);
     } finally {
       src.dispose();
     }
   }
 
-  List<Offset>? _findCardQuad(cv.Mat luma, int imageArea) {
+  CardDetection _findCardQuad(
+    cv.Mat luma, {
+    required int width,
+    required int height,
+  }) {
     final blurred = cv.gaussianBlur(luma, (5, 5), 0);
     final edges = cv.canny(blurred, cannyLowThreshold, cannyHighThreshold);
     final kernel = cv.getStructuringElement(cv.MORPH_RECT, (3, 3));
@@ -115,7 +174,7 @@ class CardDetector {
         cv.RETR_EXTERNAL,
         cv.CHAIN_APPROX_SIMPLE,
       );
-      return _bestCardContour(contours, imageArea);
+      return _bestCardDetection(contours, width: width, height: height);
     } finally {
       blurred.dispose();
       edges.dispose();
@@ -124,10 +183,22 @@ class CardDetector {
     }
   }
 
-  /// Mejor contorno por score = área relativa × (1 - error de aspect).
-  List<Offset>? _bestCardContour(cv.Contours contours, int imageArea) {
-    List<Offset>? best;
-    var bestScore = 0.0;
+  /// Mejor contorno por score = área relativa × (1 - error de aspect),
+  /// con el error de aspect clamped a 0 (un contorno de forma imposible no
+  /// puntúa). El gate de área/aspect NO descarta el candidato: se reporta
+  /// como rejectionReason para que el debug muestre qué vio y por qué no
+  /// sirve (una carta lejana queda visible como 'area_too_small' en vez de
+  /// desaparecer sin explicación).
+  CardDetection _bestCardDetection(
+    cv.Contours contours, {
+    required int width,
+    required int height,
+  }) {
+    final imageArea = width * height;
+    List<Offset>? bestPoints;
+    var bestScore = -1.0;
+    var candidates = 0;
+
     for (var i = 0; i < contours.length; i++) {
       final contour = contours[i];
       if (cv.contourArea(contour) < imageArea * minContourAreaRatio) {
@@ -145,20 +216,53 @@ class CardDetector {
       if (quad == null) continue;
       final (quadW, quadH) = quadDimensions(quad);
       if (quadH <= 0) continue;
+      candidates++;
+
       final aspect = quadW / quadH;
       final areaRatio = quadArea(quad) / imageArea;
-      if (areaRatio < CardQuad.minAreaRatio) continue;
-
       final aspectError = (aspect - CardQuad.cardAspectTarget).abs() /
           CardQuad.cardAspectTarget;
-      if (aspectError > _maxAspectError) continue;
-      final score = areaRatio * (1 - aspectError);
+      final score = areaRatio * math.max(0.0, 1 - aspectError);
       if (score > bestScore) {
         bestScore = score;
-        best = quad;
+        bestPoints = quad;
       }
     }
-    return best;
+
+    if (bestPoints == null) {
+      return CardDetection(
+        quad: null,
+        rejectionReason: 'no_contour',
+        areaRatio: 0,
+        aspect: 0,
+        contoursSeen: contours.length,
+        candidatesSeen: candidates,
+      );
+    }
+
+    final quad = CardQuad(
+      corners: bestPoints,
+      sourceWidth: width,
+      sourceHeight: height,
+    );
+    final aspect = quad.aspect;
+    final areaRatio = quad.areaRatio;
+    return CardDetection(
+      quad: quad,
+      rejectionReason: _rejectionReasonOf(quad),
+      areaRatio: areaRatio,
+      aspect: aspect,
+      contoursSeen: contours.length,
+      candidatesSeen: candidates,
+    );
+  }
+
+  /// Motivo por el que el mejor candidato no sirve para recortar.
+  static String? _rejectionReasonOf(CardQuad quad) {
+    if (!quad.hasCardAspect) return 'aspect_out_of_range';
+    if (quad.areaRatio < CardQuad.minCropAreaRatio) return 'area_too_small';
+    if (quad.areaRatio > CardQuad.maxAreaRatio) return 'area_too_large';
+    return null;
   }
 
   /// Cuadrilátero en orden perimetral desde el polígono aproximado.
@@ -168,7 +272,8 @@ class CardDetector {
   List<Offset>? _quadFromApprox(cv.VecPoint approx) {
     if (approx.length == 4) {
       final pts = [
-        for (var i = 0; i < 4; i++) Offset(approx[i].x.toDouble(), approx[i].y.toDouble()),
+        for (var i = 0; i < 4; i++)
+          Offset(approx[i].x.toDouble(), approx[i].y.toDouble()),
       ];
       return isConvexQuad(pts) ? pts : null;
     }
@@ -178,5 +283,20 @@ class CardDetector {
       for (var i = 0; i < box.length; i++) Offset(box[i].x, box[i].y),
     ];
     return pts;
+  }
+}
+
+/// Extensión de diagnóstico: re-expresa la detección en otra resolución
+/// conservando la telemetría.
+extension CardDetectionScale on CardDetection {
+  CardDetection scaleTo({required int width, required int height}) {
+    return CardDetection(
+      quad: quad?.scaleTo(width: width, height: height),
+      rejectionReason: rejectionReason,
+      areaRatio: areaRatio,
+      aspect: aspect,
+      contoursSeen: contoursSeen,
+      candidatesSeen: candidatesSeen,
+    );
   }
 }

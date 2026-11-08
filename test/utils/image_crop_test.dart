@@ -72,6 +72,36 @@ void main() {
       expect(rect.height, closeTo(840, 2));
     });
 
+    test('test_carta_lejana_recorta_por_quad_pese_a_area_baja', () {
+      // FIX del bug original: una carta al ~18% del frame (lejos de la
+      // cámara) tiene área < minAreaRatio (0.30, gate de captura) pero
+      // >= minCropAreaRatio (0.12): el recorte pegado la normaliza igual.
+      // 460x644 (5:7) en 1000x1400 → área 0.21: bajo el gate de captura
+      // (0.30) pero sobre el piso de recorte (0.12).
+      final quadLejano = CardQuad(
+        corners: const [
+          Offset(270, 380),
+          Offset(730, 380),
+          Offset(730, 1024),
+          Offset(270, 1024),
+        ],
+        sourceWidth: 1000,
+        sourceHeight: 1400,
+      );
+      expect(quadLejano.areaRatio, lessThan(0.30));
+      expect(quadLejano.isCropableForCard, isTrue);
+
+      final result = cropToCardRegionWithQuad(
+        _imagenConCarta(),
+        quad: quadLejano,
+      );
+
+      // Recorte por quad (~460 + margen), NO el fijo de 800.
+      final decoded = img.decodeImage(result.jpeg)!;
+      expect(decoded.width, inInclusiveRange(468, 488));
+      expect(result.quad, isNotNull);
+    });
+
     test('test_quad_invalido_cae_al_recorte_fijo', () {
       // Quad con aspect de caja alargada: no es carta, el crop no debe
       // confiar en él.

@@ -50,6 +50,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   PreviewQuadAnalyzer? _quadAnalyzer;
   CardQuad? _previewQuad;
   bool _quadStable = false;
+  // Modo debug: panel de telemetría del detector (long-press en el preview).
+  bool _debugMode = false;
+  PreviewQuadStats? _quadStats;
+  // Último veredicto del server (modo stream): qué detectó del crop enviado.
+  String? _serverVerdict;
   // Detector compartido por foto/galería (detección sobre la imagen final).
   static const CardDetector _cardDetector = CardDetector();
   // VIT-108: hint sostenido de luz/distancia — no parpadea con cada frame
@@ -262,6 +267,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
           _quadStable = stable;
         });
       },
+      onStats: (stats) {
+        if (!mounted || !_debugMode) return;
+        setState(() => _quadStats = stats);
+      },
     );
     _quadAnalyzer = analyzer;
     analyzer.start(controller, controller.description.sensorOrientation);
@@ -362,7 +371,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       // Detección sobre el JPEG final (mismo path que foto/galería): el
       // quad vive en las coords exactas de la imagen que viaja al OCR.
       final quad = _cardDetector.detectFromImageBytes(jpeg);
-      if (quad == null || !quad.isValidForCard) {
+      if (quad == null || !quad.isCropableForCard) {
         // Frame sin carta localizable: no gastar el round-trip de 90s.
         if (mounted) {
           setState(() => _sustainedHint = _hintTracker.register('no_card'));
@@ -373,6 +382,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         setState(() => _sustainedHint = null);
       }
 
+      // Feedback en vivo también en stream: el quad del frame que viajó.
+      if (mounted) {
+        setState(() {
+          _previewQuad = quad;
+          _quadStable = false;
+        });
+      }
+
       final crop = cropToCardRegionWithQuad(jpeg, quad: quad);
       final b64 = base64Encode(crop.jpeg);
       final res = await ocrService.extractText(
@@ -381,6 +398,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         game: game,
         cardQuad: crop.quad,
       );
+      if (mounted && _debugMode) {
+        setState(() {
+          _serverVerdict =
+              'server: card_detected=${res.cardDetected ?? '?'} '
+              'conf=${(res.confidence ?? 0).toStringAsFixed(2)}';
+        });
+      }
       // El voto corre sobre el match del léxico (canonical_name): votar el
       // texto crudo partiría el consenso con cada typo del OCR. Si el server
       // no matcheó, caemos al texto crudo: el consenso simplemente no llega
@@ -483,11 +507,19 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   /// Procesa la imagen cruda (foto o galería): detecta la carta sobre la
   /// imagen FINAL (no el preview — elimina la discrepancia de encuadre
   /// documentada), recorta por quad y envía al OCR con el card_quad.
+  /// Loguea la telemetría de detección para calibrar con device real.
   Future<void> _processImage(Uint8List raw) async {
     final quad = _cardDetector.detectFromImageBytes(raw);
+    developer.log(
+      '[Scan] detección foto: '
+      'area=${quad?.areaRatio.toStringAsFixed(2) ?? 'null'} '
+      'aspect=${quad?.aspect.toStringAsFixed(2) ?? 'null'} '
+      'cropable=${quad?.isCropableForCard ?? false}',
+      name: 'ScanScreen',
+    );
     final crop = cropToCardRegionWithQuad(
       raw,
-      quad: (quad != null && quad.isValidForCard) ? quad : null,
+      quad: (quad != null && quad.isCropableForCard) ? quad : null,
     );
     final notifier = ref.read(scanNotifierProvider.notifier);
     await notifier.processCapture(crop.jpeg, cardQuad: crop.quad);
@@ -602,9 +634,13 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   Widget _buildCamera(ScanState scanState) {
     final controller = _cameraController!;
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
+    return GestureDetector(
+      // Long-press en el preview: modo debug del detector (panel de
+      // telemetría + quad crudo naranja). No interfiere con los FABs.
+      onLongPress: _toggleDebugMode,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
         // Fondo negro para letterbox
         Container(color: Colors.black),
 
@@ -623,7 +659,36 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         ),
 
         // Overlay con marco 5:7 + quad dinámico de la detección
-        ScanOverlay(quad: _previewQuad, quadStable: _quadStable),
+        ScanOverlay(
+          quad: _previewQuad,
+          quadStable: _quadStable,
+          debugInfo: _debugMode ? _buildDebugInfo() : null,
+        ),
+
+        // Chip indicador del modo debug
+        if (_debugMode)
+          Positioned(
+            top: 64,
+            right: 16,
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFF7BD88F).withOpacity(0.25),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: const Color(0xFF7BD88F)),
+              ),
+              child: const Text(
+                'DEBUG',
+                style: TextStyle(
+                  color: Color(0xFF7BD88F),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+          ),
 
         // Estado del modo stream en vivo
         if (_streamMode)
@@ -823,7 +888,44 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
             ),
           ),
       ],
+      ),
     );
+  }
+
+  /// Alterna el modo debug del detector de carta.
+  void _toggleDebugMode() {
+    setState(() {
+      _debugMode = !_debugMode;
+      if (!_debugMode) {
+        _quadStats = null;
+        _serverVerdict = null;
+      }
+    });
+    HapticFeedback.selectionClick();
+  }
+
+  /// Panel de telemetría: qué ve el detector frame a frame.
+  String _buildDebugInfo() {
+    final buffer = StringBuffer()
+      ..writeln('modo: ${_streamMode ? 'stream' : 'foto'}');
+    final stats = _quadStats;
+    final det = stats?.lastDetection;
+    if (stats != null) {
+      buffer
+        ..writeln('frames: ${stats.framesAnalyzed} '
+            'c/contorno: ${stats.framesWithContour}')
+        ..writeln('contornos: ${det?.contoursSeen ?? 0} '
+            'cand: ${det?.candidatesSeen ?? 0}');
+    }
+    if (det != null) {
+      buffer
+        ..writeln('área: ${det.areaRatio.toStringAsFixed(2)} '
+            'aspect: ${det.aspect.toStringAsFixed(2)}')
+        ..writeln('estado: ${det.rejectionReason ?? 'recortable'}'
+            '${stats != null && det.cropable ? (stats.stable ? ' · estable' : ' · inestable') : ''}');
+    }
+    if (_serverVerdict != null) buffer.writeln(_serverVerdict);
+    return buffer.toString();
   }
 
   Widget _buildBatchChip(ScanState scanState) {

@@ -36,6 +36,7 @@ class OcrResponse with _$OcrResponse {
     @JsonKey(name: 'canonical_name') String? canonicalName,
     @JsonKey(name: 'region_used') String? regionUsed,
     @JsonKey(name: 'processing_time_ms') int? processingTimeMs,
+    @JsonKey(name: 'card_detected') bool? cardDetected,
     @Default([]) List<OcrCandidate> candidates,
     @JsonKey(name: 'semantic_candidates') @Default([]) List<Map<String, dynamic>> semanticCandidates,
   }) = _OcrResponse;

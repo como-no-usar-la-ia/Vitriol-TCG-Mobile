@@ -23,7 +23,8 @@ class CardCropResult {
 /// Con [quad] (detección on-device): recorta el bounding del quad con un
 /// margen de seguridad y devuelve el quad re-expresado en coordenadas del
 /// recorte, para que el server rectifique la perspectiva con
-/// warpPerspective.
+/// warpPerspective. Acepta cartas lejanas (área ≥ minCropAreaRatio): el
+/// recorte pegado las normaliza igual.
 ///
 /// Sin quad: recorte fijo centrado (80% del ancho, ratio 5:7) — el
 /// comportamiento histórico, backward compatible con galería y cualquier
@@ -34,7 +35,7 @@ CardCropResult cropToCardRegionWithQuad(Uint8List bytes, {CardQuad? quad}) {
     return CardCropResult(jpeg: bytes, quad: quad);
   }
 
-  if (quad == null || !quad.isValidForCard) {
+  if (quad == null || !quad.isCropableForCard) {
     return CardCropResult(jpeg: _encodeJpg(_fixedCrop(src)));
   }
 
