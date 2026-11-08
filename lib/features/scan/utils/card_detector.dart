@@ -25,6 +25,8 @@ class CardDetection {
     required this.contoursSeen,
     required this.candidatesSeen,
     this.method = 'contour',
+    this.imageWidth = 0,
+    this.imageHeight = 0,
   });
 
   /// Mejor contorno candidato en coords de la imagen analizada, o null.
@@ -47,6 +49,13 @@ class CardDetection {
   /// Cómo se encontró: 'contour' (Canny+findContours), 'align' (barrido
   /// centrado del CardAligner) o 'none' (sin candidato alguno).
   final String method;
+
+  /// Dimensiones de la imagen analizada (para re-expresar quads de otras
+  /// fuentes en estos píxeles, ej. el lock del analyzer sobre el JPEG).
+  /// 0 cuando la detección no vino de una imagen (planos de preview).
+  final int imageWidth;
+
+  final int imageHeight;
 
   /// La decisión vive en [rejectionReason] (gate orientación-aware del
   /// plano analizado): re-chequear contra las constantes display de
@@ -145,22 +154,50 @@ class CardDetector {
         .scaleTo(width: width, height: height);
   }
 
-  /// Detecta sobre los bytes de una imagen (foto de takePicture / galería).
+  /// Detecta sobre los bytes de una imagen (foto de takePicture / galería)
+  /// con telemetría: el quad (si existe) vive en las coords EXACTAS de la
+  /// imagen ([CardDetection.imageWidth/Height] = sus dimensiones).
   ///
   /// El decode a luminancia lo hace OpenCV nativo (más rápido que el
   /// decodeImage de package:image sobre fotos 4K).
-  CardQuad? detectFromImageBytes(Uint8List imageBytes) {
+  CardDetection detectFromImageBytesDetailed(Uint8List imageBytes) {
     final gray = cv.imdecode(imageBytes, cv.IMREAD_GRAYSCALE);
     try {
-      if (gray.cols < 16 || gray.rows < 16) return null;
+      if (gray.cols < 16 || gray.rows < 16) {
+        return const CardDetection(
+          quad: null,
+          rejectionReason: 'no_contour',
+          areaRatio: 0,
+          aspect: 0,
+          contoursSeen: 0,
+          candidatesSeen: 0,
+          method: 'none',
+        );
+      }
       // .data es una view sobre memoria nativa: copiar antes de dispose.
       final luma = Uint8List.fromList(gray.data);
       final detection =
           _detectOnLuma(luma, width: gray.cols, height: gray.rows);
-      return detection.cropable ? detection.quad : null;
+      return CardDetection(
+        quad: detection.quad,
+        rejectionReason: detection.rejectionReason,
+        areaRatio: detection.areaRatio,
+        aspect: detection.aspect,
+        contoursSeen: detection.contoursSeen,
+        candidatesSeen: detection.candidatesSeen,
+        method: detection.method,
+        imageWidth: gray.cols,
+        imageHeight: gray.rows,
+      );
     } finally {
       gray.dispose();
     }
+  }
+
+  /// Wrapper histórico: solo el quad recortable o null.
+  CardQuad? detectFromImageBytes(Uint8List imageBytes) {
+    final detection = detectFromImageBytesDetailed(imageBytes);
+    return detection.cropable ? detection.quad : null;
   }
 
   /// Núcleo sobre luma compacta (sin stride): contorno primero, y si no
@@ -404,4 +441,24 @@ extension CardDetectionScale on CardDetection {
       method: method,
     );
   }
+}
+
+/// Quad para recortar la imagen analizada en [detection]: el detectado, o
+/// si la detección falló, el LOCK del analyzer del preview ([displayLock])
+/// re-expresado en los píxeles de esa imagen.
+///
+/// El lock vive en coords display (el analyzer ya aplicó la misma rotación
+/// del encoder), así que el único transform necesario es escalar a las
+/// dimensiones de la imagen — con esto el modo stream no depende de que la
+/// detección cierre DOS veces sobre la misma escena (preview + JPEG):
+/// si el recuadro está verde, el frame viaja.
+CardQuad? quadForImage(CardDetection detection, CardQuad? displayLock) {
+  final detected = detection.quad;
+  if (detected != null && detected.isCropableForCard) return detected;
+  if (detection.imageWidth <= 0 || detection.imageHeight <= 0) return null;
+  if (displayLock == null || !displayLock.isCropableForCard) return null;
+  return displayLock.scaleTo(
+    width: detection.imageWidth,
+    height: detection.imageHeight,
+  );
 }

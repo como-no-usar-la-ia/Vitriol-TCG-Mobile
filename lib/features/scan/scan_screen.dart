@@ -55,6 +55,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   PreviewQuadStats? _quadStats;
   // Último veredicto del server (modo stream): qué detectó del crop enviado.
   String? _serverVerdict;
+  // Telemetría del pipeline stream (panel debug): por qué un frame no viaja.
+  int _encodeFails = 0;
+  int _noCardGates = 0;
+  int _lockFallbacks = 0;
+  String? _lastRejection;
   // Detector compartido por foto/galería (detección sobre la imagen final).
   static const CardDetector _cardDetector = CardDetector();
   // VIT-108: hint sostenido de luz/distancia — no parpadea con cada frame
@@ -351,6 +356,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     final analyzer = _newQuadAnalyzer()
       ..attach(sensorOrientation: controller.description.sensorOrientation);
     _quadAnalyzer = analyzer;
+    setState(() {
+      _encodeFails = 0;
+      _noCardGates = 0;
+      _lockFallbacks = 0;
+      _lastRejection = null;
+    });
 
     final ocrService = ref.read(ocrServiceProvider);
     final scanner = StreamScanner(
@@ -365,12 +376,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         // frame): solo el problema sostenido muestra hint.
         if (reason == 'session_timeout') {
           _hintTracker.reset();
+          final s = _streamScanner?.stats ?? const <String, dynamic>{};
           setState(() {
-            _streamStatus = 'Sin lectura estable. Probá con la foto manual.';
+            _streamStatus = 'Sin lectura estable '
+                '(analizados ${s['frames_analyzed'] ?? 0}, '
+                'rechazados ${s['frames_rejected'] ?? 0}). '
+                'Probá con la foto manual.';
             _sustainedHint = null;
           });
           return;
         }
+        _lastRejection = '$reason ${value.toStringAsFixed(1)}';
         setState(() => _sustainedHint = _hintTracker.register(reason));
       },
       onReadingSubmitted: (readings, required) {
@@ -387,6 +403,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         return _ocrFrame(frame, ocrService);
       },
       onRawFrame: analyzer.feed,
+      // La franja de nitidez es un proxy lateral (frames en orientación de
+      // sensor): con el recuadro lockeado y estable el veto se relaja a la
+      // mitad — el detector ya vio los bordes de la carta nítidos.
+      thresholdScale: () => _quadStable ? 0.5 : 1.0,
     );
     _streamScanner = scanner;
     scanner.start(controller);
@@ -402,13 +422,39 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       // igual que takePicture para que el OCR vea el nombre horizontal.
       final sensorOrientation = _cameraController?.description.sensorOrientation ?? 0;
       final jpeg = await encodeFrameToJpeg(frame, sensorOrientation: sensorOrientation);
-      if (jpeg == null) return;
+      if (jpeg == null) {
+        // Antes era un return silencioso: la sesión moría por timeout sin
+        // rastro de que el encode era el eslabón roto.
+        _encodeFails++;
+        developer.log(
+          '[StreamMode] encode del frame falló (total=$_encodeFails)',
+          name: 'ScanScreen',
+        );
+        return;
+      }
 
       // Detección sobre el JPEG final (mismo path que foto/galería): el
       // quad vive en las coords exactas de la imagen que viaja al OCR.
-      final quad = _cardDetector.detectFromImageBytes(jpeg);
-      if (quad == null || !quad.isCropableForCard) {
+      final det = _cardDetector.detectFromImageBytesDetailed(jpeg);
+      var quad = det.quad != null && det.quad!.isCropableForCard ? det.quad : null;
+      if (quad == null) {
+        // Fallback al lock del analyzer (el recuadro que ve el usuario,
+        // mismo criterio del overlay): si el preview detecta la carta, el
+        // frame viaja aunque la detección sobre el JPEG no cierre.
+        final viaLock = quadForImage(det, _previewQuad);
+        if (viaLock != null) {
+          quad = viaLock;
+          _lockFallbacks++;
+          developer.log(
+            '[StreamMode] detección JPEG: ${det.rejectionReason ?? det.method}; '
+            'recorte por lock del analyzer (total=$_lockFallbacks)',
+            name: 'ScanScreen',
+          );
+        }
+      }
+      if (quad == null) {
         // Frame sin carta localizable: no gastar el round-trip de 90s.
+        _noCardGates++;
         if (mounted) {
           setState(() => _sustainedHint = _hintTracker.register('no_card'));
         }
@@ -940,6 +986,19 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   String _buildDebugInfo() {
     final buffer = StringBuffer()
       ..writeln('modo: ${_streamMode ? 'stream' : 'foto'}');
+    if (_streamMode) {
+      final s = _streamScanner?.stats ?? const <String, dynamic>{};
+      buffer
+        ..writeln('stream: vistos ${s['frames_seen'] ?? 0} '
+            'analizados ${s['frames_analyzed'] ?? 0} '
+            'rechazados ${s['frames_rejected'] ?? 0}')
+        ..writeln('ocr: lecturas ${s['readings'] ?? 0}/3 · '
+            'encode-fail $_encodeFails · sin-carta $_noCardGates · '
+            'lock-fb $_lockFallbacks');
+      if (_lastRejection != null) {
+        buffer.writeln('último rechazo: $_lastRejection');
+      }
+    }
     final stats = _quadStats;
     final det = stats?.lastDetection;
     if (stats != null) {

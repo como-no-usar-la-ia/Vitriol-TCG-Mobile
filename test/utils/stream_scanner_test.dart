@@ -309,6 +309,30 @@ void main() {
       expect(scanner.stats['frames_analyzed'], 1);
     });
 
+    test('thresholdScale relaja el umbral de nitidez en vivo', () {
+      // A 1080px el umbral escalado es ~46.9 y la nitidez del fixture ~32:
+      // rechazado con el umbral completo, aceptado a la mitad.
+      final estricto = StreamScanner(
+        onConsensus: (_, __, ___) {},
+        onFrameRejected: (_, __) {},
+      );
+      expect(
+        estricto.evaluateFrameForTesting(cameraImage(1080, 720, 1))
+            .rejectionReason,
+        'sharpness',
+      );
+
+      final relajado = StreamScanner(
+        onConsensus: (_, __, ___) {},
+        onFrameRejected: (_, __) {},
+        thresholdScale: () => 0.5,
+      );
+      expect(
+        relajado.evaluateFrameForTesting(cameraImage(1080, 720, 1)).accepted,
+        isTrue,
+      );
+    });
+
     test('session_timeout expone stats de la sesión', () async {
       final scanner = StreamScanner(
         onConsensus: (_, __, ___) {},

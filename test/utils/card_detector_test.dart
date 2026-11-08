@@ -260,6 +260,94 @@ void main() {
       expect(w, closeTo(300, 0.001));
       expect(h, closeTo(420, 0.001));
     });
+
+    test('test_quad_for_image_prefiere_el_deteccion_sobre_el_lock', () {
+      final detected = CardQuad(
+        corners: const [
+          Offset(60, 50),
+          Offset(340, 50),
+          Offset(340, 470),
+          Offset(60, 470),
+        ],
+        sourceWidth: 400,
+        sourceHeight: 700,
+      );
+      final lock = CardQuad(
+        corners: const [
+          Offset(50, 40),
+          Offset(350, 40),
+          Offset(350, 480),
+          Offset(50, 480),
+        ],
+        sourceWidth: 400,
+        sourceHeight: 700,
+      );
+      final det = CardDetection(
+        quad: detected,
+        rejectionReason: null,
+        areaRatio: detected.areaRatio,
+        aspect: detected.aspect,
+        contoursSeen: 3,
+        candidatesSeen: 1,
+        imageWidth: 400,
+        imageHeight: 700,
+      );
+
+      final quad = quadForImage(det, lock);
+
+      expect(quad!.points, detected.points,
+          reason: 'la detección sobre la imagen gana al lock del preview');
+    });
+
+    test('test_quad_for_image_cae_al_lock_escalado_si_fallo_la_deteccion', () {
+      const det = CardDetection(
+        quad: null,
+        rejectionReason: 'no_contour',
+        areaRatio: 0,
+        aspect: 0,
+        contoursSeen: 0,
+        candidatesSeen: 0,
+        method: 'none',
+        imageWidth: 800,
+        imageHeight: 1400,
+      );
+      // Lock en display 400x700 (preview): debe escalar a la imagen 800x1400.
+      final lock = CardQuad(
+        corners: const [
+          Offset(60, 50),
+          Offset(340, 50),
+          Offset(340, 470),
+          Offset(60, 470),
+        ],
+        sourceWidth: 400,
+        sourceHeight: 700,
+      );
+
+      final quad = quadForImage(det, lock);
+
+      expect(quad, isNotNull);
+      expect(quad!.sourceWidth, 800);
+      expect(quad.sourceHeight, 1400);
+      expect(quad.boundingRect.left, closeTo(120, 0.5));
+      expect(quad.boundingRect.width, closeTo(560, 0.5));
+      expect(quad.isCropableForCard, isTrue,
+          reason: 'el área relativa se conserva al escalar');
+    });
+
+    test('test_quad_for_image_sin_lock_y_sin_deteccion_retorna_null', () {
+      const det = CardDetection(
+        quad: null,
+        rejectionReason: 'no_contour',
+        areaRatio: 0,
+        aspect: 0,
+        contoursSeen: 0,
+        candidatesSeen: 0,
+        method: 'none',
+        imageWidth: 800,
+        imageHeight: 1400,
+      );
+      expect(quadForImage(det, null), isNull);
+    });
   });
   group(
     'CardDetector detailed (telemetría debug)',

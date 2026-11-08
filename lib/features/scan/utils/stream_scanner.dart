@@ -36,6 +36,7 @@ class StreamScanner {
     this.onRawFrame,
     this.minFrames = 3,
     this.sharpnessThreshold = defaultSharpnessThreshold,
+    this.thresholdScale,
     this.analysisInterval = const Duration(milliseconds: 350),
     this.maxSessionMs = 15000,
   });
@@ -69,6 +70,12 @@ class StreamScanner {
   /// Varianza del Laplaciano mínima a la resolución de calibración del
   /// corpus (sharpnessCalibrationWidth). Por frame se aplica la escala s².
   final double sharpnessThreshold;
+
+  /// Factor vivo sobre el umbral de nitidez (clamped [0.25, 1.0]): la
+  /// franja que mide es un PROXY lateral del foco (los frames llegan en
+  /// orientación de sensor); con la carta lockeada y estable en pantalla
+  /// el host puede relajar el veto sin abrir la puerta a frames de fondo.
+  final double Function()? thresholdScale;
 
   /// Cada cuánto se analiza un frame del stream.
   final Duration analysisInterval;
@@ -221,12 +228,13 @@ class StreamScanner {
 
   FrameQuality _evaluate(CameraImage frame) {
     final plane = frame.planes.first;
+    final scale = (thresholdScale?.call() ?? 1.0).clamp(0.25, 1.0);
     return evaluateFrameQuality(
       yPlane: plane.bytes,
       width: frame.width,
       height: frame.height,
       bytesPerRow: plane.bytesPerRow,
-      baseSharpnessThreshold: sharpnessThreshold,
+      baseSharpnessThreshold: sharpnessThreshold * scale,
     );
   }
 
