@@ -4,6 +4,7 @@ import 'dart:ui' show Offset;
 
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
+import 'card_aligner.dart';
 import 'card_quad.dart';
 
 /// Epsilon relativo del approxPolyDP (2% del perímetro, igual que server).
@@ -23,6 +24,7 @@ class CardDetection {
     required this.aspect,
     required this.contoursSeen,
     required this.candidatesSeen,
+    this.method = 'contour',
   });
 
   /// Mejor contorno candidato en coords de la imagen analizada, o null.
@@ -42,9 +44,20 @@ class CardDetection {
   /// Contornos que pasaron forma (área de ruido + 4-6 vértices + convexos).
   final int candidatesSeen;
 
-  bool get cropable => quad != null && quad!.isCropableForCard;
+  /// Cómo se encontró: 'contour' (Canny+findContours), 'align' (barrido
+  /// centrado del CardAligner) o 'none' (sin candidato alguno).
+  final String method;
 
-  bool get validForCapture => quad != null && quad!.isValidForCard;
+  /// La decisión vive en [rejectionReason] (gate orientación-aware del
+  /// plano analizado): re-chequear contra las constantes display de
+  /// CardQuad rechazaría quads de sensor landscape perfectos.
+  bool get cropable => quad != null && rejectionReason == null;
+
+  bool get validForCapture =>
+      quad != null &&
+      rejectionReason == null &&
+      CardQuad.minAreaRatio <= areaRatio &&
+      areaRatio <= CardQuad.maxAreaRatio;
 }
 
 /// Detector del contorno de la carta sobre luminancia.
@@ -63,6 +76,7 @@ class CardDetector {
     this.cannyHighThreshold = 150,
     this.maxAnalysisWidth = 320,
     this.minContourAreaRatio = 0.10,
+    this.aligner = const CardAligner(),
   });
 
   final double cannyLowThreshold;
@@ -75,6 +89,9 @@ class CardDetector {
 
   /// Piso de contorno (fracción del área analizada) para descartar ruido.
   final double minContourAreaRatio;
+
+  /// Motor centrado de respaldo cuando el contorno no cierra.
+  final CardAligner aligner;
 
   /// Detecta sobre el plano Y de un frame del stream (resultado recortable
   /// o null). Para telemetría usar [detectFromYPlaneDetailed].
@@ -112,6 +129,7 @@ class CardDetector {
         aspect: 0,
         contoursSeen: 0,
         candidatesSeen: 0,
+        method: 'none',
       );
     }
 
@@ -145,7 +163,8 @@ class CardDetector {
     }
   }
 
-  /// Núcleo sobre luma compacta (sin stride).
+  /// Núcleo sobre luma compacta (sin stride): contorno primero, y si no
+  /// cerró, barrido centrado del alineador (mismo quad, method='align').
   CardDetection _detectOnLuma(
     Uint8List luma, {
     required int width,
@@ -153,10 +172,68 @@ class CardDetector {
   }) {
     final src = cv.Mat.fromList(height, width, cv.MatType.CV_8UC1, luma);
     try {
-      return _findCardQuad(src, width: width, height: height);
+      final detection = _findCardQuad(src, width: width, height: height);
+      if (detection.cropable) return detection;
+      final aligned = _alignCardFallback(luma, width: width, height: height);
+      if (aligned == null) return detection;
+      final quad = aligned.quad.scaleTo(width: width, height: height);
+      final (aspectMin, aspectMax, _) = _aspectGateFor(width, height);
+      return CardDetection(
+        quad: quad,
+        rejectionReason: _rejectionReasonOf(quad, aspectMin, aspectMax),
+        areaRatio: quad.areaRatio,
+        aspect: quad.aspect,
+        contoursSeen: detection.contoursSeen,
+        candidatesSeen: detection.candidatesSeen,
+        method: 'align',
+      );
     } finally {
       src.dispose();
     }
+  }
+
+  /// Fallback centrado: el barrido no necesita la resolución del contorno,
+  /// corre sobre la luma sub-muestreada al ancho de análisis.
+  CardAlignment? _alignCardFallback(
+    Uint8List luma, {
+    required int width,
+    required int height,
+  }) {
+    final (_, _, aspectTarget) = _aspectGateFor(width, height);
+    final (small, smallW, smallH) = _compactSample(
+      luma,
+      width: width,
+      height: height,
+    );
+    return aligner.findCard(
+      small,
+      width: smallW,
+      height: smallH,
+      aspectTarget: aspectTarget,
+    );
+  }
+
+  /// Copia compacta sub-muestreada hasta el ancho de análisis (la entrada
+  /// de fotos es full-res; el barrido centrado no necesita más que 4
+  /// bordes rectos).
+  (Uint8List, int, int) _compactSample(
+    Uint8List luma, {
+    required int width,
+    required int height,
+  }) {
+    final step = math.max(1, width ~/ maxAnalysisWidth);
+    if (step == 1) return (luma, width, height);
+    final outW = width ~/ step;
+    final outH = height ~/ step;
+    final out = Uint8List(outW * outH);
+    var i = 0;
+    for (var y = 0; y < outH; y++) {
+      final rowBase = y * step * width;
+      for (var x = 0; x < outW; x++) {
+        out[i++] = luma[rowBase + x * step];
+      }
+    }
+    return (out, outW, outH);
   }
 
   CardDetection _findCardQuad(
@@ -183,6 +260,26 @@ class CardDetector {
     }
   }
 
+  /// Puerta de aspect en las coordenadas del plano analizado. El display
+  /// es portrait: en un plano landscape (frame de sensor) la carta de pie
+  /// se ve acostada (7:5). Calibrar siempre a 5:7 hacía imposible el lock
+  /// del preview aunque la carta estuviera perfecta.
+  ///
+  /// (min, max, target) del aspect ancho/alto PARA ESE PLANO.
+  static (double, double, double) _aspectGateFor(int width, int height) {
+    return width > height
+        ? (
+            1 / CardQuad.cardAspectMax,
+            1 / CardQuad.cardAspectMin,
+            1 / CardQuad.cardAspectTarget,
+          )
+        : (
+            CardQuad.cardAspectMin,
+            CardQuad.cardAspectMax,
+            CardQuad.cardAspectTarget,
+          );
+  }
+
   /// Mejor contorno por score = área relativa × (1 - error de aspect),
   /// con el error de aspect clamped a 0 (un contorno de forma imposible no
   /// puntúa). El gate de área/aspect NO descarta el candidato: se reporta
@@ -195,6 +292,7 @@ class CardDetector {
     required int height,
   }) {
     final imageArea = width * height;
+    final (aspectMin, aspectMax, aspectTarget) = _aspectGateFor(width, height);
     List<Offset>? bestPoints;
     var bestScore = -1.0;
     var candidates = 0;
@@ -220,8 +318,7 @@ class CardDetector {
 
       final aspect = quadW / quadH;
       final areaRatio = quadArea(quad) / imageArea;
-      final aspectError = (aspect - CardQuad.cardAspectTarget).abs() /
-          CardQuad.cardAspectTarget;
+      final aspectError = (aspect - aspectTarget).abs() / aspectTarget;
       final score = areaRatio * math.max(0.0, 1 - aspectError);
       if (score > bestScore) {
         bestScore = score;
@@ -237,6 +334,7 @@ class CardDetector {
         aspect: 0,
         contoursSeen: contours.length,
         candidatesSeen: candidates,
+        method: 'none',
       );
     }
 
@@ -249,7 +347,7 @@ class CardDetector {
     final areaRatio = quad.areaRatio;
     return CardDetection(
       quad: quad,
-      rejectionReason: _rejectionReasonOf(quad),
+      rejectionReason: _rejectionReasonOf(quad, aspectMin, aspectMax),
       areaRatio: areaRatio,
       aspect: aspect,
       contoursSeen: contours.length,
@@ -258,8 +356,14 @@ class CardDetector {
   }
 
   /// Motivo por el que el mejor candidato no sirve para recortar.
-  static String? _rejectionReasonOf(CardQuad quad) {
-    if (!quad.hasCardAspect) return 'aspect_out_of_range';
+  static String? _rejectionReasonOf(
+    CardQuad quad,
+    double aspectMin,
+    double aspectMax,
+  ) {
+    final a = quad.aspect;
+    final aspectOk = aspectMin <= a && a <= aspectMax;
+    if (!aspectOk) return 'aspect_out_of_range';
     if (quad.areaRatio < CardQuad.minCropAreaRatio) return 'area_too_small';
     if (quad.areaRatio > CardQuad.maxAreaRatio) return 'area_too_large';
     return null;
@@ -297,6 +401,7 @@ extension CardDetectionScale on CardDetection {
       aspect: aspect,
       contoursSeen: contoursSeen,
       candidatesSeen: candidatesSeen,
+      method: method,
     );
   }
 }

@@ -948,7 +948,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
     if (det != null) {
       buffer
         ..writeln('área: ${det.areaRatio.toStringAsFixed(2)} '
-            'aspect: ${det.aspect.toStringAsFixed(2)}')
+            'aspect: ${det.aspect.toStringAsFixed(2)} '
+            'método: ${det.method}')
         ..writeln('estado: ${det.rejectionReason ?? 'recortable'}'
             '${stats != null && det.cropable ? (stats.stable ? ' · estable' : ' · inestable') : ''}');
     }

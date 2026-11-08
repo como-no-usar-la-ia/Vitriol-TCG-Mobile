@@ -56,23 +56,26 @@ void main() {
     const detector = CardDetector();
 
     test('test_detecta_carta_centrada_5_7', () {
-      // Frame tipo preview 640x480 (sensor landscape), carta 5:7 al 63%.
+      // Frame tipo preview 640x480 (SENSOR landscape): la carta de pie en
+      // display se ve ACOSTADA (7:5, ~1.4) en el plano.
       final plano = _planoConCarta(
         width: 640,
         height: 480,
-        carta: const Rect.fromLTWH(160, 30, 320, 448 - 30),
+        carta: const Rect.fromLTWH(124, 100, 392, 280),
       );
 
       final quad = detector.detectFromYPlane(plano, width: 640, height: 480);
 
       expect(quad, isNotNull, reason: 'la carta contrastada debe detectarse');
-      expect(quad!.isValidForCard, isTrue);
+      // La validez display (5:7) se evalúa sobre el quad ROTADO a portrait
+      // — mismo camino que hace el analyzer con el preview.
+      expect(quad!.rotate(90).isValidForCard, isTrue);
       final rect = quad.boundingRect;
       // Tolerancia por el downsample a 320 de análisis (step 2) + Canny.
-      expect(rect.left, closeTo(160, 8));
-      expect(rect.top, closeTo(30, 8));
-      expect(rect.width, closeTo(320, 10));
-      expect(rect.height, closeTo(418, 12));
+      expect(rect.left, closeTo(124, 8));
+      expect(rect.top, closeTo(100, 8));
+      expect(rect.width, closeTo(392, 10));
+      expect(rect.height, closeTo(280, 12));
     });
 
     test('test_detecta_carta_desplazada', () {
@@ -82,16 +85,16 @@ void main() {
       final plano = _planoConCarta(
         width: 640,
         height: 480,
-        carta: const Rect.fromLTWH(60, 40, 280, 392),
+        carta: const Rect.fromLTWH(40, 80, 364, 260),
       );
 
       final quad = detector.detectFromYPlane(plano, width: 640, height: 480);
 
       expect(quad, isNotNull);
-      expect(quad!.isValidForCard, isTrue);
+      expect(quad!.rotate(90).isValidForCard, isTrue);
       final rect = quad.boundingRect;
-      expect(rect.left, closeTo(60, 8));
-      expect(rect.top, closeTo(40, 8));
+      expect(rect.left, closeTo(40, 8));
+      expect(rect.top, closeTo(80, 8));
     });
 
     test('test_sin_carta_retorna_null', () {
@@ -143,7 +146,7 @@ void main() {
       const stride = 672; // 32 px de padding por fila
       final plano = Uint8List(stride * height);
       plano.fillRange(0, plano.length, 20);
-      const carta = Rect.fromLTWH(160, 30, 320, 418);
+      const carta = Rect.fromLTWH(124, 100, 392, 280);
       for (var y = carta.top.floor(); y < carta.bottom.ceil(); y++) {
         final fila = y * stride;
         plano.fillRange(
@@ -161,7 +164,57 @@ void main() {
       );
 
       expect(quad, isNotNull);
-      expect(quad!.boundingRect.left, closeTo(160, 8));
+      expect(quad!.boundingRect.left, closeTo(124, 8));
+    });
+
+    test('test_carta_vertical_en_sensor_landscape_rechazada_por_gate', () {
+      // Regresión del gate de orientación: una carta VERTICAL (5:7) en un
+      // plano landscape solo existe si la escena está rotada — el detector
+      // debe rechazarla por aspect y el alineador (7:5) no debe inventar
+      // un lock parcial sobre sus bordes verticales.
+      final plano = _planoConCarta(
+        width: 640,
+        height: 480,
+        carta: const Rect.fromLTWH(160, 30, 320, 418),
+      );
+
+      final quad = detector.detectFromYPlane(plano, width: 640, height: 480);
+      expect(quad, isNull);
+
+      final det = detector.detectFromYPlaneDetailed(
+        plano,
+        width: 640,
+        height: 480,
+      );
+      expect(det.quad, isNotNull, reason: 'el contorno crudo se reporta');
+      expect(det.rejectionReason, 'aspect_out_of_range');
+      expect(det.cropable, isFalse);
+    });
+
+    test('test_fallback_alineador_contraste_bajo_donde_canny_falla', () {
+      // Contraste 40: el Sobel de Canny (~4x40 tras el blur) queda bajo el
+      // umbral alto de histéresis → sin contorno cerrado. El barrido
+      // centrado del alineador sí ve los 4 bordes y resuelve el quad.
+      final plano = _planoConCarta(
+        width: 640,
+        height: 480,
+        carta: const Rect.fromLTWH(124, 100, 392, 280),
+        fondo: 120,
+        cartaLuma: 160,
+      );
+
+      final det = detector.detectFromYPlaneDetailed(
+        plano,
+        width: 640,
+        height: 480,
+      );
+
+      expect(det.quad, isNotNull, reason: 'el fallback debe resolver la carta');
+      expect(det.method, 'align');
+      expect(det.cropable, isTrue);
+      final rect = det.quad!.boundingRect;
+      expect(rect.left, closeTo(124, 14));
+      expect(rect.width, closeTo(392, 20));
     });
   });
 
@@ -212,7 +265,7 @@ void main() {
     const detector = CardDetector();
 
     test('test_carta_lejana_reporta_quad_crudo_con_motivo', () {
-      // Área ~200x280/640x480 = 0.18: bajo el gate de captura (0.30) pero
+      // Área 240x172/640x480 = 0.13: bajo el gate de captura (0.30) pero
       // encima del piso de recorte (0.12). El detector la ve y explica.
       final plano = _planoConCartaLejana(width: 640, height: 480);
 
@@ -223,9 +276,9 @@ void main() {
       );
 
       expect(det.quad, isNotNull, reason: 'el contorno existe, no debe desaparecer');
-      expect(det.areaRatio, closeTo(0.18, 0.03));
-      expect(det.aspect, closeTo(5 / 7, 0.06));
-      expect(det.rejectionReason, isNull, reason: 'área 0.18 >= minCrop 0.12: recortable');
+      expect(det.areaRatio, closeTo(0.13, 0.03));
+      expect(det.aspect, closeTo(7 / 5, 0.06));
+      expect(det.rejectionReason, isNull, reason: 'área 0.13 >= minCrop 0.12: recortable');
       expect(det.cropable, isTrue);
       expect(det.validForCapture, isFalse, reason: 'para el gate UX exige 0.30');
       expect(det.contoursSeen, greaterThan(0));
@@ -272,16 +325,19 @@ void main() {
       final quad = detector.detectFromYPlane(plano, width: 640, height: 480);
 
       expect(quad, isNotNull);
-      expect(quad!.isCropableForCard, isTrue);
+      // Cropable en semántica display: sobre el quad rotado a portrait.
+      expect(quad!.rotate(90).isCropableForCard, isTrue);
     });
   });
 }
 
-/// Carta lejana: rect 5:7 con área ~20% del frame (caso del bug original).
+/// Carta lejana: rect 7:5 (acostada, sensor landscape) con área ~13% del
+/// frame (caso del bug original: debajo del gate de captura 0.30 pero
+/// encima del piso de recorte 0.12).
 Uint8List _planoConCartaLejana({required int width, required int height}) {
   return _planoConCarta(
     width: width,
     height: height,
-    carta: const Rect.fromLTWH(220, 100, 200, 280),
+    carta: const Rect.fromLTWH(200, 154, 240, 172),
   );
 }
