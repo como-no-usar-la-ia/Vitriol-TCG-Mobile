@@ -106,10 +106,15 @@ docker run --rm \
   -v mtcg-gradle-cache:/root/.gradle \
   -v mtcg-pub-cache:/root/.pub-cache \
   ghcr.io/cirruslabs/flutter:3.24.0 \
-  sh -c 'cp android/gradle.properties /tmp/gp.bak && sed -i "/org.gradle.java.home/d" android/gradle.properties && flutter build apk --debug --flavor qa --dart-define=API_BASE_URL=https://test.vitrioltcg.com/api/v1; BUILD=$?; cp /tmp/gp.bak android/gradle.properties; exit $BUILD'
+  sh -c 'cp android/gradle.properties /tmp/gp.bak && sed -i "/org.gradle.java.home/d" android/gradle.properties && flutter pub get && flutter build apk --debug --flavor qa --dart-define=API_BASE_URL=https://test.vitrioltcg.com/api/v1; BUILD=$?; cp /tmp/gp.bak android/gradle.properties; exit $BUILD'
 # APK en la misma ruta; los archivos que deja el container (root) se corrigen con:
 # docker run --rm -v "$PWD":/app alpine chown -R $(id -u):$(id -g) /app/build /app/.dart_tool
-# APK más liviano (solo arm64, ~1/3 del tamaño): agregar --target-platform android-arm64
+# NOTA: el `flutter pub get` dentro del container es OBLIGATORIO si se corrió
+# pub get/analyze/test en el host: .dart_tool/package_config.json queda con
+# rutas absolutas del host (/home/.../fvm, ~/.pub-cache) inexistentes en la
+# imagen → todos los imports fallan y los switches exhaustivos explotan con
+# el críptico "type 'dynamic' is not exhaustively matched".
+# APK más liviano (solo arm64): agregar --target-platform android-arm64
 
 # Análisis estático
 flutter analyze
