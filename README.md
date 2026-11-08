@@ -265,6 +265,29 @@ flutter test test/widgets/
 flutter test integration_test/
 ```
 
+### Tests del detector de carta (FFI OpenCV)
+
+`test/utils/card_detector_test.dart` usa OpenCV real vía FFI. En device la
+lib nativa la compila el build de Flutter (plugin `opencv_dart`), pero en
+`flutter test` (host) hay que proveerla:
+
+```bash
+# 1. Compilar la lib nativa una vez (guardada fuera del repo):
+cmake -S ~/.pub-cache/hosted/pub.dev/opencv_dart-1.3.3/src -B /tmp/dartcv-build \
+  -DCMAKE_BUILD_TYPE=Release
+cmake --build /tmp/dartcv-build -j$(nproc)
+
+# 2. Correr los tests apuntando a la lib:
+export DARTCV_LIB_PATH=/tmp/dartcv-build/_deps/libdartcv-build/dartcv/libdartcv.so
+export LD_LIBRARY_PATH="/tmp/dartcv-build/_deps/libopencv-src/ffmpeg/lib:$LD_LIBRARY_PATH"
+flutter test test/utils/card_detector_test.dart
+```
+
+Sin `DARTCV_LIB_PATH` los tests FFI se skipean (los de geometría pura de
+`card_quad_test.dart` corren siempre). Los bindings Dart están pineados a
+`dartcv4: 1.0.1` para matchear el tag nativo que `opencv_dart 1.3.3`
+compila (ver comentario en `pubspec.yaml`).
+
 ### Cobertura de widgets tests
 
 | Archivo | Tests | Qué cubre |
