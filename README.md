@@ -95,9 +95,13 @@ flutter build apk --release --flavor prod --dart-define=API_BASE_URL=https://vit
 # Build sin Android SDK local (Docker con la imagen de la CI; útil si el SDK
 # no está instalado o el runner del homelab está apagado). El sed neutraliza
 # org.gradle.java.home del gradle.properties (apunta al JBR de Android Studio,
-# inexistente en la imagen). Volúmenes nombrados = NDK/CMake y caches persisten.
+# inexistente en la imagen). El mount de ~/.android es OBLIGATORIO: sin él el
+# container firma con una debug keystore efímera propia y Android rechaza la
+# instalación con "conflicto de paquete" sobre la app ya instalada. Volúmenes
+# nombrados = NDK/CMake y caches persisten entre builds.
 docker run --rm \
   -v "$PWD":/app -w /app \
+  -v ~/.android:/root/.android \
   -v mtcg-android-sdk:/opt/android-sdk-linux \
   -v mtcg-gradle-cache:/root/.gradle \
   -v mtcg-pub-cache:/root/.pub-cache \
