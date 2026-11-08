@@ -71,8 +71,32 @@ mobile/lib/
 - Models y states freezed → JSON real y equality directa, sin mocks (test/models/)
 - 0 tests ejecutados NUNCA es éxito: `flutter test` de los módulos tocados en cada chunk
 
+## Escaneo: detección de carta (2026-11)
+
+Pipeline de encuadre del escaneo (`features/scan/utils/`), espejo del
+server-side (`microservices/ocr` `_detect_card_region`):
+
+| Pieza | Rol |
+|-------|-----|
+| `card_quad.dart` | Modelo inmutable del quad + geometría pura compartida (`cornersTlBr`, `quadDimensions`, `quadArea`, `isConvexQuad`). Mismos rangos de aspect/área que el OCR |
+| `card_detector.dart` | Canny+findContours+approxPolyDP vía `opencv_dart` sobre plano Y downsamplado (stream) o bytes de imagen (foto/galería). Score área·cercanía-al-aspect |
+| `card_quad_tracker.dart` | Estabilidad temporal (IoU ≥0.8 en 3 frames consecutivos) para el gate de captura |
+| `preview_quad_analyzer.dart` | Stream liviano del preview para el overlay dinámico del modo foto (sin OCR) |
+| `image_crop.dart` | `cropToCardRegionWithQuad`: recorte por bounding+margen 2% y quad re-expresado en px del JPEG (`card_quad` del contrato); sin detección → recorte fijo histórico |
+
+Flujo: foto/galería detectan sobre la imagen FINAL (no el preview —
+discrepancia documentada); el stream detecta sobre el JPEG encodeado y los
+frames sin carta no viajan al server (hint `no_card`). El contrato
+`card_quad` es opcional end-to-end (mobile→BFF→OCR, backward compatible).
+
+⚠️ Deps: `opencv_dart ^1.3.3` + pin exacto `dartcv4: 1.0.1` (los bindings
+deben matchear el tag nativo que el paquete compila; con 1.1.7 crashea el
+FFI). Tests FFI del detector requieren lib nativa host: `DARTCV_LIB_PATH`
+(ver README sección "Tests del detector de carta").
+
 ## Notas
 
 - Flutter vía fvm: `/home/desarrollador/fvm/versions/3.24.0/bin/flutter` (analysis_options.yaml incluye flutter_lints).
 - Estado 2026-09-29: `flutter analyze` → 4 issues en archivos del WIP del board (scan_screen.dart, stream_scanner.dart); `flutter test` → +294 / -5 (fallos preexistentes en test/widgets/search/search_screen_test.dart). No son deuda de este manifest; se citan como línea de base.
+- Estado 2026-11-08 (detección de carta): `flutter analyze` → 0 issues; `flutter test` → +370 / -1 (el fallo es `OcrService.checkHealth returns false on network error`, que cuelga 30s sin DNS en sandbox — preexistente, pasa con red).
 - Integration tests (integration_test/: auth_flow_test.dart, collection_flow_test.dart) requieren dispositivo/emulador: `flutter test integration_test`.
